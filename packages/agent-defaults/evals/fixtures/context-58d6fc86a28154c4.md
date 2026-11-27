@@ -29,14 +29,18 @@ be verified, stop; do not review or submit from that snapshot.
 
 Before any review work:
 
-1. Use `pr-lifecycle/references/readiness.md` to identify required checks and
-   select their governing SHA for the recorded head/base pair. Use the verified
-   test-merge commit when it governs; never combine results across revisions.
-   Stop if the policy, governing SHA, or complete results for it cannot be
-   verified. A green PR-number rollup alone does not pass.
+1. Use `pr-lifecycle/references/readiness.md` to select the governing SHA for
+   the recorded head/base pair. Use the verified test-merge commit when it
+   governs; never combine results across revisions. Establish the complete
+   set of required checks from authoritative PR-specific evidence or the
+   branch policy reads in readiness. A green PR-number rollup alone does not pass.
 2. If any required check is pending or failing, stop and tell the user which
    checks failed or are still running, and that review begins once CI is green.
-3. Proceed only after all required checks pass.
+3. If the required set, governing SHA, or complete results cannot be verified,
+   report CI as unverified. Only an explicitly requested private, read-only
+   review may continue in that case, using a verified diff. Label CI as
+   unverified and do not submit a GitHub review. Otherwise proceed only after
+   all required checks pass.
 
 ## 2. Establish intent
 
