@@ -63,7 +63,7 @@ function records(failing = []) {
 
 test("canonical fixture recipes reproduce the checked-in compositions", () => {
   const root = path.resolve(__dirname, "..");
-  assert.equal(Object.keys(recipes).length, 25);
+  assert.equal(Object.keys(recipes).length, 27);
   for (const fixture of Object.keys(recipes)) {
     for (const source of fixtureSources(fixture)) {
       assert.equal(path.posix.normalize(source), source);

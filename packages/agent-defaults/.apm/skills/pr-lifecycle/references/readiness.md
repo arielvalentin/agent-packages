@@ -22,8 +22,9 @@ to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
 format, apply `acting-on-behalf`'s write preflight and existing-PR safety
-checks, then mark that PR ready. If using `gh pr ready`, specify the exact PR
-number and host-qualified repository.
+checks, then mark that PR ready. Use `gh pr ready` only when complete MCP/native
+discovery finds no exact draft-to-ready operation for the bound PR; name the
+capability gap. Specify the exact PR number and host-qualified repository.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 

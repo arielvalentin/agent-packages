@@ -15,39 +15,48 @@ scan.
 When a question explicitly requests a Yes/No answer, begin with the plain,
 unformatted answer token; add a brief explanation only when requested.
 
-Resolve the canonical host, `owner/repo`, and PR number or URL once. Pass them
-through every command and handoff; never rely on the current working directory
-to select the repository.
-Record the head SHA, base ref, and base SHA before collecting CI or diff
-evidence. Derive the complete PR diff from the merge base of those immutable
-commits to the recorded head (or verify the complete retrieved diff against
-that comparison). A PR-number lookup alone does not bind the evidence.
-Recheck the tuple after collecting evidence. If it changed or the diff cannot
-be verified, stop; do not review or submit from that snapshot.
+Resolve host, repository, and PR once. Before CI reads, capture (head SHA,
+base ref, base SHA). For ancestry checks, reject repository/object environment
+overrides, including `GIT_GRAFT_FILE`; resolve the Git common directory and
+effective graft path, which must be inside it and absent. Verify immutable
+commits and complete ancestry; stop on shallow history, `refs/replace/*`, or
+missing objects. Compute all merge bases with
+`git --no-replace-objects merge-base --all` against verified base and head;
+require exactly one and record its SHA. Run CI before deriving the diff. If
+review is permitted, diff that recorded SHA directly against head, disabling
+replacements, external diff, text conversion, relative paths, submodule
+suppression, and renames:
+`git --no-replace-objects diff --no-ext-diff --no-textconv --no-relative --ignore-submodules=none --no-renames --binary <merge-base-sha> <head-sha>`.
+A PR-number diff or tuple reads do not bind diff bytes to commits; a digest
+alone does not prove the source. Save diff+digest together; never refetch.
+Recheck tuple+digest before dispatch, findings, and submission. Require each
+reviewer to verify the digest of consumed bytes. On tuple drift, discard the
+snapshot and restart.
 
 ## 1. CI gate
 
 Before any review work:
 
-1. Use `pr-lifecycle/references/readiness.md` to select the governing SHA for
-   the recorded head/base pair. Use the verified test-merge commit when it
-   governs; never combine results across revisions. Establish the complete
-   set of required checks from authoritative PR-specific evidence or the
-   branch policy reads in readiness. A green PR-number rollup alone does not pass.
-2. If any required check is pending or failing, stop and tell the user which
-   checks failed or are still running, and that review begins once CI is green.
-3. If the required set, governing SHA, or complete results cannot be verified,
-   report CI as unverified. Only an explicitly requested private, read-only
-   review may continue in that case, using a verified diff. Label CI as
-   unverified and do not submit a GitHub review. Otherwise proceed only after
-   all required checks pass.
+1. Use `pr-lifecycle/references/readiness.md` for evidence queries and
+   governing-SHA rules, not its lifecycle early stops. Use the verified
+   test-merge SHA when governing; never mix revisions or trust PR rollups.
+2. Read all available policy and applicable check-result sources despite
+   other failures; record gaps. Derive required checks from successful policy
+   reads and evaluate each on the governing SHA. Any authoritative pending or
+   failing required result blocks all review, even if a sibling source is
+   unreadable; never downgrade that status to use the private-review exception.
+3. If policy, required checks, SHA, or results remain unverified, readiness is
+   blocked. Only an explicit request permits a private, read-only review of the
+   verified diff; label CI unverified, keep findings private, and do not
+   submit a GitHub review. Otherwise require all checks to pass.
 
 ## 2. Establish intent
 
 Understand why the change exists before reviewing its implementation:
 
-1. Fetch the PR body, diff, checks, and metadata once. Save reusable context as
-   artifacts so panel members do not repeat GitHub queries.
+1. Fetch PR body and metadata once; reuse collected CI and the immutable diff
+   snapshot without another diff fetch or duplicate CI queries. Save context
+   so panel members do not repeat queries.
 2. Read the PR description for the problem and rationale.
 3. Read linked issues once for acceptance criteria and prior discussion; add
    their content to the shared context artifact.
@@ -59,8 +68,9 @@ Understand why the change exists before reviewing its implementation:
 
 ## 3. Diff-scoped review
 
-Run `code-review` against the saved PR diff through `consensus-panel`. Pass
-artifact paths to each panel member and instruct them not to refetch PR context:
+Run `code-review` through `consensus-panel` on the immutable diff. Give each
+panel member its path and digest; require digest verification and prohibit
+diff or PR-context refetching:
 
 - Focus on high-confidence bugs, security vulnerabilities, and logic errors.
 - Flag broken contracts, missing error handling, and edge cases.
@@ -70,9 +80,9 @@ artifact paths to each panel member and instruct them not to refetch PR context:
 
 ## 4. Adversarial intent coverage
 
-Run `adversarial-review` through `consensus-panel` with the saved intent
-summary, linked issue context, and diff artifacts. Instruct panel members not
-to refetch PR context. Ask them to determine:
+Run `adversarial-review` through `consensus-panel` with saved intent, issue
+context, and the same immutable diff. Prohibit diff or PR-context refetching.
+Ask them to determine:
 
 1. Whether the diff fully implements the stated intent and acceptance criteria.
 2. Whether claimed scenarios, edge cases, error paths, concurrency, or rollback
@@ -81,35 +91,25 @@ to refetch PR context. Ask them to determine:
 
 ## 5. System impact
 
-Evaluate concerns beyond the changed lines:
-
-- **Blast radius**: shared libraries, middleware, infrastructure, or consumers.
-- **Performance**: hot paths, N+1 queries, memory, or scaling risks.
-- **Observability**: changed or removed metrics, logs, traces, alerts, or SLOs.
-- **Data/schema**: migrations, compatibility, and integrity.
-- **Deployment**: feature flags, phased rollout, or cross-team coordination.
-
-Escalate apparently small changes that touch high-impact areas.
+Assess beyond changed lines: **blast radius** (shared libraries, middleware,
+infrastructure, consumers); **performance** (hot paths, N+1, memory, scaling);
+**observability** (metrics, logs, traces, alerts, SLOs); **data/schema**
+(migrations, compatibility, integrity); **deployment** (flags, phased rollout,
+coordination). Escalate small changes affecting high-impact areas.
 
 ## 6. Documentation impact
 
-Search for documentation describing changed behavior, including README files,
-`docs/`, wiki links, diagrams, and referenced images.
-
-- If impacted documentation exists but is not updated and no follow-up task is
-  linked, ask whether it will be updated and link the affected files.
-- If no related documentation is found, do not add generic documentation
-  feedback.
+Search relevant docs (README, `docs/`, wiki links, diagrams, referenced images).
+If impacted docs are not updated and no follow-up task is linked, ask whether
+they will be updated and identify affected files. If none are found, do not
+add generic documentation feedback.
 
 ## 7. Tooling coverage
 
-Assess whether available reviewers and tools cover the languages and frameworks
-in the diff.
-
-- Disclose gaps that may hide language-specific idiom or safety issues.
-- Tell the user which limitations affect this review.
-- Suggest a specific tool or reviewer when one is known.
-- Never claim comprehensive coverage without adequate tooling.
+Check reviewer/tool coverage for the diff's languages and frameworks. Disclose
+gaps that may hide language-specific idiom or safety issues and tell the user
+which limitations affect this review. Suggest a known tool or reviewer. Do not
+claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review
 
@@ -129,18 +129,22 @@ steps 3-7 with the following relevant content, not forced section headings:
 5. Tooling limitations.
 6. Verdict: approve, request changes, or comment-only, with rationale.
 
+Before findings, recheck tuple and saved-artifact digest; if either changed,
+withhold them until a newly captured snapshot is reviewed.
+
 Invoke `acting-on-behalf` before posting; stop if unavailable or disclosure is
-unresolved. Submit one approve, request-changes, or comment-only review to
-the bound PR. Immediately before posting, recheck
-the recorded tuple. If it changed, stop and review the new revision first.
-Use a review submission operation that binds the review to the reviewed SHA
-(GitHub's create-review API calls this `commit_id`). Stop if the available
-route can only submit to the latest head. Include only the attribution that
-skill requires.
+unresolved. Recheck tuple and saved-artifact digest before submission; stop if
+either changed. Submit one review only through an operation atomically binding
+the reviewed tuple. Pre/post reads cannot bind it: the base ref may change
+with the same SHA, and `commit_id` binds only the head. If no such route exists,
+keep findings private and give the user a manual submission handoff; do not
+stage or claim a public review. Include only required attribution.
 
 ## Boundaries
 
-- Do not review before required CI is green.
+- Do not review before required CI is green, except for the explicitly
+  requested private, read-only review when CI policy or results are unverified;
+  known pending or failing required checks still block review.
 - Do not post unsupported opinions.
 - Do not fan out identical research to build consensus.
 - Do not post multiple fragmented reviews when one synthesized review suffices.

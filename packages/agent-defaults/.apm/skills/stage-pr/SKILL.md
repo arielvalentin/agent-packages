@@ -7,9 +7,6 @@ description: >
 
 # Stage PR
 
-Use this skill when the user asks to preview, stage, or validate a PR in
-a running environment.
-
 ## When to use
 
 Trigger phrases: "stage this PR", "spin up a preview", "launch a codespace
@@ -27,18 +24,40 @@ Look for:
 
 ### 2. GitHub Codespace (preferred)
 
-Verify the host and repository support Codespaces. Create one Codespace for
-the bound repository and PR branch with a `basicLinux32gb` machine. Pass
-the repository and ref as data, not as interpolated shell source.
+Verify Codespaces support and bind the repository to the verified PR head SHA.
+Create one `basicLinux32gb` Codespace at that SHA; pass repository and SHA
+literally, never as shell source or mutable ref.
 
-Wait for creation, then read the forwarded ports for that exact Codespace
-and report their URLs to the user.
+Before startup, verify trusted PR code is pinned to the head SHA and no
+repository, user, or organization Codespaces secrets can be injected. Inspect
+organization secret policies because secrets may be repository-scoped;
+repository/user settings alone cannot prove absence. Do not claim global
+disablement without policy evidence. If trust, credential scope, pre-start SHA
+binding, or any secret policy is unverified or uninspectable, do not launch.
+Use only an ephemeral read-only credential restricted to the bound repository.
+Treat devcontainer lifecycle commands, features, and dotfiles as executable.
+
+Before creation, load `acting-on-behalf`; verify its write preflight binds the
+account, host, repository, and immutable head SHA to the authorized target,
+including native-session bindings. Stop on mismatch or uncertainty. After
+ambiguous creation, verify the outcome; retry only if proven unapplied and
+unable to apply later.
+
+For organization development-environment secret access policies, see [GitHub
+Docs](https://docs.github.com/codespaces/managing-codespaces-for-your-organization/managing-development-environment-secrets-for-your-repository-or-organization).
+
+After creation, read that Codespace's forwarded ports and report their URLs.
 
 ### 3. Local preview (fallback)
 
-If Codespaces aren't available:
+Never run PR-controlled code on the host. Local preview requires a disposable
+sandbox isolated from host files/credentials, with no secret mounts or
+repository writes; pin the verified SHA before startup. If any condition is
+unverifiable, report staging unavailable.
 
-1. Check out the PR branch locally.
+If Codespaces are unavailable and these conditions are verified:
+
+1. Check out the exact verified head SHA in the isolated sandbox.
 2. Look for a dev server command (`npm run dev`, `make serve`, etc.).
 3. Start it and report the local URL.
 
@@ -55,9 +74,10 @@ Provide:
 ## Limitations
 
 - If the repo has no dev container or preview infrastructure, report that
-  staging is unavailable and suggest manual checkout.
+  staging is unavailable. Do not suggest running PR-controlled code on the
+  host as a fallback.
 - Codespace creation requires appropriate permissions and billing.
 
 ## Cleanup
 
-Remind the user how to delete that Codespace when validation is complete.
+Remind the user to delete the Codespace after validation.

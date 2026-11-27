@@ -14,13 +14,14 @@ description: Respect repository-owner guidance and back claims with evidence.
 - Back material claims with evidence. Distinguish reported observations,
   verified facts, inference, uncertainty, and unknowns. Surface failures and
   incomplete work; never invent results, actions, or access.
-- Use local `git` for local state. For GitHub reads and writes, honor required
-  native routes; otherwise use MCP for the exact operation. Use `gh` only if
-  the tool inventory confirms no exposed MCP tool supports the target and
-  required fields, pagination, or action. Do not switch routes to retry an
-  error or denial or to complete a partial result. For `gh`, bind the exact
-  host and target, and pass values as separate literal arguments, not shell
-  source.
+- Use local `git` for repository state. For GitHub, honor required native
+  routes first; otherwise use exact MCP. If MCP has no match, use an exact
+  native tool when available. Use `gh` only after complete MCP/native discovery
+  proves no exact tool exists for the bound host/target, and name the gap.
+  Incomplete discovery means continue or stop. Errors, denials, or partial
+  results never authorize `gh` or route switching. Stop if a required native
+  route is unavailable or unverified. Bind host/target; pass literal arguments,
+  not shell source.
 
 ---
 name: pr-lifecycle
@@ -205,7 +206,9 @@ does not authorize publication.
    create a **draft PR** with the validated title and complete body, never a
    placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
    preflight and PR safety gate. Supply the validated title, body, and state.
-   If using `gh pr create`, specify `--repo`, `--head`, and `--base`.
+   Use `gh pr create` only when complete MCP/native discovery finds no exact
+   PR-creation tool for the bound host/target; name the capability gap. Specify
+   `--repo`, `--head`, and `--base`.
    When repository guidance requires the PR to be opened ready only after
    gates pass, create it ready then. If a PR already exists, do not create a duplicate;
    use the Existing PR entrypoint. Record its number/URL in continuation state

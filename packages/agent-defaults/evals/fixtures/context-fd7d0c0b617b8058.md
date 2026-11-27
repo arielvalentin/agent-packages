@@ -181,7 +181,9 @@ does not authorize publication.
    create a **draft PR** with the validated title and complete body, never a
    placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
    preflight and PR safety gate. Supply the validated title, body, and state.
-   If using `gh pr create`, specify `--repo`, `--head`, and `--base`.
+   Use `gh pr create` only when complete MCP/native discovery finds no exact
+   PR-creation tool for the bound host/target; name the capability gap. Specify
+   `--repo`, `--head`, and `--base`.
    When repository guidance requires the PR to be opened ready only after
    gates pass, create it ready then. If a PR already exists, do not create a duplicate;
    use the Existing PR entrypoint. Record its number/URL in continuation state
@@ -566,8 +568,9 @@ to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
 format, apply `acting-on-behalf`'s write preflight and existing-PR safety
-checks, then mark that PR ready. If using `gh pr ready`, specify the exact PR
-number and host-qualified repository.
+checks, then mark that PR ready. Use `gh pr ready` only when complete MCP/native
+discovery finds no exact draft-to-ready operation for the bound PR; name the
+capability gap. Specify the exact PR number and host-qualified repository.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 

@@ -14,13 +14,14 @@ description: Respect repository-owner guidance and back claims with evidence.
 - Back material claims with evidence. Distinguish reported observations,
   verified facts, inference, uncertainty, and unknowns. Surface failures and
   incomplete work; never invent results, actions, or access.
-- Use local `git` for local state. For GitHub reads and writes, honor required
-  native routes; otherwise use MCP for the exact operation. Use `gh` only if
-  the tool inventory confirms no exposed MCP tool supports the target and
-  required fields, pagination, or action. Do not switch routes to retry an
-  error or denial or to complete a partial result. For `gh`, bind the exact
-  host and target, and pass values as separate literal arguments, not shell
-  source.
+- Use local `git` for repository state. For GitHub, honor required native
+  routes first; otherwise use exact MCP. If MCP has no match, use an exact
+  native tool when available. Use `gh` only after complete MCP/native discovery
+  proves no exact tool exists for the bound host/target, and name the gap.
+  Incomplete discovery means continue or stop. Errors, denials, or partial
+  results never authorize `gh` or route switching. Stop if a required native
+  route is unavailable or unverified. Bind host/target; pass literal arguments,
+  not shell source.
 
 ---
 name: acting-on-behalf
@@ -73,15 +74,14 @@ posting identity and disclosure blockers. This does not waive any posting gate.
 
 ## GitHub write preflight
 
-Load the GitHub tool rule in `repository-work.instructions.md` if not
-already loaded. Stop if it is unavailable or write approval was denied.
-Confirm the authenticated account, host, repository, and item or revision
-against the authorized target before writing, including any values bound by
-the native tool's session. Stop if a binding cannot be verified.
+Load the GitHub route rule in `repository-work.instructions.md`; stop if it
+is missing or write approval was denied. Before each write, verify the
+authenticated account, host, repository, and item or revision against the
+authorized target, including native-session bindings. Stop if any binding is
+unverified.
 
-Verify the outcome of an ambiguous write. Retry a non-repeatable write only
-after proving it did not apply and cannot still apply; otherwise stop and
-report it.
+For ambiguous writes, verify the outcome. Retry a non-repeatable write only
+when proven unapplied and unable to apply later; otherwise stop and report it.
 
 ## Human-interaction posting backstop
 
@@ -178,17 +178,29 @@ Use this exact final paragraph, including the leading `> `, when a disclaimer is
 
 ## PR safety gate
 
-Before PR creation, record the intended base ref and SHA and verify the
-authorized head repository and ref are published. Immediately before writing,
-verify both remote ref SHAs and the published diff against local acceptance.
-Supply both refs explicitly or verify session
-bindings; never infer the base from a default or local branch configuration.
-A required push needs its own authorization. Verify both refs and SHAs on the
-created PR before proceeding. On drift, stop and reapply the affected gates.
+Before creation, record authorized base/head repositories, refs, and SHAs, and
+confirm the head ref is published. Immediately before writing, verify both
+remote ref SHAs and the published diff against local acceptance. Supply both
+refs or verify session bindings; never infer the base from defaults/local
+configuration or the head repository from its branch name.
 
-Before writing to an existing PR, compare the live base ref and head/base
-SHAs with the target and the authorization, review, and write-gate snapshots.
-On drift, stop and reapply the affected gates; do not retarget the PR.
+Preflight reads cannot bind mutable refs through creation. Require atomic
+expected head/base ref-and-SHA binding or an independently enforced creation
+freeze; otherwise stop unless the user explicitly authorizes moving refs.
+
+Use `gh pr create` only after complete MCP/native discovery confirms no exact
+PR-creation tool exists for the bound host/target; name the gap. Set
+`--base branch` and `--repo` to the authorized base. For verified same-repo
+head/base, use `--head branch`; for a cross-repo head, use `--head owner:branch`
+only when preflight proves it unambiguously selects the full identity.
+Otherwise, use a route binding the full identity or stop. Never rely on
+post-creation checks to prevent misrouting. Afterward verify both repository
+identities, refs, and SHAs; a matching branch name is not identity. Push
+authorization is separate. On drift, stop and reapply affected gates.
+
+Before writing to an existing PR, compare its live base ref and head/base SHAs
+with target, authorization, review, and write-gate snapshots. On drift, stop
+and reapply affected gates; never retarget.
 
 Before PR creation or management, use the already-loaded `pr-lifecycle` or load
 it for phase, title, template, and readiness decisions. If unavailable, use

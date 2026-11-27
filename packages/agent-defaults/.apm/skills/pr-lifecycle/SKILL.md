@@ -181,7 +181,9 @@ does not authorize publication.
    create a **draft PR** with the validated title and complete body, never a
    placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
    preflight and PR safety gate. Supply the validated title, body, and state.
-   If using `gh pr create`, specify `--repo`, `--head`, and `--base`.
+   Use `gh pr create` only when complete MCP/native discovery finds no exact
+   PR-creation tool for the bound host/target; name the capability gap. Specify
+   `--repo`, `--head`, and `--base`.
    When repository guidance requires the PR to be opened ready only after
    gates pass, create it ready then. If a PR already exists, do not create a duplicate;
    use the Existing PR entrypoint. Record its number/URL in continuation state
