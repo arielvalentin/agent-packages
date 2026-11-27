@@ -14,3 +14,8 @@ description: Respect repository-owner guidance and back claims with evidence.
 - Back material claims with evidence. Distinguish reported observations,
   verified facts, inference, uncertainty, and unknowns. Surface failures and
   incomplete work; never invent results, actions, or access.
+- Use local `git` for local state. For GitHub reads and writes, honor required
+  native routes; otherwise use MCP for the exact operation. Use `gh` only if
+  the tool inventory confirms no exposed MCP tool supports the target and
+  required fields, pagination, or action. Do not switch routes to retry an
+  error or denial or to complete a partial result.

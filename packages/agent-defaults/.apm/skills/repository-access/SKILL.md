@@ -47,12 +47,6 @@ repository-local identifiers only in a verified private destination whose
 audience is authorized to access that repository. It overrides the general
 SHA-or-URL preference above.
 
-## GitHub operations
-
-For local repository state, use local `git`. For GitHub operations, follow
-`acting-on-behalf`, which owns GitHub tool routing and posting safeguards.
-Use exposed GitHub MCP tools for the operations they support.
-
 ## APM-managed skills and plugins
 
 When APM manages skills or plugins, update their authoritative source and any

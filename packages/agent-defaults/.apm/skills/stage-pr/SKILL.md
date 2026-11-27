@@ -27,7 +27,6 @@ Look for:
 
 ### 2. GitHub Codespace (preferred)
 
-If the repo supports Codespaces, use GitHub tool routing from `acting-on-behalf`.
 Verify the host and repository support Codespaces. Create one Codespace for
 the bound repository and PR branch with a `basicLinux32gb` machine. Pass
 the repository and ref as data, not as interpolated shell source.

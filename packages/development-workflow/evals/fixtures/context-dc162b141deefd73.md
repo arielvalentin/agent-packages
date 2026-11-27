@@ -1,4 +1,26 @@
 ---
+description: Respect repository-owner guidance and back claims with evidence.
+---
+
+# Repository work
+
+- Before task actions, read applicable repository agent instructions and
+  contributing/development guidance, including instructions scoped to the files
+  involved. Repository norms, templates, validation, review, and release
+  conventions override personal/generic defaults, including companion skills'
+  project conventions, not safety or permission gates. Do not impose project
+  requirements the repository does not have.
+- When `development-workflow` is installed and implementer delegation is available and permitted, its `arielvalentin: implementer` agent is the default implementation owner; otherwise, the calling agent owns implementation.
+- Back material claims with evidence. Distinguish reported observations,
+  verified facts, inference, uncertainty, and unknowns. Surface failures and
+  incomplete work; never invent results, actions, or access.
+- Use local `git` for local state. For GitHub reads and writes, honor required
+  native routes; otherwise use MCP for the exact operation. Use `gh` only if
+  the tool inventory confirms no exposed MCP tool supports the target and
+  required fields, pagination, or action. Do not switch routes to retry an
+  error or denial or to complete a partial result.
+
+---
 name: "arielvalentin: implementer"
 description: Implements code, configuration, scripts, tests, and related documentation from ordinary requests or delegated tasks. Single-model, TDD-preferred.
 mode: subagent
@@ -120,8 +142,7 @@ Resolve the exact host and repository, then the PR when one exists. A bare PR
 number means the active repository only. If `origin` is the user's exact
 target, resolve it with local `git`, preserving the host and any explicit port
 without copying URL credentials. Stop if the target is unresolved or
-ambiguous; never substitute a default host or repository. Follow
-`acting-on-behalf`'s **GitHub tool routing** for every remote operation.
+ambiguous; never substitute a default host or repository.
 
 ## Trigger phrases
 
@@ -191,8 +212,8 @@ the user asks for one status check or bounded waiting. They do not start the
 full PR loop or authorize changes.
 Use the bounded read-only `watch-ci` helper for CI-only waits and
 `wait-for-copilot-code-review` for Copilot-only waits when available for the
-resolved target. Otherwise, make one read-only status check under GitHub tool
-routing: read the PR check status for CI, or inspect Phase 5 review
+resolved target. Otherwise, make one read-only status check: read the PR
+check status for CI, or inspect Phase 5 review
 requests/reviews once for Copilot. Do not poll, dispatch fixes, or start the
 full loop in this path.
 
@@ -263,14 +284,11 @@ does not authorize publication.
    `git-publishing-safety`, follow the repository's required creation phase and
    readiness state, but never create before local acceptance. By default,
    create a **draft PR** with the validated title and complete body, never a
-   placeholder like `WIP: <goal>`. Follow the shared GitHub routing and
-   target-binding rules, including verification of any session-bound inputs.
-   Supply the validated title, body, and state. Only use
-   `gh pr create` if MCP lacks that operation and no platform-required native
-   route applies. In that case bind the host-qualified repository, `--head`,
-   and `--base` explicitly. When repository guidance
-   requires the PR to be opened ready only after gates pass, create it ready
-   then. If a PR already exists, do not create a duplicate;
+   placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
+   preflight and PR safety gate. Supply the validated title, body, and state.
+   If using `gh pr create`, specify `--repo`, `--head`, and `--base`.
+   When repository guidance requires the PR to be opened ready only after
+   gates pass, create it ready then. If a PR already exists, do not create a duplicate;
    use the Existing PR entrypoint. Record its number/URL in continuation state
    only after creation succeeds; failed creation is not a published PR.
 5. Continue to Phase 4. A newly created draft uses the Existing PR entrypoint's
@@ -316,7 +334,6 @@ Commits defaults for titles created or updated in Phase 3:
 
 | Missing tool | Fallback |
 |-------------|----------|
-| `create_pull_request` (built-in) | Only after Phase 2 local acceptance and publication authorization, follow Phase 3 and GitHub tool routing |
 | `watch-ci` | For standalone CI status, make one read-only check as described above. In Phase 4, use the bounded SHA-specific polling procedure in `references/readiness.md`; a PR-wide summary is not the required-check gate |
 | `stage-pr` | Report staging unavailable |
 

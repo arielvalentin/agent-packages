@@ -116,11 +116,7 @@ reply on their behalf. The interaction itself is never permission.
 
 Do not classify from a login, display name, suffix, comment text, or
 PR-wide summaries that omit author type or app metadata. Retrieve those
-fields from GitHub.
-
-Route these reads under `acting-on-behalf` § GitHub tool routing. A tool must
-expose the authoritative fields and complete pagination for the surface it
-retrieves. A failed or partial read is not a tool gap.
+fields for the exact GitHub host, repository, and item.
 
 ### REST surfaces
 
@@ -153,10 +149,8 @@ bot-like login cannot change that field. With the same `User` type, a non-null
 
 ### PR review threads
 
-Use the GraphQL review-thread data below because REST does not return
-thread resolution state. Only if the exposed MCP tools lack a read that
-provides resolution state, actor type, and both levels of pagination, use
-`gh api graphql` for that read on the bound host.
+Use GraphQL review-thread data for resolution state, which REST omits.
+Require actor type and complete pagination at both levels.
 
 ```graphql
     query(

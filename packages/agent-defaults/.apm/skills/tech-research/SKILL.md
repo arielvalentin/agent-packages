@@ -35,8 +35,7 @@ Create a compact plan before making queries:
 Define a backend by its underlying host/API, credentials, and rate-limit bucket,
 not by the client used to access it. For example, GitHub queries made through
 MCP, API clients, or the GitHub website share the GitHub backend and must not
-be parallelized as separate sources. Follow `acting-on-behalf`'s GitHub tool
-routing for remote GitHub reads.
+be parallelized as separate sources.
 
 | Source/backend | Question | Agent/tool | Order |
 |----------------|----------|------------|-------|

@@ -560,8 +560,8 @@ for rule in ("never create before local acceptance",
              "Record its number/URL in continuation state only after creation succeeds",
              "draft checks, feedback handling, authorization, and transition snapshots"):
     assert rule in " ".join(creation.split()), rule
-assert "Only after Phase 2 local acceptance and publication authorization" \
-    in pr_lifecycle_flat, "pr-lifecycle: fallback bypasses local gate"
+assert "Apply `acting-on-behalf`'s GitHub write preflight and PR safety gate" \
+    in " ".join(creation.split()), "pr-lifecycle: creation bypasses shared preflight"
 assert "gh pr edit <number>" not in creation, \
     "pr-lifecycle: creation phase must not edit a nonexistent or existing PR"
 assert "including drafts, built-in tools" in acting_policy

@@ -7,7 +7,9 @@ This package installs no coordinator agent and requires no coordinator routing.
 
 Unconditional instructions in `.apm/instructions/`:
 
-- `repository-work.instructions.md`: repository precedence, evidence, and a conditional default implementation owner when `development-workflow` is installed.
+- `repository-work.instructions.md`: repository precedence, evidence, GitHub
+  tool selection, and a conditional default implementation owner when
+  `development-workflow` is installed.
 - `skill-gates.instructions.md`: canonical entrypoints and mandatory interaction,
   posting, and bounded review gates.
 
@@ -43,7 +45,8 @@ live with these owners, rather than being copied into each workflow:
 | Policy | Owner |
 | --- | --- |
 | Actors, complete chains, `HUMAN_STOP`, single-reply confirmation | `human-interaction-safeguard` |
-| Audience, disclosure, attribution, and GitHub tool routing | `acting-on-behalf` |
+| GitHub tool selection | `repository-work.instructions.md` |
+| Audience, disclosure, attribution, and write preflight | `acting-on-behalf` |
 | Signing and publication authorization | `git-publishing-safety` |
 | PR phases and readiness | `pr-lifecycle` |
 | Review classification, dispatch, verdicts | `consensus-panel` |

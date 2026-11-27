@@ -47,53 +47,17 @@ For unanswered or unavailable confirmation, follow
 `human-interaction-safeguard`'s **Unattended decision handling**, including
 posting identity and disclosure blockers. This does not waive any posting gate.
 
-## GitHub tool routing
+## GitHub write preflight
 
-Use local `git` for local repository state. For remote GitHub operations, use
-the exposed GitHub MCP tool that supports the exact operation. Check the
-session's tool inventory and declared capabilities before using `gh` for a
-specific operation that no exposed MCP tool can perform. This includes reads:
-check support for the target host, required fields, and complete pagination.
-Honor platform-required native routes before choosing MCP or CLI. Where the
-tool binds host, repository or head through the session instead of arguments,
-verify those session bindings against the authorized target before the write.
-Pass the intended base explicitly or verify the session's bound base too.
-If a required route cannot be verified, stop; do not substitute another route.
-A failed call, incomplete result from a tool that supports the read, timeout,
-rate limit, authentication error, or denied approval is not a tool gap.
-Handle the failure under the applicable gate; do not switch to `gh`.
+Confirm the authenticated account, host, repository, and item or revision
+against the authorized target before writing, including any values bound by
+the native tool's session. Stop if a binding cannot be verified. For shell
+commands, pass an explicit host-qualified target and separate literal
+arguments; never interpolate values as shell source.
 
-Bind the exact host, repository, and applicable item number or SHA on every
-operation. Where a verified tool gap calls for `gh`, pass an explicit
-host-qualified target. Pass all values as separate literal arguments, never
-as interpolated shell source. When a snapshot requires distinct operations, check
-capabilities for each, keep the target and identity consistent, and verify
-the complete snapshot as required by its gate. Never splice in data from
-another route to complete a failed or partial read.
-
-Before creating a PR, record the intended base ref and its SHA on the bound
-host and repository. Verify that the authorized head repo and ref are published.
-Confirm immediately before creation that the remote head SHA is the reviewed
-head SHA and the published diff matches local acceptance. Bind both refs
-by verified session context or explicit arguments; never infer the base from
-a default or local branch configuration. A needed push requires its own
-authorization. Verify both refs and both SHAs on the new PR before proceeding.
-On drift, stop and reapply the affected gates. Before any write to an existing PR, verify
-its live base matches the bound base. Compare the live head SHA and base SHA
-with the snapshots used for the relevant authorization, review, and write
-gates. On any mismatch, stop and reapply the affected gates before acting.
-A mismatch is not permission to retarget the PR.
-
-Before any write, confirm the authenticated account and apply the identity,
-authorization, and disclaimer rules to it. When a write has an unknown
-outcome, verify its state. Retry a non-repeatable write only after confirming
-it did not apply and cannot still apply; otherwise stop and report it.
-Never post twice. A `HUMAN_STOP` single-reply confirmation is
-consumed by the first attempted reply, even if it fails without posting.
-Any retry requires fresh single-reply confirmation under
-`human-interaction-safeguard`; confirmed non-delivery does not restore approval.
-The route never changes posting permission, attribution, disclosure, or review
-gates.
+Verify the outcome of an ambiguous write. Retry a non-repeatable write only
+after proving it did not apply and cannot still apply; otherwise stop and
+report it.
 
 ## Human-interaction posting backstop
 
@@ -110,6 +74,8 @@ reply. Defer eligibility and confirmation to it; classification stays
 separate approval. Reply confirmation does not authorize resolution, merging,
 implementation, or unrelated actions. `AUTOMATION_FLOW` may continue below.
 Both paths retain posting, identity, attribution, and independent approval gates.
+An attempted reply consumes its `HUMAN_STOP` confirmation. A retry needs fresh
+confirmation even when non-delivery is verified.
 
 ## Disclaimer decision
 
@@ -143,7 +109,7 @@ provider solely to render the disclaimer.
 After the interaction gate permits drafting, load `writing-voice` for voice,
 evidence, rationale, structure, and validation detail. Apply its final reader
 check immediately before every permitted post, including new PR/issue bodies.
-Writing guidance grants no posting permission. Follow **GitHub tool routing**.
+Writing guidance grants no posting permission.
 
 For PR descriptions, also load its artifact-authoring reference. Preserve
 relevant direct issue references (`Closes`/`Fixes owner/repo#N`), required
@@ -172,7 +138,7 @@ For every permitted post:
 ## If no issue is provided
 
 1. If repository guidance requires an issue, search for likely existing issues
-   first when Issues are available, following **GitHub tool routing**.
+   first when Issues are available.
 2. Confirm the candidate with the user before assuming.
 3. If nothing matches, ask whether to open a new issue; never create one without
    authorization. Required tracking blocks publication until resolved.
@@ -187,6 +153,18 @@ Use this exact final paragraph, including the leading `> `, when a disclaimer is
 > _AI Assisted._
 
 ## PR safety gate
+
+Before PR creation, record the intended base ref and SHA and verify the
+authorized head repository and ref are published. Immediately before writing,
+confirm the published head matches the reviewed SHA and the published diff
+matches local acceptance. Supply both refs explicitly or verify session
+bindings; never infer the base from a default or local branch configuration.
+A required push needs its own authorization. Verify both refs and SHAs on the
+created PR before proceeding. On drift, stop and reapply the affected gates.
+
+Before writing to an existing PR, compare the live base ref and head/base
+SHAs with the target and the authorization, review, and write-gate snapshots.
+On drift, stop and reapply the affected gates; do not retarget the PR.
 
 Before PR creation or management, use the already-loaded `pr-lifecycle` or load
 it for phase, title, template, and readiness decisions. If unavailable, use
@@ -229,7 +207,6 @@ gated action:
    state with a valid title and a non-empty body. If repository guidance
    requires another workflow, use its required creation phase and state. If
    it requires opening a ready PR after gates pass, create it ready then.
-   Follow **GitHub tool routing** for the creation and any later PR operations.
    Never use a `WIP:` placeholder title. When the
    repository does not specify another format, the title must be
    `<type>[(<scope>)][!]: <description>`, where `<type>` is
@@ -288,12 +265,6 @@ disclosure boundary before using repository citations. Cite private
 repository-local identifiers only in a verified private destination whose
 audience is authorized to access that repository. It overrides the general
 SHA-or-URL preference above.
-
-## GitHub operations
-
-For local repository state, use local `git`. For GitHub operations, follow
-`acting-on-behalf`, which owns GitHub tool routing and posting safeguards.
-Use exposed GitHub MCP tools for the operations they support.
 
 ## APM-managed skills and plugins
 

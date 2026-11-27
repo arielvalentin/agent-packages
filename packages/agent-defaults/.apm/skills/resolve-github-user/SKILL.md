@@ -42,9 +42,7 @@ remote URL owner if needed.
 
 ### 3. Authenticated account (last resort)
 
-Follow `acting-on-behalf`'s GitHub tool routing for the authenticated-user
-lookup on the bound host. If the session exposes no MCP tool for this lookup,
-`gh api --hostname <host> user` can read the authenticated account.
+Read the authenticated account on the bound host.
 Accept the login only when `type` is `User` and the account is verified as
 the requesting user's personal account, not a machine or service principal.
 If the lookup fails or the account cannot be verified, ask the user for

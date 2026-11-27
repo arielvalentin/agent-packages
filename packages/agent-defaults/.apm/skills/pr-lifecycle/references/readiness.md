@@ -1,13 +1,12 @@
 ## Existing-draft transition snapshots
 
-Follow `acting-on-behalf`'s **GitHub tool routing** for every read and write.
-
 Immediately before a permitted transition, take two consecutive complete
 snapshots. In each, record opening PR state, title, head/base SHAs, base name,
 merge state, and the complete reviewer-request set using the endpoint and
 validation defined in Phase 5. Include `state`, `isDraft`, `title`,
 `headRefOid`, `baseRefOid`, `baseRefName`, and `mergeStateStatus` in each
 opening, closing, and final PR-state read.
+Keep the target and account consistent across every read.
 
 Retrieve policy/check evidence and all Phase 6 feedback surfaces, then repeat
 both retrievals. Finish with fresh PR and reviewer-request reads after the last
@@ -22,9 +21,8 @@ tuple to match Phase 4, all required checks to pass, the reviewer-request sets
 to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
-format, mark that PR ready. Use `gh pr ready` with the exact PR number and
-host-qualified repository only if the exposed MCP tools lack the
-draft-to-ready operation.
+format, mark that PR ready. If using `gh pr ready`, specify the exact PR
+number and host-qualified repository.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
@@ -38,8 +36,7 @@ changed head invalidates prior results and requires one owner for the new head.
 After every push, refresh the PR head and required-check policy. Inspect the
 base branch's protection settings and all active rules that apply to it, even
 when the PR already reports required checks. Read classic branch-protection
-checks and effective rules for the base branch. Use `gh api` to read either of
-these policy endpoints only if no exposed MCP tool provides that policy read:
+checks and effective rules for the base branch:
 
 - `GET /repos/{owner}/{repo}/branches/{base}/protection/required_status_checks`
 - `GET /repos/{owner}/{repo}/rules/branches/{base}` (all pages)

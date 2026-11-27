@@ -37,8 +37,7 @@ Resolve the exact host and repository, then the PR when one exists. A bare PR
 number means the active repository only. If `origin` is the user's exact
 target, resolve it with local `git`, preserving the host and any explicit port
 without copying URL credentials. Stop if the target is unresolved or
-ambiguous; never substitute a default host or repository. Follow
-`acting-on-behalf`'s **GitHub tool routing** for every remote operation.
+ambiguous; never substitute a default host or repository.
 
 ## Trigger phrases
 
@@ -108,8 +107,8 @@ the user asks for one status check or bounded waiting. They do not start the
 full PR loop or authorize changes.
 Use the bounded read-only `watch-ci` helper for CI-only waits and
 `wait-for-copilot-code-review` for Copilot-only waits when available for the
-resolved target. Otherwise, make one read-only status check under GitHub tool
-routing: read the PR check status for CI, or inspect Phase 5 review
+resolved target. Otherwise, make one read-only status check: read the PR
+check status for CI, or inspect Phase 5 review
 requests/reviews once for Copilot. Do not poll, dispatch fixes, or start the
 full loop in this path.
 
@@ -180,14 +179,11 @@ does not authorize publication.
    `git-publishing-safety`, follow the repository's required creation phase and
    readiness state, but never create before local acceptance. By default,
    create a **draft PR** with the validated title and complete body, never a
-   placeholder like `WIP: <goal>`. Follow the shared GitHub routing and
-   target-binding rules, including verification of any session-bound inputs.
-   Supply the validated title, body, and state. Only use
-   `gh pr create` if MCP lacks that operation and no platform-required native
-   route applies. In that case bind the host-qualified repository, `--head`,
-   and `--base` explicitly. When repository guidance
-   requires the PR to be opened ready only after gates pass, create it ready
-   then. If a PR already exists, do not create a duplicate;
+   placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
+   preflight and PR safety gate. Supply the validated title, body, and state.
+   If using `gh pr create`, specify `--repo`, `--head`, and `--base`.
+   When repository guidance requires the PR to be opened ready only after
+   gates pass, create it ready then. If a PR already exists, do not create a duplicate;
    use the Existing PR entrypoint. Record its number/URL in continuation state
    only after creation succeeds; failed creation is not a published PR.
 5. Continue to Phase 4. A newly created draft uses the Existing PR entrypoint's
@@ -233,7 +229,6 @@ Commits defaults for titles created or updated in Phase 3:
 
 | Missing tool | Fallback |
 |-------------|----------|
-| `create_pull_request` (built-in) | Only after Phase 2 local acceptance and publication authorization, follow Phase 3 and GitHub tool routing |
 | `watch-ci` | For standalone CI status, make one read-only check as described above. In Phase 4, use the bounded SHA-specific polling procedure in `references/readiness.md`; a PR-wide summary is not the required-check gate |
 | `stage-pr` | Report staging unavailable |
 
@@ -350,14 +345,13 @@ commit, push, history rewrite, and PR gates without broadening authorization.
 
 ## Existing-draft transition snapshots
 
-Follow `acting-on-behalf`'s **GitHub tool routing** for every read and write.
-
 Immediately before a permitted transition, take two consecutive complete
 snapshots. In each, record opening PR state, title, head/base SHAs, base name,
 merge state, and the complete reviewer-request set using the endpoint and
 validation defined in Phase 5. Include `state`, `isDraft`, `title`,
 `headRefOid`, `baseRefOid`, `baseRefName`, and `mergeStateStatus` in each
 opening, closing, and final PR-state read.
+Keep the target and account consistent across every read.
 
 Retrieve policy/check evidence and all Phase 6 feedback surfaces, then repeat
 both retrievals. Finish with fresh PR and reviewer-request reads after the last
@@ -372,9 +366,8 @@ tuple to match Phase 4, all required checks to pass, the reviewer-request sets
 to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
-format, mark that PR ready. Use `gh pr ready` with the exact PR number and
-host-qualified repository only if the exposed MCP tools lack the
-draft-to-ready operation.
+format, mark that PR ready. If using `gh pr ready`, specify the exact PR
+number and host-qualified repository.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
@@ -388,8 +381,7 @@ changed head invalidates prior results and requires one owner for the new head.
 After every push, refresh the PR head and required-check policy. Inspect the
 base branch's protection settings and all active rules that apply to it, even
 when the PR already reports required checks. Read classic branch-protection
-checks and effective rules for the base branch. Use `gh api` to read either of
-these policy endpoints only if no exposed MCP tool provides that policy read:
+checks and effective rules for the base branch:
 
 - `GET /repos/{owner}/{repo}/branches/{base}/protection/required_status_checks`
 - `GET /repos/{owner}/{repo}/rules/branches/{base}` (all pages)
@@ -752,8 +744,7 @@ guidance, after applying `human-interaction-safeguard` and
 authorized lifecycle by rerunning Phase 4. Stop only when another gate requires
 user input or an action lacks authorization.
 
-For a permitted reviewer request, bind the exact PR and reviewer and follow
-GitHub tool routing.
+For a permitted reviewer request, bind the exact PR and reviewer.
 
 Re-run Phase 4 after any push. For an existing draft routed from Phase 4, use
 this complete exit rule, which takes precedence over generic loop routing:
