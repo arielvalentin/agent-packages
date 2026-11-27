@@ -49,11 +49,11 @@ posting identity and disclosure blockers. This does not waive any posting gate.
 
 ## GitHub write preflight
 
+Load the GitHub tool rule in `repository-work.instructions.md` if not
+already loaded. Stop if it is unavailable or write approval was denied.
 Confirm the authenticated account, host, repository, and item or revision
 against the authorized target before writing, including any values bound by
-the native tool's session. Stop if a binding cannot be verified. For shell
-commands, pass an explicit host-qualified target and separate literal
-arguments; never interpolate values as shell source.
+the native tool's session. Stop if a binding cannot be verified.
 
 Verify the outcome of an ambiguous write. Retry a non-repeatable write only
 after proving it did not apply and cannot still apply; otherwise stop and
@@ -156,8 +156,8 @@ Use this exact final paragraph, including the leading `> `, when a disclaimer is
 
 Before PR creation, record the intended base ref and SHA and verify the
 authorized head repository and ref are published. Immediately before writing,
-confirm the published head matches the reviewed SHA and the published diff
-matches local acceptance. Supply both refs explicitly or verify session
+verify both remote ref SHAs and the published diff against local acceptance.
+Supply both refs explicitly or verify session
 bindings; never infer the base from a default or local branch configuration.
 A required push needs its own authorization. Verify both refs and SHAs on the
 created PR before proceeding. On drift, stop and reapply the affected gates.

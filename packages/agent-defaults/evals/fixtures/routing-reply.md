@@ -18,7 +18,9 @@ description: Respect repository-owner guidance and back claims with evidence.
   native routes; otherwise use MCP for the exact operation. Use `gh` only if
   the tool inventory confirms no exposed MCP tool supports the target and
   required fields, pagination, or action. Do not switch routes to retry an
-  error or denial or to complete a partial result.
+  error or denial or to complete a partial result. For `gh`, bind the exact
+  host and target, and pass values as separate literal arguments, not shell
+  source.
 
 ---
 name: human-interaction-safeguard

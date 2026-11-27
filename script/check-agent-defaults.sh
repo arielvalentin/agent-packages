@@ -878,6 +878,7 @@ draft_transition_steps = [
     "all required checks to pass",
     "the feedback sets to match the fully processed set",
     "conditions hold and the current title passes § Title format",
+    "apply `acting-on-behalf`'s write preflight and existing-PR safety checks",
     "mark that PR ready",
 ]
 draft_transition_positions = [

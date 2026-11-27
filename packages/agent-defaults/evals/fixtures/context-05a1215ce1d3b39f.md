@@ -18,7 +18,9 @@ description: Respect repository-owner guidance and back claims with evidence.
   native routes; otherwise use MCP for the exact operation. Use `gh` only if
   the tool inventory confirms no exposed MCP tool supports the target and
   required fields, pagination, or action. Do not switch routes to retry an
-  error or denial or to complete a partial result.
+  error or denial or to complete a partial result. For `gh`, bind the exact
+  host and target, and pass values as separate literal arguments, not shell
+  source.
 
 ---
 name: pr-lifecycle
@@ -292,7 +294,8 @@ tuple to match Phase 4, all required checks to pass, the reviewer-request sets
 to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
-format, mark that PR ready. If using `gh pr ready`, specify the exact PR
+format, apply `acting-on-behalf`'s write preflight and existing-PR safety
+checks, then mark that PR ready. If using `gh pr ready`, specify the exact PR
 number and host-qualified repository.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
@@ -311,6 +314,9 @@ checks and effective rules for the base branch:
 
 - `GET /repos/{owner}/{repo}/branches/{base}/protection/required_status_checks`
 - `GET /repos/{owner}/{repo}/rules/branches/{base}` (all pages)
+
+Keep the target and account consistent across policy, check, and feedback
+evidence.
 
 The effective rules endpoint includes applicable repository and organization
 rulesets and excludes disabled or evaluate-only rules. Capture `baseRefName`

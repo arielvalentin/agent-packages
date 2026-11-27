@@ -47,6 +47,11 @@ repository-local identifiers only in a verified private destination whose
 audience is authorized to access that repository. It overrides the general
 SHA-or-URL preference above.
 
+## GitHub operations
+
+Before GitHub operations, load `repository-work.instructions.md` if its
+GitHub tool rule is not already loaded. Stop if the rule is unavailable.
+
 ## APM-managed skills and plugins
 
 When APM manages skills or plugins, update their authoritative source and any
