@@ -6,8 +6,10 @@ const registry = createDefaultGraderRegistry();
 const checks = JSON.parse(fs.readFileSync(0, "utf8"));
 const failures = [];
 for (const [stimulus, output, expected] of checks) {
-  assert.ok(stimulus.graders.length, `${stimulus.name}: missing graders`);
-  const results = await Promise.all(stimulus.graders.map(async ({ type, config }) => {
+  // This output-only runner cannot supply trajectory evidence to prompt graders.
+  const graders = stimulus.graders.filter(({ type }) => type !== "prompt");
+  assert.ok(graders.length, `${stimulus.name}: missing static graders`);
+  const results = await Promise.all(graders.map(async ({ type, config }) => {
     const grader = registry.get(type);
     assert.ok(grader, `${stimulus.name}: unknown grader ${type}`);
     const trajectory = { output };

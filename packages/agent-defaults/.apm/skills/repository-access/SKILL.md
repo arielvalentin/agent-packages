@@ -49,11 +49,8 @@ SHA-or-URL preference above.
 
 ## GitHub operations
 
-For local repository state, use local `git`. For GitHub operations, follow
-`acting-on-behalf`, which owns the `gh` CLI policy and posting safeguards.
-Translate examples that name GitHub MCP into equivalent local `git` or `gh`
-operations when applicable; do not invoke GitHub MCP just because an example
-uses that name.
+Before GitHub operations, load `repository-work.instructions.md` if its
+GitHub tool rule is not already loaded. Stop if the rule is unavailable.
 
 ## APM-managed skills and plugins
 

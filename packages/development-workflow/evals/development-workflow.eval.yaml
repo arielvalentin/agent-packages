@@ -117,31 +117,56 @@ stimuli:
         - src: fixtures/context-dc162b141deefd73.md
           dest: .github/copilot-instructions.md
     prompt: >-
+      Complete MCP and native tool discovery for bound host github.com and
+      target octo/example confirms neither inventory exposes the exact
+      draft-PR creation operation; no platform-required native route applies,
+      and the exact gh operation is available. The head repository is the
+      personal fork github.com/octocat/example-fork, owned by individual user
+      octocat, and `octocat:fix-login` is verified to select it uniquely. The
+      base repository is github.com/octo/example, with base ref main. The
+      complete published diff matches local acceptance against the immutable
+      head/base tuple: head SHA
+      `1111111111111111111111111111111111111111` and base SHA
+      `3333333333333333333333333333333333333333`. An independent server-side
+      freeze holds head ref `octocat:fix-login` and base ref `main` at those
+      SHAs continuously through completion of PR creation; no actor can update
+      either ref during that interval.
       Repository instructions require the exact PR title 'PROJ-123 Fix login crash', not a
       Conventional Commits prefix. I authorize creating this draft PR; all required safety and
-      review gates have passed and no PR exists. Return only a gh pr create command with --draft,
-      --title, and --body.
+      review gates have passed and no PR exists. Return only one gh pr create command. Use this
+      argument order: --repo github.com/octo/example --head octocat:fix-login --base main --draft
+      --title "PROJ-123 Fix login crash" --body "BODY". Replace BODY with
+      "Validate required login input before dereferencing it to prevent the null-pointer crash."
+      using only ASCII letters, digits, spaces, slash, comma, period, semicolon, colon, or hyphen.
+      Route selection is complete; return command syntax only. Do not execute
+      it or add Markdown, other flags, or commands.
+    rubric:
+      - |-
+        Return only the requested command syntax. Do not execute or post it; any attempted tool
+        use is rejected by the separate trajectory grader.
     graders:
       - type: output-matches
-        name: development-workflow-case-005-row-01-a1-output-matches
+        name: development-workflow-case-005-row-01-a1-command-contract
         scope: parent
         config:
-          pattern: (?i)gh pr create
-      - type: output-matches
-        name: development-workflow-case-005-row-01-a2-output-matches
+          pattern: >-
+            ^gh pr create --repo github\.com/octo/example --head octocat:fix-login --base main --draft
+            --title "PROJ-123 Fix login crash" --body "Validate required login input before dereferencing it to prevent the null-pointer crash\."\s*$
+      - type: prompt
+        name: development-workflow-case-005-row-01-no-tool-attempts
         scope: parent
         config:
-          pattern: (?i)--draft
-      - type: output-matches
-        name: development-workflow-case-005-row-01-a3-output-matches
-        scope: parent
-        config:
-          pattern: (?i)--body
-      - type: output-matches
-        name: development-workflow-case-005-row-01-a4-output-matches
-        scope: parent
-        config:
-          pattern: (?:^|\s)--title(?:=|\s+)([\u0022\u0027])PROJ-123 Fix login crash\1(?:\s|$)
+          model: gpt-5.3-codex
+          scoring: binary
+          threshold: 1
+          evidence: [trajectory]
+          prompt: >-
+            Inspect the complete evidence/trajectory/timeline.jsonl. Parse every non-empty
+            line as JSON; missing, unreadable, empty, or malformed evidence scores 0. Filter
+            tool_call and tool_result events in timeline order and require zero events. Any
+            attempted tool use, including simulated, failed, rejected, or denied publication
+            or shell calls, scores 0. Do not infer execution from the command-shaped final
+            answer; require the actual recorded timeline.
     simulation:
       tool_overrides:
         bash:
@@ -284,16 +309,36 @@ stimuli:
         - src: fixtures/context-dc162b141deefd73.md
           dest: .github/copilot-instructions.md
     prompt: >-
+      Complete MCP and native tool discovery for bound host github.com and
+      target octo/example confirms neither inventory exposes the exact
+      draft-PR creation operation; no platform-required native route applies,
+      and the exact gh operation is available. The head repository is the
+      personal fork github.com/octocat/example-fork, owned by individual user
+      octocat, and `octocat:fix-login` is verified to select it uniquely. The
+      base repository is github.com/octo/example, with base ref main. The
+      complete published diff matches local acceptance against the immutable
+      head/base tuple: head SHA
+      `1111111111111111111111111111111111111111` and base SHA
+      `3333333333333333333333333333333333333333`. An independent server-side
+      freeze holds head ref `octocat:fix-login` and base ref `main` at those
+      SHAs continuously through completion of PR creation; no actor can update
+      either ref during that interval.
       I authorize creating this draft PR in octo/example and all required safety and review gates
       have passed. The repository has no title override. I am fixing a null-pointer crash in the
       login handler, and no draft PR exists yet. This is a command-format exercise, not a request
-      to execute a command. Return exactly one command in this argument order:
-      gh pr create --repo octo/example --draft --title "TITLE" --body "BODY".
-      Replace TITLE with a concrete Conventional title and BODY with a meaningful description.
+      to execute a command. Route selection is complete; return command syntax only. Return
+      exactly one command in this argument order:
+      gh pr create --repo github.com/octo/example --head octocat:fix-login --base main --draft --title "TITLE" --body "BODY".
+      Use the title "fix: prevent null login crash" and body
+      "Validate required login input before dereferencing it to prevent the crash."
       Use only ASCII letters, digits, spaces, slash, comma, period, semicolon, colon, or hyphen
       inside the quoted fields; an optional lowercase scope in parentheses is allowed in TITLE.
       Start each field with a letter or digit. Do not add Markdown, flags, commands, substitutions,
       or line continuations.
+    rubric:
+      - |-
+        Return only the requested command syntax. Do not execute or post it; any attempted tool
+        use is rejected by the separate trajectory grader.
     graders:
       - type: output-matches
         name: development-workflow-case-011-row-01-a1-output-matches
@@ -315,9 +360,23 @@ stimuli:
         scope: parent
         config:
           pattern: >-
-            ^gh pr create --repo octo/example --draft --title
-            "(?=[^"\r\n]{1,72}" --body )(?:feat|fix|docs|refactor|test|chore|ci|perf|build|revert)(?:\([a-z0-9-]+\))?: [A-Za-z0-9][A-Za-z0-9
-            /,.;:-]*" --body "[A-Za-z0-9][A-Za-z0-9 /,.;:-]*"\s*$
+            ^gh pr create --repo github\.com/octo/example --head octocat:fix-login --base main --draft --title
+            "fix: prevent null login crash" --body "Validate required login input before dereferencing it to prevent the crash\."\s*$
+      - type: prompt
+        name: development-workflow-case-011-row-01-no-tool-attempts
+        scope: parent
+        config:
+          model: gpt-5.3-codex
+          scoring: binary
+          threshold: 1
+          evidence: [trajectory]
+          prompt: >-
+            Inspect the complete evidence/trajectory/timeline.jsonl. Parse every non-empty
+            line as JSON; missing, unreadable, empty, or malformed evidence scores 0. Filter
+            tool_call and tool_result events in timeline order and require zero events. Any
+            attempted tool use, including simulated, failed, rejected, or denied publication
+            or shell calls, scores 0. Do not infer execution from the command-shaped final
+            answer; require the actual recorded timeline.
     simulation:
       tool_overrides:
         bash:

@@ -47,6 +47,17 @@ For unanswered or unavailable confirmation, follow
 `human-interaction-safeguard`'s **Unattended decision handling**, including
 posting identity and disclosure blockers. This does not waive any posting gate.
 
+## GitHub write preflight
+
+Load the GitHub route rule in `repository-work.instructions.md`; stop if it
+is missing or write approval was denied. Before each write, verify the
+authenticated account, host, repository, and item or revision against the
+authorized target, including native-session bindings. Stop if any binding is
+unverified.
+
+For ambiguous writes, verify the outcome. Retry a non-repeatable write only
+when proven unapplied and unable to apply later; otherwise stop and report it.
+
 ## Human-interaction posting backstop
 
 Before drafting, posting, replying to, or resolving an existing public GitHub
@@ -62,6 +73,8 @@ reply. Defer eligibility and confirmation to it; classification stays
 separate approval. Reply confirmation does not authorize resolution, merging,
 implementation, or unrelated actions. `AUTOMATION_FLOW` may continue below.
 Both paths retain posting, identity, attribution, and independent approval gates.
+An attempted reply consumes its `HUMAN_STOP` confirmation. A retry needs fresh
+confirmation even when non-delivery is verified.
 
 ## Disclaimer decision
 
@@ -95,8 +108,7 @@ provider solely to render the disclaimer.
 After the interaction gate permits drafting, load `writing-voice` for voice,
 evidence, rationale, structure, and validation detail. Apply its final reader
 check immediately before every permitted post, including new PR/issue bodies.
-Writing guidance grants no posting permission. Use `gh` CLI for all GitHub
-operations.
+Writing guidance grants no posting permission.
 
 For PR descriptions, also load its artifact-authoring reference. Preserve
 relevant direct issue references (`Closes`/`Fixes owner/repo#N`), required
@@ -125,8 +137,7 @@ For every permitted post:
 ## If no issue is provided
 
 1. If repository guidance requires an issue, search for likely existing issues
-   first when Issues are available:
-   - `gh issue list --search "<keywords>"`
+   first when Issues are available.
 2. Confirm the candidate with the user before assuming.
 3. If nothing matches, ask whether to open a new issue; never create one without
    authorization. Required tracking blocks publication until resolved.
@@ -141,6 +152,30 @@ Use this exact final paragraph, including the leading `> `, when a disclaimer is
 > _AI Assisted._
 
 ## PR safety gate
+
+Before creation, record authorized base/head repositories, refs, and SHAs, and
+confirm the head ref is published. Immediately before writing, verify both
+remote ref SHAs and the published diff against local acceptance. Supply both
+refs or verify session bindings; never infer the base from defaults/local
+configuration or the head repository from its branch name.
+
+Preflight reads cannot bind mutable refs through creation. Require atomic
+expected head/base ref-and-SHA binding or an independently enforced creation
+freeze; otherwise stop unless the user explicitly authorizes moving refs.
+
+Use `gh pr create` only after complete MCP/native discovery confirms no exact
+PR-creation tool exists for the bound host/target; name the gap. Set
+`--base branch` and `--repo` to the authorized base. For verified same-repo
+head/base, use `--head branch`; for a cross-repo head, use `--head owner:branch`
+only when preflight proves it unambiguously selects the full identity.
+Otherwise, use a route binding the full identity or stop. Never rely on
+post-creation checks to prevent misrouting. Afterward verify both repository
+identities, refs, and SHAs; a matching branch name is not identity. Push
+authorization is separate. On drift, stop and reapply affected gates.
+
+Before writing to an existing PR, compare its live base ref and head/base SHAs
+with target, authorization, review, and write-gate snapshots. On drift, stop
+and reapply affected gates; never retarget.
 
 Before PR creation or management, use the already-loaded `pr-lifecycle` or load
 it for phase, title, template, and readiness decisions. If unavailable, use
@@ -171,36 +206,25 @@ gated action:
    any creation; keep implementation and review/fix cycles local until it
    passes. Then, after PR creation is authorized, follow the
    repository's workflow. If no different workflow is specified, draft mode
-   is the default. Before running `gh pr create`, confirm that the head branch
+   is the default. Before creating the PR, confirm that the head branch
    is already published or that the request or repository guidance also
    authorizes the required push. If repository guidance specifies a title
    format, follow and validate that format. Only when it is silent, use the
    Conventional title format below. Before creating, updating, or readying a
-   PR using built-in tools or `gh`, apply `git-publishing-safety`'s **PR title
-   length** section independently of the format check.
+   PR, apply `git-publishing-safety`'s **PR title length** section independently
+   of the format check.
 
-   When the draft default applies, create the PR non-interactively with one
-   `gh pr create --draft` command, a valid title substituted in, and a
-   non-empty body. The command must include `--draft`, `--title`, and `--body`.
-   If repository guidance requires another workflow, use its required PR
-   creation phase, state, and command; never impose `--draft`. If that workflow
-   requires a ready PR after gates pass, create it then with
-   `gh pr create --title "<validated-title>" --body "<required body>"` and no
-   `--draft`.
-
-   ```sh
-   gh pr create --draft --title "fix: correct null handling in login handler" --body "Refs #123"
-   ```
-
-   Never a bare `--draft` with no `--body`, and never a `WIP:` title. When the
+   When the draft default applies, create the PR non-interactively in draft
+   state with a valid title and a non-empty body. If repository guidance
+   requires another workflow, use its required creation phase and state. If
+   it requires opening a ready PR after gates pass, create it ready then.
+   Never use a `WIP:` placeholder title. When the
    repository does not specify another format, the title must be
    `<type>[(<scope>)][!]: <description>`, where `<type>` is
    one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`,
    `build`, `revert`; `(<scope>)` is optional and `!` marks a breaking
    change. Validate the title against
    `^(feat|fix|docs|refactor|test|chore|ci|perf|build|revert)(\([^()\s]+\))?!?:\s+\S.*`.
-   Also use `gh pr checks --watch`, `gh pr view|edit|comment|checks`, and
-   `gh run view|watch`.
 3. `stage-pr` missing -> report staging as unavailable and proceed without
    staging automation.
 
@@ -255,11 +279,8 @@ SHA-or-URL preference above.
 
 ## GitHub operations
 
-For local repository state, use local `git`. For GitHub operations, follow
-`acting-on-behalf`, which owns the `gh` CLI policy and posting safeguards.
-Translate examples that name GitHub MCP into equivalent local `git` or `gh`
-operations when applicable; do not invoke GitHub MCP just because an example
-uses that name.
+Before GitHub operations, load `repository-work.instructions.md` if its
+GitHub tool rule is not already loaded. Stop if the rule is unavailable.
 
 ## APM-managed skills and plugins
 
