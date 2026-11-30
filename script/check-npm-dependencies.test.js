@@ -243,6 +243,19 @@ test("npm test is offline and Copilot credentials stay in evaluation workflows",
     }
     assert.equal(actionSteps[0].with["working-directory"], ".");
     assert.equal(actionSteps[1].with["working-directory"], ".");
+    const checkoutCheck = workflow.jobs.run.steps[workflow.jobs.run.steps.indexOf(actionSteps[1]) - 1];
+    assert.equal(checkoutCheck.name, "Verify eval checkout ${{ github.sha }}", workflowName);
+    assert.equal(evaluateCondition(checkoutCheck.if, ownerPr), true, workflowName);
+    assert.equal(evaluateCondition(checkoutCheck.if, { ...ownerPr, event_name: "push" }), false, workflowName);
+    assert.equal(checkoutCheck["continue-on-error"], undefined, workflowName);
+    const expectedCheckout = "a".repeat(40);
+    for (const [actualCheckout, status] of [[expectedCheckout, 0], ["b".repeat(40), 1]]) {
+      const result = spawnSync("bash", ["-eo", "pipefail", "-c",
+        `git() { printf '%s\\n' "$ACTUAL_CHECKOUT"; }\n${checkoutCheck.run}`], {
+        env: { ...process.env, GITHUB_SHA: expectedCheckout, ACTUAL_CHECKOUT: actualCheckout },
+      });
+      assert.equal(result.status, status, `${workflowName} checkout verification: ${actualCheckout}`);
+    }
     assert.equal(workflow.jobs.run.outputs["action-outcome"], "${{ steps.evals.outputs.outcome }}");
     assert.equal(workflow.jobs.run.outputs["inventory-valid"], "${{ steps.validate.outputs.valid }}");
     const validateStep = workflow.jobs.run.steps.find((step) => step.id === "validate");
@@ -257,10 +270,17 @@ test("npm test is offline and Copilot credentials stay in evaluation workflows",
       validateStep.run,
       /validator_status=0[\s\S]*\|\| validator_status=\$\?[\s\S]*case "\$validator_status" in[\s\S]*0\)[\s\S]*EVAL_ACTION_OUTCOME" != "passed"[\s\S]*10\)[\s\S]*EVAL_ACTION_OUTCOME" != "failed"[\s\S]*\*\)[\s\S]*exit "\$validator_status"[\s\S]*EVAL_REPORT_ARTIFACT_ID[\s\S]*echo "valid=true"/
     );
-    const outputLine = 'echo "valid=true" >> "$GITHUB_OUTPUT"';
-    const validationStart = validateStep.run.indexOf("set -euo pipefail");
-    const validationEnd = validateStep.run.indexOf(outputLine, validationStart) + outputLine.length;
-    const validationScript = validateStep.run.slice(validationStart, validationEnd);
+    const verdictStep = workflow.jobs.run.steps[workflow.jobs.run.steps.indexOf(validateStep) + 1];
+    assert.equal(verdictStep.name, "Verify native eval verdict ${{ steps.validate.outputs.verdict }}", workflowName);
+    assert.equal(verdictStep.if, "always()", workflowName);
+    assert.equal(verdictStep["continue-on-error"], undefined, workflowName);
+    assert.deepEqual(verdictStep.env, {
+      VALIDATION_OUTCOME: "${{ steps.validate.outcome }}",
+      VALIDATED_VERDICT: "${{ steps.validate.outputs.verdict }}",
+      EVAL_ACTION_OUTCOME: "${{ steps.evals.outputs.outcome }}",
+      EVAL_ACTION_STEP_OUTCOME: "${{ steps.evals.outcome }}",
+    }, workflowName);
+    const validationScript = validateStep.run;
     const nodeStub = [
       "node() {",
       '  if [[ "$1" == "-e" ]]; then',
@@ -286,13 +306,16 @@ test("npm test is offline and Copilot credentials stay in evaluation workflows",
       ...overrides,
     });
     const cases = [
-      makeCase("passed inventory", { expectedStatus: 0, expectedOutput: "valid=true\n" }),
+      makeCase("passed inventory", { expectedStatus: 0, expectedOutput: "valid=true\nverdict=passed\n" }),
       makeCase("approved diagnostics", {
         validatorStatus: 10,
         actionOutcome: "failed",
         stepOutcome: "failure",
         expectedStatus: 0,
-        expectedOutput: "valid=true\n",
+        expectedOutput: "valid=true\nverdict=diagnostics-only\n",
+      }),
+      makeCase("required native grader failure", {
+        validatorStatus: 1, actionOutcome: "failed", stepOutcome: "failure",
       }),
       makeCase("inconsistent diagnostic action result", { validatorStatus: 10, actionOutcome: "failed" }),
       makeCase("validator error", { validatorStatus: 1, actionOutcome: "error", stepOutcome: "failure" }),
@@ -345,6 +368,18 @@ test("npm test is offline and Copilot credentials stay in evaluation workflows",
           testCase.expectedOutput,
           `${workflowName}: ${testCase.name} output`
         );
+        const verdict = fs.readFileSync(outputPath, "utf8").match(/^verdict=(.+)$/m)?.[1] || "";
+        const enforcement = spawnSync("bash", ["-eo", "pipefail", "-c", verdictStep.run], {
+          env: {
+            ...process.env,
+            VALIDATION_OUTCOME: result.status === 0 ? "success" : "failure",
+            VALIDATED_VERDICT: verdict,
+            EVAL_ACTION_OUTCOME: testCase.actionOutcome,
+            EVAL_ACTION_STEP_OUTCOME: testCase.stepOutcome,
+          },
+        });
+        assert.equal(enforcement.status, result.status === 0 ? 0 : 1,
+          `${workflowName}: ${testCase.name} verdict enforcement`);
       }
     } finally {
       fs.rmSync(outputDirectory, { recursive: true, force: true });
@@ -380,12 +415,137 @@ test("npm test is offline and Copilot credentials stay in evaluation workflows",
       lint: { result: "success" },
       run: { result: "success", outputs: { "inventory-valid": "true", "action-outcome": "passed" } },
     }), false, `${workflowName} Dependabot report`);
+
+    const reportSteps = workflow.jobs.report.steps;
+    assert.equal(reportSteps.length, 2, workflowName);
+    const [guard, reportStep] = reportSteps;
+    assert.equal(reportStep, actionSteps[2], workflowName);
+    assert.equal(reportStep.if, "steps.current.outputs.superseded == 'false'", workflowName);
+    assert.equal(reportStep["continue-on-error"], undefined, workflowName);
+    assert.equal(guard.id, "current", workflowName);
+    assert.equal(guard["continue-on-error"], undefined, workflowName);
+    assert.equal(guard.if, undefined, workflowName);
+    assert.deepEqual(guard.env, {
+      GH_TOKEN: "${{ github.token }}",
+      PR_NUMBER: "${{ github.event.pull_request.number }}",
+      REPORT_SHA: "${{ github.sha }}",
+      RUN_RESULT: "${{ needs.run.result }}",
+      RUN_OUTCOME: "${{ needs.run.outputs['action-outcome'] }}",
+    }, workflowName);
+    const ghStub = [
+      "gh() {",
+      '  if [[ "$GH_STATUS" -ne 0 ]]; then return "$GH_STATUS"; fi',
+      '  printf "%s" "$PR_JSON" | jq -r "${@: -1}"',
+      "}",
+    ].join("\n");
+    const tested = "a".repeat(40);
+    const pull = (overrides = {}) => JSON.stringify({
+      state: "open",
+      merge_commit_sha: tested,
+      head: { sha: "c".repeat(40), repo: { full_name: "owner/repo" } },
+      base: { repo: { full_name: "owner/repo" } },
+      ...overrides,
+    });
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-report-guard-"));
+    for (const [name, overrides, expectedStatus, expectedSuperseded] of [
+      ["tested merge commit is current", {}, 0, "false"],
+      ["tested head is current", { PR_JSON: pull({ merge_commit_sha: null, head: { sha: tested, repo: { full_name: "owner/repo" } } }) }, 0, "false"],
+      ["current PR runs the report after a failed verdict", { RUN_OUTCOME: "failed" }, 0, "false"],
+      ["merged after a passing run", { PR_JSON: pull({ state: "closed" }) }, 0, "true"],
+      ["base moved after a passing run", { PR_JSON: pull({ merge_commit_sha: "b".repeat(40) }) }, 0, "true"],
+      ["test merge not yet computed", { PR_JSON: pull({ merge_commit_sha: null }) }, 1, undefined],
+      ["test merge is not a SHA", { PR_JSON: pull({ merge_commit_sha: "pending" }) }, 1, undefined],
+      ["head SHA missing", { PR_JSON: pull({ head: { repo: { full_name: "owner/repo" } } }) }, 1, undefined],
+      ["deleted head repository after a passing run", { PR_JSON: pull({ head: { sha: "c".repeat(40), repo: null } }) }, 0, "true"],
+      ["failed verdict on merged PR", { PR_JSON: pull({ state: "closed" }), RUN_OUTCOME: "failed" }, 1, undefined],
+      ["failed run job on merged PR", { PR_JSON: pull({ state: "closed" }), RUN_RESULT: "failure" }, 1, undefined],
+      ["PR lookup failure", { GH_STATUS: "1" }, 1, undefined],
+      ["unparseable PR lookup", { PR_JSON: "" }, 1, undefined],
+    ]) {
+      const outputFile = path.join(outputDir, `${workflowName}-${name}`.replace(/[^A-Za-z0-9.-]/g, "_"));
+      fs.writeFileSync(outputFile, "");
+      const result = spawnSync("bash", ["-eo", "pipefail", "-c", `${ghStub}\n${guard.run}`], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          GITHUB_REPOSITORY: "owner/repo",
+          GITHUB_OUTPUT: outputFile,
+          PR_NUMBER: "1",
+          REPORT_SHA: tested,
+          RUN_RESULT: "success",
+          RUN_OUTCOME: "passed",
+          PR_JSON: pull(),
+          GH_STATUS: "0",
+          ...overrides,
+        },
+      });
+      assert.equal(result.status, expectedStatus, `${workflowName} report guard: ${name}`);
+      const superseded = fs.readFileSync(outputFile, "utf8").match(/^superseded=(.*)$/m)?.[1];
+      assert.equal(superseded, expectedSuperseded, `${workflowName} report guard output: ${name}`);
+    }
+    fs.rmSync(outputDir, { recursive: true, force: true });
   }
   const ci = yaml.load(fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8"));
   assert.ok(ci.on.pull_request, "pull requests retain credential-free structural validation");
   assert.ok(ci.jobs.validate.steps.some((step) =>
     step.run === "npm run test:dependencies"
   ));
+});
+
+test("the pre-merge eval check requires the current test merge on the latest PR attempt", () => {
+  const lifecycle = fs.readFileSync(path.join(
+    root, "packages/agent-defaults/.apm/skills/pr-lifecycle/references/feedback.md"
+  ), "utf8");
+  const filter = lifecycle.match(/^```jq\n([\s\S]*?)^```$/m)?.[1];
+  assert.ok(filter, "missing the canonical eval-attempt filter");
+  const testedMerge = "a".repeat(40);
+  const run = {
+    id: 12, run_attempt: 2, head_sha: "b".repeat(40),
+    check_suite_id: 34,
+    event: "pull_request", status: "completed", conclusion: "success",
+  };
+  const check = {
+    id: 56, check_suite: { id: 34 }, head_sha: run.head_sha,
+    status: "completed", conclusion: "success",
+  };
+  const checkout = {
+    name: `Verify eval checkout ${testedMerge}`, status: "completed", conclusion: "success",
+  };
+  const verdict = {
+    name: "Verify native eval verdict passed", status: "completed", conclusion: "success",
+  };
+  const job = {
+    run_id: 12, run_attempt: 2, status: "completed", conclusion: "success",
+    head_sha: run.head_sha, check_run_url: "https://api.github.com/repos/owner/repo/check-runs/56",
+    steps: [checkout, verdict],
+  };
+  for (const [name, merge, attempt, evalJob, evalCheck, expected] of [
+    ["head-indexed eval tested the current merge", testedMerge, run, job, check, 0],
+    ["merge-indexed eval tested the current merge", testedMerge, { ...run, head_sha: testedMerge },
+      { ...job, head_sha: testedMerge }, { ...check, head_sha: testedMerge }, 0],
+    ["approved diagnostic-only result", testedMerge, run,
+      { ...job, steps: [checkout, { ...verdict, name: "Verify native eval verdict diagnostics-only" }] }, check, 0],
+    ["base advanced with the same PR head", "c".repeat(40), run, job, check, 1],
+    ["current merge is unknown", "", run, job, check, 1],
+    ["push run on the same SHA", testedMerge, { ...run, event: "push" }, job, check, 1],
+    ["checkout evidence belongs to a prior attempt", testedMerge, run, { ...job, run_attempt: 1 }, check, 1],
+    ["job passed without verifying checkout", testedMerge, run, { ...job, steps: [verdict] }, check, 1],
+    ["job passed without verifying verdict", testedMerge, run, { ...job, steps: [checkout] }, check, 1],
+    ["raw failed verdict is not diagnostics-only", testedMerge, run,
+      { ...job, steps: [checkout, { ...verdict, name: "Verify native eval verdict failed" }] }, check, 1],
+    ["failed verdict enforcement", testedMerge, run,
+      { ...job, steps: [checkout, { ...verdict, conclusion: "failure" }] }, check, 1],
+    ["skipped verdict enforcement", testedMerge, run,
+      { ...job, steps: [checkout, { ...verdict, conclusion: "skipped" }] }, check, 1],
+    ["check on a different indexed SHA", testedMerge, run, job, { ...check, head_sha: testedMerge }, 1],
+    ["check from another suite", testedMerge, run, job, { ...check, check_suite: { id: 78 } }, 1],
+    ["check from another job", testedMerge, run, job, { ...check, id: 78 }, 1],
+  ]) {
+    const result = spawnSync("jq", ["-e", "--arg", "merge", merge,
+      "--argjson", "run", JSON.stringify(attempt),
+      "--argjson", "check", JSON.stringify(evalCheck), filter], { input: JSON.stringify(evalJob) });
+    assert.equal(result.status, expected, name);
+  }
 });
 
 test("clone notice keeps the single-completion exact-output contract", () => {

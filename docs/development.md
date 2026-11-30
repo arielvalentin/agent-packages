@@ -80,6 +80,20 @@ same-repository owner pull requests. Manual dispatch on `main` supports smoke
 or full suites. Both the original actor and the actor triggering a rerun must
 be the repository owner. Fork pull requests never run credentialed evaluations.
 
+On owner pull requests, the eval job verifies its checkout against the
+event's test-merge SHA immediately before running the suite. The pre-merge
+gate uses the verification step on the latest eligible run attempt to check
+that it tested the PR's current merge with the base branch. The final verdict
+step distinguishes a native pass from approved diagnostic-only failures;
+both require a complete validated result inventory and consistent action
+outputs. Required failures never qualify as diagnostics-only.
+Eval jobs and checks associate through their own run's indexed SHA, not the
+SHA selected for required checks. Agents poll applicable evals even when no
+checks are required. A successful push run or an eval of an earlier test
+merge does not count. The report job
+skips a clean pass only when the PR is known to have moved or closed.
+Unknown PR state and errors from the reporter still fail the report job.
+
 Same-repository Dependabot pull requests run lint only on a GitHub-hosted
 runner with npm installation scripts disabled and no Copilot permission or
 secret. The action job is **not credential-free**: it has a read-only GitHub
