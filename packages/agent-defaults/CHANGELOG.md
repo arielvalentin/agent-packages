@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.9.0...agent-defaults-v0.10.0) (2026-11-30)
+
+
+### Features
+
+* honor session ownership and tighten shared safeguards ([d455b1e](https://github.com/arielvalentin/agent-packages/commit/d455b1ef01da4b8c73d4ee12024c955c16c27cb6))
+
 ## [0.9.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.8.1...agent-defaults-v0.9.0) (2026-11-30)
 
 

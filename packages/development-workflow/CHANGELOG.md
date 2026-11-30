@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.12.0...development-workflow-v0.13.0) (2026-11-30)
+
+
+### Features
+
+* honor session ownership and tighten shared safeguards ([d455b1e](https://github.com/arielvalentin/agent-packages/commit/d455b1ef01da4b8c73d4ee12024c955c16c27cb6))
+
 ## [0.12.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.11.1...development-workflow-v0.12.0) (2026-11-30)
 
 
