@@ -628,9 +628,11 @@ Capture the PR head and base, resolve the generated test-merge commit, verify
 its parents, and retrieve check runs and commit statuses for both candidate
 SHAs. The required data comes from these resources on the bound repository:
 
-- `git/ref/pull/{number}/merge` and `commits/{merge-sha}` for the merge ref and parents.
-- `commits/{sha}/check-runs?filter=all` and `commits/{sha}/status` for each candidate SHA.
-- `actions/runs?head_sha={selected-sha}` for the selected SHA's workflow runs.
+- `repos/{owner}/{repo}/git/ref/pull/{number}/merge` and
+  `repos/{owner}/{repo}/commits/{merge-sha}` for the merge ref and parents.
+- `repos/{owner}/{repo}/commits/{sha}/check-runs?filter=all` and
+  `repos/{owner}/{repo}/commits/{sha}/status` for each candidate SHA.
+- `repos/{owner}/{repo}/actions/runs?head_sha={selected-sha}` for the selected SHA's workflow runs.
 
 Retrieve every page of checks, statuses, and workflow runs. Run each `gh api`
 read as its own call: `gh api --hostname <host> --method GET [--paginate]
