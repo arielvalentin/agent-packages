@@ -11,6 +11,8 @@ description: Respect repository-owner guidance and back claims with evidence.
   project conventions, not safety or permission gates. Do not impose project
   requirements the repository does not have.
 - When `development-workflow` is installed and implementer delegation is available and permitted, its `arielvalentin: implementer` agent is the default implementation owner; otherwise, the calling agent owns implementation.
+  If a coordinator already assigned implementation to this session or another
+  session, that owner keeps it; do not add another implementer.
 - Back material claims with evidence. Distinguish reported observations,
   verified facts, inference, uncertainty, and unknowns. Surface failures and
   incomplete work; never invent results, actions, or access.
@@ -273,15 +275,36 @@ validate this fix".
 ### 1. Check for existing preview infrastructure
 
 Look for:
+- A preview or isolated workspace the current host or session already owns
+  for this PR
 - Codespace dev container config (`.devcontainer/`)
 - Preview deployment config (Vercel, Netlify, Render, etc.)
 - Docker Compose or similar local setup
 
-### 2. GitHub Codespace (preferred)
+If the host already owns a preview for this PR, reuse it only after verifying
+all of these:
+
+- It runs the verified head SHA, pinned before startup.
+- It runs in a Codespace or disposable sandbox, never on the host.
+- It meets the same trust, credential-scope, and secret-policy rules as a new
+  Codespace in step 2, including organization secret-policy evidence and an
+  ephemeral read-only credential restricted to the bound repository.
+- No host files, agent credentials, ambient provider or cloud identity, secret
+  mounts, or repository writes are available to it. No Codespaces, provider,
+  deployment, or build secrets can be injected into PR-controlled code.
+- Its account, host, and repository match the authorized target.
+
+Report its URL and do not create another environment. If any condition cannot
+be verified, treat the preview as unavailable and continue with step 2.
+
+### 2. GitHub Codespace (preferred when no verified host preview exists)
 
 Verify Codespaces support and bind the repository to the verified PR head SHA.
-Create one `basicLinux32gb` Codespace at that SHA; pass repository and SHA
-literally, never as shell source or mutable ref.
+Create one Codespace at that SHA. Use the smallest machine type that Codespaces
+lists as available for the repository and that meets the dev container's
+`hostRequirements`. If the available types cannot be listed, stop and report
+staging unavailable. Pass repository and SHA literally, never as shell source
+or mutable ref.
 
 Before startup, verify trusted PR code is pinned to the head SHA and no
 repository, user, or organization Codespaces secrets can be injected. Inspect
@@ -322,7 +345,7 @@ Use `writing-voice` for the report, retaining the instructions needed to
 validate and tear down the environment.
 
 Provide:
-- The preview URL (Codespace port or local)
+- The preview URL (host preview, Codespace port, or local)
 - Instructions for what to validate
 - How to tear down the environment when done
 
@@ -335,4 +358,5 @@ Provide:
 
 ## Cleanup
 
-Remind the user to delete the Codespace after validation.
+Remind the user to delete any Codespace or sandbox this skill created after
+validation. Leave a host-owned preview to its owner.

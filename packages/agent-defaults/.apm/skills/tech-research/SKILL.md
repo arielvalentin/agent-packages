@@ -103,14 +103,15 @@ are for judgment-heavy reviews, not fact collection.
 | Deliverable | Destination |
 |-------------|-------------|
 | Short factual answer with no durable artifact | Return inline |
-| Design or architectural decision input | `system-architect` |
-| Documentation, report, or tutorial | `se-technical-writer` |
-| Large or reusable findings | Persist as a research artifact and return its path |
+| Design input, documentation, or report | Return the synthesis to the calling agent |
+| Large or reusable findings of any kind | Persist as a research artifact and return its path to the calling agent |
 
-When handing research to another agent, write the synthesized findings as an
-artifact, pass it through `handoff-envelope.inputs.artifact_paths`, and instruct
-the recipient not to re-query covered backends unless the calling agent explicitly
-requests additional evidence.
+Do not dispatch a specialist to act on the output. The calling agent decides
+whether any next step needs one. When the calling agent chooses to hand
+research to another agent, write the synthesized findings as an artifact, pass
+it through `handoff-envelope.inputs.artifact_paths`, and instruct the recipient
+not to re-query covered backends unless the calling agent explicitly requests
+additional evidence.
 
 ## Final output
 

@@ -5,61 +5,53 @@ description: Use when you need to determine the current GitHub username for attr
 
 # Resolve GitHub User
 
-Determines the authenticated GitHub username using the cheapest available
-source. Use this skill before any operation that requires the user's handle
-(attributions, @-mentions, commit trailers).
+Determines the authenticated GitHub login for a specific GitHub host. Use this
+skill before any operation that requires the user's handle (attributions,
+@-mentions, commit trailers).
 
 The `acting-on-behalf` disclaimer needs no identity lookup.
 
+## Identity scope
+
+Resolve identity for the host and account that will perform the operation,
+such as `github.com` or a GitHub Enterprise host. Only an authenticated source
+counts. Never infer the login from a repository owner, remote URL,
+`git config user.name`, display name, email, or an unverified environment
+variable.
+
 ## Memoization
 
-This skill resolves the username **once per session**. After the first
-successful resolution, store the result in session state (e.g., a
-`github_username` key). On subsequent invocations, return the cached value
-immediately — do not re-run the resolution steps.
+The caller states whether the operation requires authenticated identity.
+The account is the authenticated account the runtime or session reports for
+the target host, or `unauthenticated` when none is reported.
 
-## Resolution strategy (in priority order)
+Cache each login per session, keyed by host and account. Record whether it is
+verified or user-supplied. Reuse a cached value only for that same host and
+account; resolve again when either changes. When authenticated identity is
+required, ignore user-supplied entries.
 
-If no cached value exists, try each source in order. Stop at the first
-successful result.
+## Resolution strategy
 
-### 1. Session context
+If no matching cached value exists:
 
-Check if the runtime provides identity directly:
+1. Use an authenticated login that the runtime or session metadata explicitly
+   reports for the target host and account.
+2. Otherwise, read the authenticated account on the target host.
 
-- Environment variable: `$GITHUB_USER`
-- Repository ownership from `git remote get-url origin` (extract the owner)
-- Workspace/session metadata if available
-
-### 2. Local git config
-
-```bash
-git config user.name
-```
-
-This is often the GitHub username or close to it. Cross-reference with the
-remote URL owner if needed.
-
-### 3. Authenticated account (last resort)
-
-Read the authenticated account on the bound host.
 Accept the login only when `type` is `User` and the account is verified as
 the requesting user's personal account, not a machine or service principal.
-If the lookup fails or the account cannot be verified, ask the user for
-their handle instead of inferring it from remote evidence.
+If sources disagree for the same host and account, stop and report the conflict.
 
 ## Output
 
-Return the resolved username as a plain string (no `@` prefix). The calling
-skill or agent is responsible for formatting (e.g., prepending `@`).
+Return the login as a plain string (no `@` prefix) with its provenance:
+`verified` or `user-supplied`. The calling skill or agent formats the login
+(e.g., prepending `@`).
 
 ## Error handling
 
-If all sources fail:
-
-Use `writing-voice` for the user-facing question, without changing the plain
-username output contract.
-
-1. Ask the user for their GitHub handle.
-2. Cache the answer in session state for subsequent calls (same memoization
-   key as above).
+If the lookup fails or the account cannot be verified and the caller requires
+authenticated identity, return `unverified` and stop that operation.
+Otherwise, use `writing-voice` to ask the user for their handle on that host. Label the answer as user-supplied,
+not authenticated, and cache it under that host and the active account, or as
+`unauthenticated` when none exists. Discard it when the account changes.

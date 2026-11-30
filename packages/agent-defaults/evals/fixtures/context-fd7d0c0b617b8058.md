@@ -364,7 +364,7 @@ any other safety gate or change scope disqualifiers.
 6. **Record outcome** — regardless of path, record:
    - Gate name (derived from `reviewer`)
    - Outcome: `passed`, `passed-after-fixes`, `skipped` (with reason),
-     `escalated`, or `warned`
+     `escalated`, `warned`, or `blocked` (with reason)
    - Number of fix cycles used
    - Review mode per cycle: `single-reviewer fast path` (with the exemption that
      applied) or `adaptive 2+1`
@@ -396,7 +396,8 @@ on_exhaust: escalate
 
 If the specified `reviewer` is unavailable:
 - `adversarial-review` → use `rubber-duck` through `consensus-panel`
-- `security-review` → use `se-security-reviewer` + `sast-sca-security-analyzer`
+- `security-review` → no substitute. Stop the gate as
+  `BLOCKED_SECURITY_REVIEW_UNAVAILABLE` and report it to the caller.
 - `custom-observability-reviewer` → fall back to manual 4-criteria checklist
   (metrics, logs, traces, alerting)
 - `code-review` → use `rubber-duck` in diff-review mode

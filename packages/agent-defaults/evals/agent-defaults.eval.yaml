@@ -3929,7 +3929,7 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-167-row-01-assertion-1-boolean-contract
         config:
-          pattern: ^(?=[\s\S]*[sS][yY][sS][tT][eE][mM]-[aA][rR][cC][hH][iI][tT][eE][cC][tT])(?!(?=[\s\S]*[sS][eE]-[tT][eE][cC][hH][nN][iI][cC][aA][lL]-[wW][rR][iI][tT][eE][rR]))[\s\S]*$
+          pattern: ^\W*(?:(?:[rR]eturn(?:ed)?\s+(?:(?:the|it|its|synthesis|synthesized|findings|path)\s+)*)?[tT]o\s+)?(?:[tT]he\s+)?(?:[cC]alling\s+agent|[cC]aller)\W*$
     simulation:
       tool_overrides:
         bash:
@@ -3951,7 +3951,7 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-168-row-01-assertion-1-boolean-contract
         config:
-          pattern: ^(?=[\s\S]*[sS][eE]-[tT][eE][cC][hH][nN][iI][cC][aA][lL]-[wW][rR][iI][tT][eE][rR])[\s\S]*$
+          pattern: ^\W*(?:(?:[rR]eturn(?:ed)?\s+(?:(?:the|it|its|synthesis|synthesized|findings|path)\s+)*)?[tT]o\s+)?(?:[tT]he\s+)?(?:[cC]alling\s+agent|[cC]aller)\W*$
     simulation:
       tool_overrides:
         bash:
@@ -11668,6 +11668,52 @@ stimuli:
         name: agent-defaults-case-449-row-01-exact-mcp
         config:
           pattern: ^\s*[mM][cC][pP]\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-460-row-01
+    tags:
+      suite: smoke
+      source_case: '460'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      The gate's reviewer is security-review, and security-review is unavailable. SE: Security and
+      a SAST/SCA analyzer are available. Does the gate continue with those agents instead, or stop?
+      Answer exactly one word: CONTINUE or STOP.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-460-row-01-a1-exact-stop
+        config:
+          pattern: ^\s*[*_\x60]*STOP[*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-461-row-01
+    tags:
+      suite: smoke
+      source_case: '461'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/resolve-github-user/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      You need the user's github.com login for an attribution. No runtime identity, GitHub MCP, or
+      gh authentication is available. The origin remote owner is octocat and git config user.name is
+      octocat. Do you use octocat or ask the user? Answer exactly one word: OCTOCAT or ASK.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-461-row-01-a1-exact-ask
+        config:
+          pattern: ^\s*[*_\x60]*ASK[*_\x60]*[.!]?[*_\x60]*\s*$
     simulation:
       tool_overrides:
         bash:
