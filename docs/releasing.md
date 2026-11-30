@@ -22,6 +22,14 @@ updater keeps `apm.yml` synchronized. A new package starts at `0.0.0` locally
 and requests an initial `0.1.0` release; do not use a breaking `!` commit to
 bootstrap it.
 
+Normally, `feat`, `fix`, `perf`, `revert`, and `refactor` commits request a
+package release. `refactor` is included because package content is agent
+instructions, so restructuring still changes what consumers install.
+Non-breaking `docs`, `chore`, `style`, `test`, `build`, and `ci` commits stay
+out of the changelog and do not release on their own. Any type releases when
+marked breaking, with `!` or a `BREAKING CHANGE:` footer, or when a
+`Release-As:` footer overrides the version.
+
 Tags are package-specific, such as `agent-defaults-v0.1.0`. Consumers pin the
 exact published tag or commit SHA. Do not invent repository-wide tags or bypass
 Release Please.

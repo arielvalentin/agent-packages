@@ -54,6 +54,11 @@ and therefore requires explicit human approval before use.
 | `build` | Build system or external dependency changes |
 | `revert` | Reverting a previous commit |
 
+`feat`, `fix`, `perf`, `revert`, and `refactor` normally request a release
+for the packages they touch. Other types release only when marked breaking or
+overridden. See
+[docs/releasing.md](docs/releasing.md).
+
 ### Scope
 
 When used, the scope should be the package or directory name most affected (e.g., `agent-defaults`, `implementer`, `ci`).
