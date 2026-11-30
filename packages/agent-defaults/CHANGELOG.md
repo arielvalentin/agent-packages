@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.10.0...agent-defaults-v0.10.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* verify current PR eval verdicts before merge ([#137](https://github.com/arielvalentin/agent-packages/issues/137)) ([57c319b](https://github.com/arielvalentin/agent-packages/commit/57c319b7d4d5128440d9bc2b71ae194677706dcd))
+
 ## [0.10.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.9.0...agent-defaults-v0.10.0) (2026-11-30)
 
 
