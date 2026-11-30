@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.8.1...agent-defaults-v0.9.0) (2026-11-30)
+
+
+### Features
+
+* use GitHub MCP for supported operations ([#133](https://github.com/arielvalentin/agent-packages/issues/133)) ([2fdab8c](https://github.com/arielvalentin/agent-packages/commit/2fdab8cf360c006d8bec58cd737bc3a35b4617d6))
+
+
+### Bug Fixes
+
+* honor repository PR title length rules ([46a2b1a](https://github.com/arielvalentin/agent-packages/commit/46a2b1a077ada982fa7e7048fc8f9e08dd2413c5))
+
 ## [0.8.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.8.0...agent-defaults-v0.8.1) (2026-11-25)
 
 
