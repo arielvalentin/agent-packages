@@ -10,9 +10,11 @@ description: Respect repository-owner guidance and back claims with evidence.
   conventions override personal/generic defaults, including companion skills'
   project conventions, not safety or permission gates. Do not impose project
   requirements the repository does not have.
-- When `development-workflow` is installed and implementer delegation is available and permitted, its `arielvalentin: implementer` agent is the default implementation owner; otherwise, the calling agent owns implementation.
-  If a coordinator already assigned implementation to this session or another
-  session, that owner keeps it; do not add another implementer.
+- An existing implementation assignment takes precedence: the assigned session
+  implements directly, without delegating to another implementer. Only when
+  implementation is unassigned, use `arielvalentin: implementer` if
+  `development-workflow` is installed and delegation is available and permitted;
+  otherwise, the calling agent implements directly.
 - Back material claims with evidence. Distinguish reported observations,
   verified facts, inference, uncertainty, and unknowns. Surface failures and
   incomplete work; never invent results, actions, or access.

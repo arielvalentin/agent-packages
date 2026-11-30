@@ -68,7 +68,8 @@ dependencies:
 Replace the placeholder with a [published package tag](https://github.com/arielvalentin/agent-packages/releases)
 that includes `writing-voice`; `agent-defaults-v0.1.0` predates this skill.
 Run `apm install --target copilot`. Invoke the appropriate agent directly and load skills when
-their triggers apply. Follow the installed execution package's default implementation owner.
+their triggers apply. Keep an existing implementation assignment; otherwise
+follow the installed execution package's default implementation owner.
 The calling agent owns task scope, review handoffs, synthesis, and user gates.
 For review dispatches, the caller records `explicit_multi_review` as a JSON
 boolean in every handoff; missing or invalid values fail closed.

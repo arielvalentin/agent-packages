@@ -85,7 +85,12 @@ for rule in (
     "Bind host/target; pass literal arguments, not shell source.",
 ):
     assert rule in work, f"repository-work: missing policy: {rule}"
-assert "When `development-workflow` is installed and implementer delegation is available and permitted, its `arielvalentin: implementer` agent is the default implementation owner; otherwise, the calling agent owns implementation." in work, \
+assert all(text in work for text in (
+    "An existing implementation assignment takes precedence",
+    "Only when implementation is unassigned",
+    "`development-workflow` is installed and delegation is available and permitted",
+    "otherwise, the calling agent implements directly.",
+)), \
     "repository-work: missing conditional implementation owner"
 implementer = " ".join(Path(
     "packages/development-workflow/.apm/agents/implementer.agent.md"

@@ -19,39 +19,38 @@ counts. Never infer the login from a repository owner, remote URL,
 `git config user.name`, display name, email, or an unverified environment
 variable.
 
-## Memoization
-
-The caller states whether the operation requires authenticated identity.
-The account is the authenticated account the runtime or session reports for
-the target host, or `unauthenticated` when none is reported.
-
-Cache each login per session, keyed by host and account. Record whether it is
-verified or user-supplied. Reuse a cached value only for that same host and
-account; resolve again when either changes. When authenticated identity is
-required, ignore user-supplied entries.
-
 ## Resolution strategy
 
-If no matching cached value exists:
+Resolve afresh for each operation; do not cache identity. Bind the target host
+and the credential/account that will actually perform that operation, not
+another client's active account.
 
-1. Use an authenticated login that the runtime or session metadata explicitly
-   reports for the target host and account.
-2. Otherwise, read the authenticated account on the target host.
+Use current authenticated identity metadata explicitly bound to that operation,
+or read the authenticated account using that same credential on the target
+host. Compare all available authenticated identity evidence for that binding,
+including runtime metadata and account responses. If their account IDs or
+logins disagree, stop and report the conflict; do not pick the preferred source.
+Unbound metadata cannot verify identity. Do not switch routes or accounts to
+obtain a different answer.
 
-Accept the login only when `type` is `User` and the account is verified as
-the requesting user's personal account, not a machine or service principal.
-If sources disagree for the same host and account, stop and report the conflict.
+Accept a verified login only when authoritative metadata has `type: User` and
+establishes that this is the requesting user's personal account, not a machine
+or service principal. Attribution and any identity-aware operation require
+this verification; a caller flag or a supplied handle cannot waive it.
 
 ## Output
 
-Return the login as a plain string (no `@` prefix) with its provenance:
-`verified` or `user-supplied`. The calling skill or agent formats the login
-(e.g., prepending `@`).
+Return an object with `host`, `login` (without `@`), and `provenance`:
+`verified`, `user-supplied`, or `unverified`. For `unverified`, `login` is null.
+Only `verified` may authorize authenticated attribution or identity-aware work.
+The calling skill formats the login; this result grants no posting permission.
 
 ## Error handling
 
-If the lookup fails or the account cannot be verified and the caller requires
-authenticated identity, return `unverified` and stop that operation.
-Otherwise, use `writing-voice` to ask the user for their handle on that host. Label the answer as user-supplied,
-not authenticated, and cache it under that host and the active account, or as
-`unauthenticated` when none exists. Discard it when the account changes.
+If the lookup fails or identity is unverified, use `writing-voice` to report
+why, return `unverified`, and stop the identity-dependent operation. Do not
+infer identity or relabel a user answer as authenticated.
+
+Only for non-authenticated name formatting, such as a user-requested mention,
+ask for the handle through the client's user-question flow when needed.
+Return that answer as `user-supplied`; never reuse it as authenticated identity.

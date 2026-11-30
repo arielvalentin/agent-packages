@@ -49,7 +49,11 @@ any other safety gate or change scope disqualifiers.
 1. **Check skip condition** — if `skip_condition` is defined and matches the
    current context, skip the gate entirely. Record the skip reason.
 
-2. **Review intake** — when `accepted_findings` is absent or empty, run the
+2. **Preflight and review intake** — verify the required `reviewer` is available
+   before any intake review or fixer dispatch, even with `accepted_findings`.
+   Apply only the permitted fallback below. An unavailable `security-review`
+   blocks as `BLOCKED_SECURITY_REVIEW_UNAVAILABLE` before any fixer runs.
+   When `accepted_findings` is absent or empty, run the
    `reviewer` under the dispatch policy above. Send `scope`,
    `context`, `explicit_multi_review`, and `focus` when provided.
    When `accepted_findings` is non-empty, do not repeat the intake review. The
@@ -68,7 +72,10 @@ any other safety gate or change scope disqualifiers.
      or reinterpret their authorization.
 
 4. **Fix cycle** (up to `max_retries` iterations):
-   a. Dispatch `fixer` with the findings as required fixes.
+   a. Recheck required reviewer availability before each fix attempt; if it
+      is unavailable, apply step 2 before any fixer work. Use the assigned
+      implementation owner under `repository-work`; dispatch `fixer` only
+      when no owner is assigned, with the findings as required fixes.
    b. Re-run `reviewer` through the same dispatch policy against the updated
       `scope`, preserving `explicit_multi_review` unchanged in every handoff.
       This post-fix review is mandatory for caller-supplied `accepted_findings`
