@@ -146,6 +146,15 @@ jobs:
         run: npm install --global "npm@$(node -p "require('./package.json').devEngines.packageManager.version")"
       - name: Install dependencies
         run: npm ci
+      - name: Verify eval checkout ${{ github.sha }}
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          checked_out="$(git rev-parse --verify HEAD)"
+          if [[ "$checked_out" != "$GITHUB_SHA" ]]; then
+            echo "::error::Eval checkout $checked_out does not match the event commit $GITHUB_SHA."
+            exit 1
+          fi
       - id: evals
         uses: github/evals-action@6e4c077e92194c7e75663d8d782426841047e887 # v0.2.0
         continue-on-error: true
@@ -186,12 +195,14 @@ jobs:
                 echo "::error::The eval action failed despite a passing native inventory."
                 exit 1
               fi
+              verdict=passed
               ;;
             10)
               if [[ "$EVAL_ACTION_OUTCOME" != "failed" || "$EVAL_ACTION_STEP_OUTCOME" != "failure" ]]; then
                 echo "::error::Non-blocking diagnostics require a failed native verdict from the eval action."
                 exit 1
               fi
+              verdict=diagnostics-only
               ;;
             *)
               exit "$validator_status"
@@ -202,6 +213,27 @@ jobs:
             exit 1
           fi
           echo "valid=true" >> "$GITHUB_OUTPUT"
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+      - name: Verify native eval verdict ${{ steps.validate.outputs.verdict }}
+        if: always()
+        shell: bash
+        env:
+          VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+          VALIDATED_VERDICT: ${{ steps.validate.outputs.verdict }}
+          EVAL_ACTION_OUTCOME: ${{ steps.evals.outputs.outcome }}
+          EVAL_ACTION_STEP_OUTCOME: ${{ steps.evals.outcome }}
+        run: |
+          if [[ "$VALIDATION_OUTCOME" != "success" ]]; then
+            echo "::error::Native eval validation did not succeed."
+            exit 1
+          fi
+          case "$VALIDATED_VERDICT:$EVAL_ACTION_OUTCOME:$EVAL_ACTION_STEP_OUTCOME" in
+            passed:passed:success|diagnostics-only:failed:failure) ;;
+            *)
+              echo "::error::Native eval verdict is not a verified pass or approved diagnostics-only result."
+              exit 1
+              ;;
+          esac
 
   report:
     name: code-reviewers report
@@ -229,7 +261,50 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: github/evals-action@6e4c077e92194c7e75663d8d782426841047e887 # v0.2.0
+      # The report command refuses to comment unless the PR is open, both
+      # repositories match, and the tested revision is still the PR head or
+      # merge commit. Skip only for known staleness and a clean eval pass.
+      # Unknown PR state or a reporter failure still fails this job.
+      - name: Check pull request is current
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPORT_SHA: ${{ github.sha }}
+          RUN_RESULT: ${{ needs.run.result }}
+          RUN_OUTCOME: ${{ needs.run.outputs['action-outcome'] }}
+        run: |
+          if ! pr_status="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '
+            def sha: type == "string" and test("\\A[0-9a-f]{40}\\z");
+            if .state == "closed" then "stale"
+            elif .state != "open" then "unknown"
+            elif (.head | type == "object" and has("repo") and .repo == null) then "stale"
+            elif (.head.repo.full_name // "") == "" or (.base.repo.full_name // "") == "" then "unknown"
+            elif .head.repo.full_name != env.GITHUB_REPOSITORY or .base.repo.full_name != env.GITHUB_REPOSITORY then "stale"
+            elif (.head.sha | sha | not) then "unknown"
+            elif .head.sha == env.REPORT_SHA or .merge_commit_sha == env.REPORT_SHA then "current"
+            elif (.merge_commit_sha | sha) then "stale"
+            else "unknown" end
+          ')"; then
+            echo "::error::Pull request lookup failed."
+            exit 1
+          fi
+          if [[ "$pr_status" == "current" ]]; then
+            echo "superseded=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$pr_status" != "stale" ]]; then
+            echo "::error::Could not verify the pull request revision."
+            exit 1
+          fi
+          if [[ "$RUN_RESULT" != "success" || "$RUN_OUTCOME" != "passed" ]]; then
+            echo "::error::Pull request no longer matches $REPORT_SHA and the eval verdict was not a clean pass."
+            exit 1
+          fi
+          echo "::notice::Skipped report: pull request no longer matches $REPORT_SHA; the eval verdict for it passed."
+          echo "superseded=true" >> "$GITHUB_OUTPUT"
+      - if: steps.current.outputs.superseded == 'false'
+        uses: github/evals-action@6e4c077e92194c7e75663d8d782426841047e887 # v0.2.0
         with:
           command: report
           vally-version: "0.21.0"

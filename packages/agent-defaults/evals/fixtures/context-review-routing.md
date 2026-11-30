@@ -360,7 +360,8 @@ report them separately. Do not dispatch a fix solely because an optional check
 failed. The allowed merge states include `mergeStateStatus=CLEAN` and
 `UNSTABLE`. `UNSTABLE` is allowed when policy and required-check results are
 verified and every required check passes, even if optional checks fail; report
-optional failures separately.
+optional failures separately. Phase 7's pre-merge eval check still applies
+before reporting ready to merge or merging.
 Accept `mergeStateStatus=BEHIND` only when every applicable strict/up-to-date
 requirement is verified false; if any is true or unknown, do not report ready.
 Other merge states do not pass the readiness gate.
