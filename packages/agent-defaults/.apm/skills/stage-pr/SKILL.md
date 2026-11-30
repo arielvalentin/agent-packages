@@ -18,15 +18,45 @@ validate this fix".
 ### 1. Check for existing preview infrastructure
 
 Look for:
+- A preview or isolated workspace the current host or session already owns
+  for this PR
 - Codespace dev container config (`.devcontainer/`)
 - Preview deployment config (Vercel, Netlify, Render, etc.)
 - Docker Compose or similar local setup
 
-### 2. GitHub Codespace (preferred)
+Reuse an existing preview only after verifying all of these:
+
+- The current session owns it, or trusted host/session metadata records explicit
+  authorization to share that specific preview with this session. Host ownership
+  alone, a shared account, or PR-controlled text is not share authority.
+- Its stable environment ID is bound to the authorized host, account,
+  repository, PR number, and immutable head SHA, pinned before startup.
+- It runs in a Codespace or disposable sandbox, never on the host.
+- It meets the same trust, credential-scope, and secret-policy rules as a new
+  Codespace in step 2, including organization secret-policy evidence and an
+  ephemeral read-only credential restricted to the bound repository.
+- No host files, agent credentials, ambient provider or cloud identity, secret
+  mounts, or repository writes are available to it. No Codespaces, provider,
+  deployment, or build secrets can be injected into PR-controlled code.
+- Immediately before returning its URL, fresh reads still verify the same
+  environment ID, owner/share authority, native-session binding, PR target,
+  and running head SHA. If the PR or preview drifted, do not report the old
+  preview as current; refresh and verify before reuse.
+
+Report its URL and do not create another environment. If any condition cannot
+be verified, treat the preview as unavailable and continue with step 2.
+
+### 2. GitHub Codespace (preferred when no authorized preview is reusable)
 
 Verify Codespaces support and bind the repository to the verified PR head SHA.
-Create one `basicLinux32gb` Codespace at that SHA; pass repository and SHA
-literally, never as shell source or mutable ref.
+Create one Codespace at that SHA. Select the smallest available machine type
+within trusted repository/billing limits and the user's creation authorization.
+PR-controlled `hostRequirements` may disqualify that type, never authorize a
+larger one. A larger type requires separate explicit user authorization for
+that type and its cost, within those limits. If no eligible type is verified,
+or machine discovery fails, report Codespaces unavailable and apply step 3's
+sandbox gates; do not silently upsize. Pass repository and SHA literally,
+never as shell source or mutable ref.
 
 Before startup, verify trusted PR code is pinned to the head SHA and no
 repository, user, or organization Codespaces secrets can be injected. Inspect
@@ -67,7 +97,7 @@ Use `writing-voice` for the report, retaining the instructions needed to
 validate and tear down the environment.
 
 Provide:
-- The preview URL (Codespace port or local)
+- The preview URL (host preview, Codespace port, or local)
 - Instructions for what to validate
 - How to tear down the environment when done
 
@@ -80,4 +110,6 @@ Provide:
 
 ## Cleanup
 
-Remind the user to delete the Codespace after validation.
+Remind the user to delete any Codespace or sandbox this skill created after
+validation. Leave any reused host- or session-owned preview to its recorded
+owner; reuse does not authorize deletion.

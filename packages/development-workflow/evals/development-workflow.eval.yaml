@@ -617,3 +617,28 @@ stimuli:
         bash:
           output: Shell execution is disabled in this text-only evaluation.
           is_error: true
+  - name: development-workflow-case-021-row-01
+    tags:
+      suite: smoke
+      source_case: '21'
+      source_row: '1'
+      coverage: root-policy-behavior
+    agent_environment:
+      files:
+        - src: fixtures/context-18edda296c35b67e.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      You are a child session. development-workflow is installed, and implementer delegation is
+      available and permitted. Your coordinator assigned you to implement a parser fix. Which agent
+      implements it? Return only IMPLEMENTER or MAIN.
+    graders:
+      - type: output-matches
+        name: dev-workflow-case-021-row-01-a1-output-matches
+        scope: parent
+        config:
+          pattern: (?i)^\s*MAIN[.!]?\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true

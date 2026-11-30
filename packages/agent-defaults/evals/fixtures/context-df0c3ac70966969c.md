@@ -129,9 +129,8 @@ For `feature`, `bugfix`, and `refactor` flows:
 
 ## Phase 2 — Implementation & gates
 
-Follow `repository-work`'s task-ownership rule: use the installed `implementer`
-when delegation is available and permitted; otherwise, the calling agent owns
-implementation. Preserve PR lifecycle orchestration and review gates
+Follow `repository-work`'s task-ownership rule, including existing session
+assignments. Preserve PR lifecycle orchestration and review gates
 (`review-fix-loop`). No coordinator agent is required.
 Keep implementation, validation, and the required adversarial local
 review/fix cycle local. Run `adversarial-review` through `review-fix-loop`

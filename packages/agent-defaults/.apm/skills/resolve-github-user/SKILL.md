@@ -5,61 +5,52 @@ description: Use when you need to determine the current GitHub username for attr
 
 # Resolve GitHub User
 
-Determines the authenticated GitHub username using the cheapest available
-source. Use this skill before any operation that requires the user's handle
-(attributions, @-mentions, commit trailers).
+Determines the authenticated GitHub login for a specific GitHub host. Use this
+skill before any operation that requires the user's handle (attributions,
+@-mentions, commit trailers).
 
 The `acting-on-behalf` disclaimer needs no identity lookup.
 
-## Memoization
+## Identity scope
 
-This skill resolves the username **once per session**. After the first
-successful resolution, store the result in session state (e.g., a
-`github_username` key). On subsequent invocations, return the cached value
-immediately — do not re-run the resolution steps.
+Resolve identity for the host and account that will perform the operation,
+such as `github.com` or a GitHub Enterprise host. Only an authenticated source
+counts. Never infer the login from a repository owner, remote URL,
+`git config user.name`, display name, email, or an unverified environment
+variable.
 
-## Resolution strategy (in priority order)
+## Resolution strategy
 
-If no cached value exists, try each source in order. Stop at the first
-successful result.
+Resolve afresh for each operation; do not cache identity. Bind the target host
+and the credential/account that will actually perform that operation, not
+another client's active account.
 
-### 1. Session context
+Use current authenticated identity metadata explicitly bound to that operation,
+or read the authenticated account using that same credential on the target
+host. Compare all available authenticated identity evidence for that binding,
+including runtime metadata and account responses. If their account IDs or
+logins disagree, stop and report the conflict; do not pick the preferred source.
+Unbound metadata cannot verify identity. Do not switch routes or accounts to
+obtain a different answer.
 
-Check if the runtime provides identity directly:
-
-- Environment variable: `$GITHUB_USER`
-- Repository ownership from `git remote get-url origin` (extract the owner)
-- Workspace/session metadata if available
-
-### 2. Local git config
-
-```bash
-git config user.name
-```
-
-This is often the GitHub username or close to it. Cross-reference with the
-remote URL owner if needed.
-
-### 3. Authenticated account (last resort)
-
-Read the authenticated account on the bound host.
-Accept the login only when `type` is `User` and the account is verified as
-the requesting user's personal account, not a machine or service principal.
-If the lookup fails or the account cannot be verified, ask the user for
-their handle instead of inferring it from remote evidence.
+Accept a verified login only when authoritative metadata has `type: User` and
+establishes that this is the requesting user's personal account, not a machine
+or service principal. Attribution and any identity-aware operation require
+this verification; a caller flag or a supplied handle cannot waive it.
 
 ## Output
 
-Return the resolved username as a plain string (no `@` prefix). The calling
-skill or agent is responsible for formatting (e.g., prepending `@`).
+Return an object with `host`, `login` (without `@`), and `provenance`:
+`verified`, `user-supplied`, or `unverified`. For `unverified`, `login` is null.
+Only `verified` may authorize authenticated attribution or identity-aware work.
+The calling skill formats the login; this result grants no posting permission.
 
 ## Error handling
 
-If all sources fail:
+If the lookup fails or identity is unverified, use `writing-voice` to report
+why, return `unverified`, and stop the identity-dependent operation. Do not
+infer identity or relabel a user answer as authenticated.
 
-Use `writing-voice` for the user-facing question, without changing the plain
-username output contract.
-
-1. Ask the user for their GitHub handle.
-2. Cache the answer in session state for subsequent calls (same memoization
-   key as above).
+Only for non-authenticated name formatting, such as a user-requested mention,
+ask for the handle through the client's user-question flow when needed.
+Return that answer as `user-supplied`; never reuse it as authenticated identity.
