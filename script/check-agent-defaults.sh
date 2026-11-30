@@ -965,7 +965,7 @@ assert "Post one review" in protocol
 protocol_policy = " ".join(protocol.split()).lower()
 for rule in ("read all available policy and applicable check-result sources despite other failures",
              "derive required checks from successful policy reads and evaluate each on the governing sha",
-             "any authoritative pending or failing required result blocks all review, even if a sibling source is unreadable",
+             "any pending or failing required result read for the governing sha blocks all review, even if a sibling source is unreadable",
              "never downgrade that status to use the private-review exception",
              "readiness is blocked",
              "for evidence queries and governing-sha rules, not its lifecycle early stops",

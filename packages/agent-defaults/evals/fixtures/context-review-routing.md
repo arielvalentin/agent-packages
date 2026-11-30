@@ -67,13 +67,14 @@ Before any review work:
    test-merge SHA when governing; never mix revisions or trust PR rollups.
 2. Read all available policy and applicable check-result sources despite
    other failures; record gaps. Derive required checks from successful policy
-   reads and evaluate each on the governing SHA. Any authoritative pending or
-   failing required result blocks all review, even if a sibling source is
-   unreadable; never downgrade that status to use the private-review exception.
-3. If policy, required checks, SHA, or results remain unverified, readiness is
-   blocked. Only an explicit request permits a private, read-only review of the
-   verified diff; label CI unverified, keep findings private, and do not
-   submit a GitHub review. Otherwise require all checks to pass.
+   reads and evaluate each on the governing SHA. Any pending or failing
+   required result read for the governing SHA blocks all review, even if a
+   sibling source is unreadable; never downgrade that status to use the
+   private-review exception.
+3. Otherwise, if policy, required checks, SHA, or results remain unverified,
+   readiness is blocked. Only an explicit request permits a private, read-only
+   review of the verified diff; label CI unverified, keep findings private,
+   and do not submit a GitHub review. Otherwise require all checks to pass.
 
 ## 2. Establish intent
 
@@ -263,7 +264,14 @@ SHAs. The required data comes from these resources on the bound repository:
 - `commits/{sha}/check-runs?filter=all` and `commits/{sha}/status` for each candidate SHA.
 - `actions/runs?head_sha={selected-sha}` for the selected SHA's workflow runs.
 
-Retrieve every page of checks, statuses, and workflow runs.
+Retrieve every page of checks, statuses, and workflow runs. Run each `gh api`
+read as its own call: `gh api --hostname <host> --method GET [--paginate]
+<endpoint>`, with the endpoint exactly as listed above (no leading `/`). Add no
+environment prefixes, variables, pipes, or other commands. Within one
+snapshot, a returned result, including an error, is that read's evidence; do
+not repeat the read or use another path to overturn it. Scheduled polls,
+tuple-drift refreshes, and further pages are new reads. A combined-status
+response counts only when its top-level `sha` equals the queried SHA.
 
 The merge commit must have exactly two parents. Parent 1 must equal the
 captured base SHA; parent 2 must equal the captured head SHA. Select one

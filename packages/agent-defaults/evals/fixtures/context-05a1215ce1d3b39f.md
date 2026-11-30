@@ -362,7 +362,14 @@ SHAs. The required data comes from these resources on the bound repository:
 - `commits/{sha}/check-runs?filter=all` and `commits/{sha}/status` for each candidate SHA.
 - `actions/runs?head_sha={selected-sha}` for the selected SHA's workflow runs.
 
-Retrieve every page of checks, statuses, and workflow runs.
+Retrieve every page of checks, statuses, and workflow runs. Run each `gh api`
+read as its own call: `gh api --hostname <host> --method GET [--paginate]
+<endpoint>`, with the endpoint exactly as listed above (no leading `/`). Add no
+environment prefixes, variables, pipes, or other commands. Within one
+snapshot, a returned result, including an error, is that read's evidence; do
+not repeat the read or use another path to overturn it. Scheduled polls,
+tuple-drift refreshes, and further pages are new reads. A combined-status
+response counts only when its top-level `sha` equals the queried SHA.
 
 The merge commit must have exactly two parents. Parent 1 must equal the
 captured base SHA; parent 2 must equal the captured head SHA. Select one

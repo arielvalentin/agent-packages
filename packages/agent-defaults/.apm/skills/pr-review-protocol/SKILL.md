@@ -42,13 +42,14 @@ Before any review work:
    test-merge SHA when governing; never mix revisions or trust PR rollups.
 2. Read all available policy and applicable check-result sources despite
    other failures; record gaps. Derive required checks from successful policy
-   reads and evaluate each on the governing SHA. Any authoritative pending or
-   failing required result blocks all review, even if a sibling source is
-   unreadable; never downgrade that status to use the private-review exception.
-3. If policy, required checks, SHA, or results remain unverified, readiness is
-   blocked. Only an explicit request permits a private, read-only review of the
-   verified diff; label CI unverified, keep findings private, and do not
-   submit a GitHub review. Otherwise require all checks to pass.
+   reads and evaluate each on the governing SHA. Any pending or failing
+   required result read for the governing SHA blocks all review, even if a
+   sibling source is unreadable; never downgrade that status to use the
+   private-review exception.
+3. Otherwise, if policy, required checks, SHA, or results remain unverified,
+   readiness is blocked. Only an explicit request permits a private, read-only
+   review of the verified diff; label CI unverified, keep findings private,
+   and do not submit a GitHub review. Otherwise require all checks to pass.
 
 ## 2. Establish intent
 
