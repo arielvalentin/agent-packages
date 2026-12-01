@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.10.1...agent-defaults-v0.10.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* allow approval-only checks before marking drafts ready ([#139](https://github.com/arielvalentin/agent-packages/issues/139)) ([56a66ee](https://github.com/arielvalentin/agent-packages/commit/56a66eee141a411b22e65a730336db71a7d0abfd))
+
 ## [0.10.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.10.0...agent-defaults-v0.10.1) (2026-11-30)
 
 
