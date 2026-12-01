@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.13.0...development-workflow-v0.13.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* allow approval-only checks before marking drafts ready ([#139](https://github.com/arielvalentin/agent-packages/issues/139)) ([56a66ee](https://github.com/arielvalentin/agent-packages/commit/56a66eee141a411b22e65a730336db71a7d0abfd))
+
 ## [0.13.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.12.0...development-workflow-v0.13.0) (2026-11-30)
 
 
