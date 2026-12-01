@@ -1,3 +1,48 @@
+## Draft-only approval exception
+
+Ready for review is not ready to merge. For an existing draft, evaluate this
+exception before Phase 4's required-check wait, failure/fix handling, and
+blocked merge-state exits, including for an explicit mark-ready request.
+First retrieve Phase 4's complete policy and check evidence, then classify
+checks before deciding whether to wait, fix, or stop.
+
+Classify a required check as approval-only only when authoritative evidence
+for its current eligible attempt on the governing SHA proves that its sole
+unmet condition is a human review or approval. Inspect the check output/logs
+and, as needed, the trusted workflow definition or producing service's policy.
+Workflow definitions used as evidence must be pinned to the verified base SHA,
+not taken from PR-controlled content. For a PR-modified workflow, require
+independent corroboration from the base policy or producing service.
+Record the check identity, producer, SHA, attempt, evidence source and unmet
+approval. A check name, a generic failure, or a request to mark ready is not
+proof. Mixed approval/CI failures, unavailable evidence, and unknown causes
+remain blockers; do not infer approval-only status from them.
+Pending, waiting, and terminal non-passing checks can qualify with that proof.
+A missing context without a verifiable current eligible attempt does not.
+
+Exclude only those verified approval-only checks from the draft check gate.
+This gate requires all other required checks to pass under Phase 4's existing
+evidence rules; excluded checks trigger neither the bounded wait nor a fix.
+For a draft with merge state `BLOCKED`, disregard the draft status itself.
+Enumerate unmet requirements from full classic protection, effective rules,
+current review requirements, check results, and any applicable producing
+service's policy. Require evidence that every other unmet merge requirement
+is the specific human approval named by an excluded check's evidence.
+An incomplete or unavailable enumeration, a separate required review, or any
+other or unknown cause retains the existing blocker handling.
+Recompute classification on every Phase 4 rerun and in every transition
+snapshot; never carry it across a head/base change. Keep policy, check
+results, classification evidence, and feedback in both transition snapshots;
+any change invalidates the transition. Human-authored feedback still follows
+`human-interaction-safeguard`; this exception never bypasses `HUMAN_STOP`.
+
+Report each excluded check and its unmet approval as a remaining merge blocker.
+Do not mark it passing, approve on a human's behalf, dismiss reviews, alter
+repository rules, or use this exception for Phase 7. Transition authorization,
+stable target/head/base evidence, feedback processing, and write safeguards
+are still required. After marking ready, restart Phases 4–6 without this
+draft-only exception. Phase 7's merge gate is unchanged.
+
 ## Existing-draft transition snapshots
 
 Immediately before a permitted transition, take two consecutive complete
@@ -17,7 +62,8 @@ Compare opening, closing, and final PR/reviewer values and all repeated
 policy/check and feedback evidence within and across snapshots. Any mismatch
 invalidates the transition; return to Phase 4 and the applicable feedback
 handling. Require the PR to remain open and a draft, the head/base/base-name
-tuple to match Phase 4, all required checks to pass, the reviewer-request sets
+tuple to match Phase 4, all required checks to pass except those verified under
+the draft-only approval exception, the reviewer-request sets
 to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
@@ -29,6 +75,12 @@ capability gap. Specify the exact PR number and host-qualified repository.
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
 ## Phase 4 — Monitor CI
+
+For an existing draft, apply the draft-only approval exception before waiting
+on required checks, treating a failed check as a fix candidate, or taking a
+blocked merge-state exit below. Continue to retrieve the complete check set;
+the exception changes only the draft gate, not evidence collection or merge
+readiness.
 
 Use one monitoring owner per repository/PR/head. When monitoring is delegated,
 the designated owner handles CI and Copilot-review monitoring for that exact
@@ -190,7 +242,7 @@ Merge state is a separate readiness requirement from CI and feedback:
 
 | State | Bounded handling |
 |---|---|
-| `BLOCKED` | Inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
+| `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
 | `DIRTY` | Report the merge conflict and stop. Conflict resolution, branch updates, rebasing, or force-pushing require their own authorization and must follow repository guidance. |
 | `BEHIND` with any strict/up-to-date requirement true or unknown | Report that the base is ahead and identify the unverified/strict requirement. Stop without updating the branch, rebasing, force-pushing, or bypassing the rule unless separately authorized. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |

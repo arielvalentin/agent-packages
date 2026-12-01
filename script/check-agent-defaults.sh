@@ -888,7 +888,7 @@ draft_transition_reference = lifecycle_readiness_text.split(
 )[1].split("\n## ", 1)[0]
 draft_transition_reference = " ".join(draft_transition_reference.split())
 draft_entrypoint_steps = [
-    "After Phase 4 checks pass, retrieve and classify all feedback through Phase 6 before the review wait",
+    "After Phase 4's draft check gate passes, retrieve and classify all feedback through Phase 6 before the review wait",
     "transition only when the user or repository guidance authorizes it",
     "follow the Existing-draft transition snapshots in `references/readiness.md`",
     "After a transition, discard all earlier readiness evidence and restart Phases 4–6",
@@ -923,6 +923,31 @@ assert "read `references/readiness.md` before taking its snapshots" in lifecycle
     "existing-draft transition must load its readiness reference"
 assert "Do not mark the PR ready just to trigger required checks that cannot pass while it is a draft" in draft_entrypoint, \
     "existing drafts must not be readied solely to start required checks"
+draft_approval_exception = " ".join(lifecycle_readiness_text.split(
+    "## Draft-only approval exception", 1
+)[1].split("\n## ", 1)[0].split())
+for rule in (
+    "sole unmet condition is a human review or approval",
+    "current eligible attempt on the governing SHA",
+    "Mixed approval/CI failures, unavailable evidence, and unknown causes remain blockers",
+    "This gate requires all other required checks to pass",
+    "Workflow definitions used as evidence must be pinned to the verified base SHA",
+    "An incomplete or unavailable enumeration",
+    "Report each excluded check and its unmet approval as a remaining merge blocker",
+    "this exception never bypasses `HUMAN_STOP`",
+    "restart Phases 4–6 without this draft-only exception",
+    "Phase 7's merge gate is unchanged",
+):
+    assert rule in draft_approval_exception, f"draft approval exception: missing boundary: {rule}"
+assert "apply the draft-only approval exception" in draft_entrypoint, \
+    "existing draft entry must classify approval-only blockers before waiting or fixing"
+assert "For an existing draft, apply the draft-only approval exception before waiting" in \
+    " ".join(lifecycle_readiness_text.split("## Phase 4 — Monitor CI", 1)[1].split()), \
+    "Phase 4 must route draft-only approval checks before waits, fixes, and exits"
+blocked_row = next(line for line in lifecycle_readiness_text.splitlines()
+                   if line.startswith("| `BLOCKED` |"))
+assert "first apply the draft-only approval exception" in blocked_row, \
+    "BLOCKED exit must not contradict the draft-only approval exception"
 normalized_lifecycle = " ".join(lifecycle_text.split())
 assert "Do not wait for Copilot review or enter Phase 7 while the PR remains a draft" in draft_entrypoint, \
     "draft transition snapshots must be distinct from Phase 7 readiness snapshots"
