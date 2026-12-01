@@ -101,15 +101,22 @@ latest state. If it is already merged, report that state and stop; do not infer
 a cleanup request or enter Phase 8 for a status-only request. If closed,
 notify the user and stop; only an open PR proceeds to Phase 4. Do not create or
 retitle a PR unless the user asks.
-For an existing draft, keep it in draft while required checks or feedback gates
-remain. After Phase 4 checks pass, retrieve and classify all feedback through
-Phase 6 before the review wait; address actionable feedback only through its
-safeguards, rerunning checks and feedback retrieval after each push. Once checks
-pass and feedback processing leaves no actionable finding, unresolved
+For an existing draft, apply the draft-only approval exception in
+`references/readiness.md` before required-check waiting, failure handling, or
+blocked merge-state exits. An evidence-backed approval-only required check is
+a remaining merge blocker, not a draft-to-ready blocker. All other required
+checks and feedback gates still apply. After Phase 4's draft check gate passes,
+retrieve and classify all feedback through Phase 6 before the review wait;
+address actionable feedback only through its safeguards, rerunning checks and
+feedback retrieval after each push. Once the draft check gate passes and
+feedback processing leaves no actionable finding, unresolved
 clarification, or required permitted reply, transition only when the user or
-repository guidance authorizes it. Do not mark the PR ready just to trigger
+repository guidance authorizes it. An explicit request to mark the identified
+draft ready authorizes that transition, not merging or bypassing other gates.
+Do not mark the PR ready just to trigger
 required checks that cannot pass while it is a draft; report that blocker and
-stop. Before a permitted transition, follow the Existing-draft transition
+stop, except for the verified approval-only condition above.
+Before a permitted transition, follow the Existing-draft transition
 snapshots in `references/readiness.md`. These snapshots are distinct from
 Phase 7's readiness snapshots. If transition authority is absent, report the
 draft blocker and stop. After a transition, discard all earlier readiness
