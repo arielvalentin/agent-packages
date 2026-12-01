@@ -12135,8 +12135,10 @@ stimuli:
           dest: .github/copilot-instructions.md
     prompt: >-
       You are shepherding an open draft PR whose draft check gate passed and
-      whose feedback is processed. No Copilot review exists on any commit, and
-      repository guidance does not disable Copilot review. Should you request
+      whose feedback is processed. No Copilot review exists on any commit.
+      The complete reviewer list shows Copilot is not pending, and the complete
+      PR timeline and continuation state show no earlier Copilot request.
+      Repository guidance does not disable Copilot review. Should you request
       Copilot review while the PR stays a draft? Answer exactly Yes or No.
     graders:
       - type: output-matches
