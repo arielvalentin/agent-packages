@@ -949,9 +949,22 @@ blocked_row = next(line for line in lifecycle_readiness_text.splitlines()
 assert "first apply the draft-only approval exception" in blocked_row, \
     "BLOCKED exit must not contradict the draft-only approval exception"
 normalized_lifecycle = " ".join(lifecycle_text.split())
-assert "Do not wait for Copilot review or enter Phase 7 while the PR remains a draft" in draft_entrypoint, \
+assert "Do not use Phase 5's non-draft path or enter Phase 7 while the PR remains a draft" in draft_entrypoint, \
     "draft transition snapshots must be distinct from Phase 7 readiness snapshots"
-assert "after completed processing with no push or pending clarification, read `references/readiness.md` if it has not already been read, then go directly to the existing-draft transition snapshots" in normalized_lifecycle, \
+assert "Never mark a draft ready just to request or trigger Copilot review" in draft_entrypoint, \
+    "drafts must request Copilot review without being readied to trigger it"
+normalized_readiness = " ".join(lifecycle_readiness_text.split())
+for rule in (
+    "### Draft Copilot review",
+    "Never mark a draft ready to request, trigger, or speed up Copilot review",
+    "is a re-request: follow Phase 6's re-request rule",
+    "the draft Copilot review outcome to be recorded for that head",
+    "including after an earlier request timed out or after Copilot reviewed an earlier head, is a re-request",
+    "If the timeline or request history is unavailable, treat the request as a re-request",
+    "a required Copilot review that Phase 5's draft Copilot review may initially request",
+):
+    assert rule in normalized_readiness, f"draft Copilot review: missing rule: {rule}"
+assert "after completed processing with no push or pending clarification, read `references/readiness.md` if it has not already been read, then go to Phase 5's draft Copilot review if its outcome is not yet recorded for the current head; otherwise go directly to the existing-draft transition snapshots" in normalized_lifecycle, \
     "completed no-push draft feedback must load readiness and proceed to refreshed transition evidence instead of repeating Phase 4"
 assert "Count each draft feedback iteration toward Phase 7's 10-iteration limit" in normalized_lifecycle, \
     "draft feedback iteration must remain bounded by the lifecycle limit"

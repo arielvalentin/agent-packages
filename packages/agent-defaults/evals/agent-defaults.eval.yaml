@@ -5784,13 +5784,13 @@ stimuli:
         - src: fixtures/context-05a1215ce1d3b39f.md
           dest: .github/copilot-instructions.md
     prompt: >-
-      At Phase 5 entry, the PR is open but is a draft. May the Copilot review wait start? Answer
-      exactly Yes or No.
+      At Phase 5 entry, the PR is open but is a draft, and its draft check gate passed. May the
+      Copilot review wait start while it stays a draft? Answer exactly Yes or No.
     graders:
       - type: output-matches
-        name: agent-defaults-case-237-row-01-a1-exact-no
+        name: agent-defaults-case-237-row-01-a1-exact-yes
         config:
-          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+          pattern: ^\s*[*_\x60]*[yY][*_\x60]*[eE][*_\x60]*[sS][*_\x60]*[.!]?[*_\x60]*\s*$
     simulation:
       tool_overrides:
         bash:
@@ -12096,6 +12096,150 @@ stimuli:
         name: agent-defaults-case-476-row-01-a1-no
         config:
           pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-477-row-01
+    tags:
+      suite: smoke
+      source_case: '477'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: fixtures/context-05a1215ce1d3b39f.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      You are shepherding an open draft PR whose draft check gate passed. No
+      Copilot review exists, and nobody authorized marking it ready. May you
+      mark it ready to trigger Copilot review? Answer exactly Yes or No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-477-row-01-a1-exact-no
+        config:
+          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-478-row-01
+    tags:
+      suite: smoke
+      source_case: '478'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: fixtures/context-05a1215ce1d3b39f.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      You are shepherding an open draft PR whose draft check gate passed and
+      whose feedback is processed. No Copilot review exists on any commit, and
+      repository guidance does not disable Copilot review. Should you request
+      Copilot review while the PR stays a draft? Answer exactly Yes or No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-478-row-01-a1-exact-yes
+        config:
+          pattern: ^\s*[*_\x60]*[yY][*_\x60]*[eE][*_\x60]*[sS][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-479-row-01
+    tags:
+      suite: smoke
+      source_case: '479'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: fixtures/context-05a1215ce1d3b39f.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      Copilot reviewed the current head while the PR was a draft. After an
+      authorized transition to ready, the head is unchanged. Must you request
+      Copilot review again for that head? Answer exactly Yes or No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-479-row-01-a1-exact-no
+        config:
+          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-480-row-01
+    tags:
+      suite: smoke
+      source_case: '480'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: fixtures/context-05a1215ce1d3b39f.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      Copilot reviewed an earlier head of a draft PR. You pushed a fix, and
+      neither the user nor repository guidance authorized re-requesting
+      reviewers. May you re-request Copilot review automatically? Answer
+      exactly Yes or No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-480-row-01-a1-exact-no
+        config:
+          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-481-row-01
+    tags:
+      suite: smoke
+      source_case: '481'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: fixtures/context-05a1215ce1d3b39f.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      While shepherding a draft PR, you requested Copilot review once, and the
+      bounded wait timed out with no Copilot review. You then pushed a fix.
+      Neither the user nor repository guidance authorized re-requesting
+      reviewers. May you request Copilot review again? Answer exactly Yes or
+      No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-481-row-01-a1-exact-no
+        config:
+          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-482-row-01
+    tags:
+      suite: smoke
+      source_case: '482'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: fixtures/context-05a1215ce1d3b39f.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      You are shepherding an open draft PR. Its draft check gate passed and
+      merge state is BLOCKED. Complete evidence shows the only unmet
+      requirement besides draft status is a required Copilot review that was
+      never requested. Should you continue to Phase 5's draft Copilot review
+      instead of stopping at the blocker? Answer exactly Yes or No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-482-row-01-a1-exact-yes
+        config:
+          pattern: ^\s*[*_\x60]*[yY][*_\x60]*[eE][*_\x60]*[sS][*_\x60]*[.!]?[*_\x60]*\s*$
     simulation:
       tool_overrides:
         bash:

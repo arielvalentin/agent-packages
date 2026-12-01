@@ -79,7 +79,11 @@ a remaining merge blocker, not a draft-to-ready blocker. All other required
 checks and feedback gates still apply. After Phase 4's draft check gate passes,
 retrieve and classify all feedback through Phase 6 before the review wait;
 address actionable feedback only through its safeguards, rerunning checks and
-feedback retrieval after each push. Once the draft check gate passes and
+feedback retrieval after each push. Then request and wait for Copilot review
+while the PR stays a draft, using Phase 5's draft Copilot review in
+`references/readiness.md`. Never mark a draft ready just to request or trigger
+Copilot review. Once the draft check gate passes, the draft Copilot review
+outcome is recorded for the current head, and
 feedback processing leaves no actionable finding, unresolved
 clarification, or required permitted reply, transition only when the user or
 repository guidance authorizes it. An explicit request to mark the identified
@@ -92,8 +96,8 @@ snapshots in `references/readiness.md`. These snapshots are distinct from
 Phase 7's readiness snapshots. If transition authority is absent, report the
 draft blocker and stop. After a transition, discard all earlier readiness
 evidence and restart Phases 4–6 for the current PR state; this path never
-creates or retitles the PR. Do not wait for Copilot review or enter Phase 7
-while the PR remains a draft.
+creates or retitles the PR. Do not use Phase 5's non-draft path or enter
+Phase 7 while the PR remains a draft.
 Before any implementation or fix dispatch, including a Phase 4 CI fix, verify
 the PR is still open and verify the active repository, worktree, branch, local
 changes, and PR head against the latest PR state. Recheck immediately before
@@ -197,7 +201,9 @@ does not authorize publication.
 5. Continue to Phase 4. A newly created draft uses the Existing PR entrypoint's
    draft checks, feedback handling, authorization, and transition snapshots
    before marking it ready. Local review acceptance is not remote readiness.
-   Do not wait for Copilot review or enter Phase 7 while it remains a draft.
+   Request Copilot review on the draft through Phase 5's draft Copilot
+   review; do not mark it ready to trigger that review. Do not enter Phase 7
+   while it remains a draft.
    Do not repeat the transition on a PR that is already ready.
 
 ## Title format
