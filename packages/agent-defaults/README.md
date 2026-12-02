@@ -53,8 +53,9 @@ live with these owners, rather than being copied into each workflow:
 | Fix retries and escalation | `review-fix-loop` |
 | Authoring and final reader check | `writing-voice` |
 
-The complete `pr-lifecycle`-unavailable fallback in `acting-on-behalf` is
-intentional. Lifecycle phase references remain conditional; review-fix-loop
+`pr-lifecycle` owns PR creation rules. If it is unavailable,
+`acting-on-behalf` blocks PR creation, updates, and ready transitions instead
+of restating them. Lifecycle phase references remain conditional; review-fix-loop
 keeps its parameter contract and one example without repeating review-mode rules.
 
 ## Install and use

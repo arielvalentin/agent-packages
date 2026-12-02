@@ -101,7 +101,9 @@ any other safety gate or change scope disqualifiers.
       unresolved or unverified required findings in retry and exhaustion
       handling.
    d. If same finding is raised again after a fix attempt, increment a
-      per-finding repeat counter.
+      per-finding repeat counter. For `pr-lifecycle`'s pre-creation
+      adversarial gate, stop and escalate if the same blocker or major
+      finding is raised twice and remains unresolved, even if retries remain.
 
 5. **Exhaustion** — if `max_retries` is reached with unresolved findings:
    - `on_exhaust: escalate` → stop and present unresolved findings to the

@@ -252,15 +252,18 @@ review/fix cycle local. Run `adversarial-review` through `review-fix-loop`
 against the completed diff and relevant context. Address blocker/major
 findings and re-review after fixes until the existing acceptance criteria
 pass. Incomplete reviews, unresolved blocker/major findings, or exhausted
-retries block PR creation; escalate rather than publish with a warning.
+retries block PR creation; follow `review-fix-loop`'s repeat and escalation
+rules. Keep changes scoped to the original request/task list and validate final
+results against it before PR creation.
 Pass the caller-derived `explicit_multi_review` JSON boolean unchanged, along
 with the reviewer, full diff scope, and task/acceptance context. Do not invent
 or omit this handoff field.
 Also make the specialist reviewer decision in `review-fix-loop`'s
 § Specialist reviewer selection for the same diff. Run each selected
 specialist, and record selected, skipped, or unavailable decisions locally.
-Preserve the existing explicit user-waiver path for adversarial review;
-publication eligibility or a request for an early draft is not a waiver.
+Preserve the existing explicit user-waiver path for adversarial review and
+note the waiver in the PR body or handoff summary; publication eligibility or
+a request for an early draft is not a waiver.
 Any subsequent diff change invalidates local acceptance: rerun affected
 validation and review gates before creation. On continuation, verify that
 recorded acceptance still covers the current diff instead of assuming a PR
