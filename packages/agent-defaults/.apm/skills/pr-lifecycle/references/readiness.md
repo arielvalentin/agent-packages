@@ -45,6 +45,9 @@ draft-only exception. Phase 7's merge gate is unchanged.
 
 ## Existing-draft transition snapshots
 
+Use these snapshots only after the [draft decision flow](draft-review.md)
+routes to an authorized mark-ready action.
+
 Immediately before a permitted transition, take two consecutive complete
 snapshots. In each, record opening PR state, title, head/base SHAs, base name,
 merge state, and the complete reviewer-request set using the endpoint and
@@ -63,7 +66,8 @@ policy/check and feedback evidence within and across snapshots. Any mismatch
 invalidates the transition; return to Phase 4 and the applicable feedback
 handling. Require the PR to remain open and a draft, the head/base/base-name
 tuple to match Phase 4, all required checks to pass except those verified under
-the draft-only approval exception, the reviewer-request sets
+the draft-only approval exception, the draft Copilot review outcome to be
+recorded for that head/base/base-name tuple, the reviewer-request sets
 to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
@@ -242,7 +246,7 @@ Merge state is a separate readiness requirement from CI and feedback:
 
 | State | Bounded handling |
 |---|---|
-| `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
+| `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
 | `DIRTY` | Report the merge conflict and stop. Conflict resolution, branch updates, rebasing, or force-pushing require their own authorization and must follow repository guidance. |
 | `BEHIND` with any strict/up-to-date requirement true or unknown | Report that the base is ahead and identify the unverified/strict requirement. Stop without updating the branch, rebasing, force-pushing, or bypassing the rule unless separately authorized. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
@@ -288,7 +292,8 @@ source or check results cannot be verified, do not report the PR ready.
 
 ## Phase 5 — Wait for Copilot code review
 
-After required checks pass, retrieve and canonicalize the complete set of
+After required checks pass, or for a draft after its draft check gate passes,
+retrieve and canonicalize the complete set of
 requested reviewers from GitHub's all-reviewers endpoint,
 `GET /repos/{owner}/{repo}/pulls/{number}/requested_reviewers`. Validate and
 canonicalize the complete response with this filter:
@@ -327,13 +332,15 @@ Immediately before starting the review timer, reread and compare PR state,
 draft status, head/base SHAs, and base name with the Phase 4 values for which
 checks passed:
 
-The PR must be open and non-draft. If it is closed or merged, follow the
-existing closed/merged handling; if it is a draft, follow the Existing PR
-entrypoint's transition path or report the authorization blocker and stop. If
-any compared value differs, return to Phase 4 and refresh policy, checks, and
-feedback before starting the review wait.
+The PR must be open. If it is closed or merged, follow the existing
+closed/merged handling. If any compared value differs, return to Phase 4 and
+refresh policy, checks, and feedback before starting the review wait.
+For a draft with matching evidence, steps 2 and 3 of the
+[draft decision flow](draft-review.md) use these shared entry checks,
+then decide on the request before starting the timer.
 
-The 10-minute wait starts immediately before the first completed-review poll.
+The 10-minute wait starts immediately before the first wait poll for a
+completed review, after any draft request decision and attempt.
 Those entry checks do not count toward the wait. If polling directly, poll every
 30 seconds and stop after 10 minutes. Read all pages from
 `GET /repos/{owner}/{repo}/pulls/{number}/reviews`; apply this filter to every

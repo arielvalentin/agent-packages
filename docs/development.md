@@ -151,6 +151,9 @@ discovery, profile registration, or profile-specific tool restrictions.
 Native staged files must be APM policy documents or managed fixtures and must
 target `.github/copilot-instructions.md`. Combined fixtures are checked against
 the ordered canonical policy paths in `script/native-eval-fixtures.json`.
+Draft review cases 477–481 stage only the canonical draft decision flow;
+case 482 keeps the full lifecycle context to exercise the Phase 4 `BLOCKED`
+routing rule.
 Shell command execution is blocked by
 Vally's supported tool simulation; this
 keeps the Copilot credential out of agent-launched shell commands.
