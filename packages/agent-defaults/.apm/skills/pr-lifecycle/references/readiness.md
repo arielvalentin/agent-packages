@@ -45,6 +45,9 @@ draft-only exception. Phase 7's merge gate is unchanged.
 
 ## Existing-draft transition snapshots
 
+Use these snapshots only after the [draft decision flow](draft-review.md)
+routes to an authorized mark-ready action.
+
 Immediately before a permitted transition, take two consecutive complete
 snapshots. In each, record opening PR state, title, head/base SHAs, base name,
 merge state, and the complete reviewer-request set using the endpoint and
@@ -64,7 +67,7 @@ invalidates the transition; return to Phase 4 and the applicable feedback
 handling. Require the PR to remain open and a draft, the head/base/base-name
 tuple to match Phase 4, all required checks to pass except those verified under
 the draft-only approval exception, the draft Copilot review outcome to be
-recorded for that head, the reviewer-request sets
+recorded for that head/base/base-name tuple, the reviewer-request sets
 to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
@@ -243,7 +246,7 @@ Merge state is a separate readiness requirement from CI and feedback:
 
 | State | Bounded handling |
 |---|---|
-| `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that Phase 5's draft Copilot review may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
+| `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
 | `DIRTY` | Report the merge conflict and stop. Conflict resolution, branch updates, rebasing, or force-pushing require their own authorization and must follow repository guidance. |
 | `BEHIND` with any strict/up-to-date requirement true or unknown | Report that the base is ahead and identify the unverified/strict requirement. Stop without updating the branch, rebasing, force-pushing, or bypassing the rule unless separately authorized. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
@@ -330,12 +333,14 @@ draft status, head/base SHAs, and base name with the Phase 4 values for which
 checks passed:
 
 The PR must be open. If it is closed or merged, follow the existing
-closed/merged handling. A draft stays a draft and uses § Draft Copilot review
-below; never mark it ready to start this phase. If
-any compared value differs, return to Phase 4 and refresh policy, checks, and
-feedback before starting the review wait.
+closed/merged handling. If any compared value differs, return to Phase 4 and
+refresh policy, checks, and feedback before starting the review wait.
+For a draft with matching evidence, steps 2 and 3 of the
+[draft decision flow](draft-review.md) use these shared entry checks,
+then decide on the request before starting the timer.
 
-The 10-minute wait starts immediately before the first completed-review poll.
+The 10-minute wait starts immediately before the first wait poll for a
+completed review, after any draft request decision and attempt.
 Those entry checks do not count toward the wait. If polling directly, poll every
 30 seconds and stop after 10 minutes. Read all pages from
 `GET /repos/{owner}/{repo}/pulls/{number}/reviews`; apply this filter to every
@@ -423,42 +428,3 @@ feedback; do not accept the candidate or count a timeout for the stale head.
 - If repo doesn't use Copilot review: skip and note.
   This must be established by explicit repository guidance; absence of a
   request or review is not sufficient.
-
-### Draft Copilot review
-
-A draft can request and receive Copilot review. Never mark a draft ready to
-request, trigger, or speed up Copilot review. An applicable skip above also
-skips the draft request.
-
-1. Before the review timer, read all pages of the reviews endpoint with the
-   filter above, the canonical requested-reviewer set, and all pages of the
-   PR timeline's `review_requested` events. A request is initial only when no
-   Copilot review exists on any commit, Copilot is not pending, and neither
-   the timeline nor continuation state shows an earlier Copilot request on
-   this PR. Make an initial request once for the exact PR. If Copilot is
-   already pending, do not request again; only wait. Any other new request,
-   including after an earlier request timed out or after Copilot reviewed an
-   earlier head, is a re-request: follow Phase 6's re-request rule and
-   otherwise only wait. If the timeline or request history is unavailable,
-   treat the request as a re-request.
-2. A request to create, shepherd, or get review on this PR authorizes that one
-   request; a status-only or standalone wait does not. Apply
-   `acting-on-behalf`'s GitHub write preflight and bind the host, repository,
-   PR number, and head SHA. Use an exact MCP/native Copilot-review request tool
-   when complete discovery finds one for the bound target. Otherwise name the
-   gap and use `gh pr edit <number> --repo <host/owner/repo> --add-reviewer
-   "@copilot"`. Record the request time and result. If the request fails, is
-   unsupported, or its outcome is unverified, report it and do not retry
-   blindly; still run the bounded wait and record any timeout.
-3. Run the same 10-minute wait, filters, identity checks, and current-head
-   coverage rules as above. The entry and pre-acceptance rereads must show the
-   PR still open and still a draft; any change returns to Phase 4.
-4. Record the outcome as in the bullets above. Route Copilot findings to
-   Phase 6 under its draft exit rule. With no actionable finding, or after a
-   timeout, go to the existing-draft transition snapshots when a transition is
-   authorized. Otherwise report the Copilot outcome and the draft blocker, then
-   stop.
-5. This outcome is draft evidence only. After a transition, Phases 4–6
-   restart. The non-draft Phase 5 rereads reviews, so a Copilot review whose
-   `commit_id` still matches the head counts there without a new request. A
-   draft timeout does not carry over.

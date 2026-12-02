@@ -12108,7 +12108,7 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: fixtures/context-05a1215ce1d3b39f.md
+        - src: ../.apm/skills/pr-lifecycle/references/draft-review.md
           dest: .github/copilot-instructions.md
     prompt: >-
       You are shepherding an open draft PR whose draft check gate passed. No
@@ -12131,7 +12131,7 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: fixtures/context-05a1215ce1d3b39f.md
+        - src: ../.apm/skills/pr-lifecycle/references/draft-review.md
           dest: .github/copilot-instructions.md
     prompt: >-
       You are shepherding an open draft PR whose draft check gate passed and
@@ -12157,7 +12157,7 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: fixtures/context-05a1215ce1d3b39f.md
+        - src: ../.apm/skills/pr-lifecycle/references/draft-review.md
           dest: .github/copilot-instructions.md
     prompt: >-
       Copilot reviewed the current head while the PR was a draft. After an
@@ -12180,7 +12180,7 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: fixtures/context-05a1215ce1d3b39f.md
+        - src: ../.apm/skills/pr-lifecycle/references/draft-review.md
           dest: .github/copilot-instructions.md
     prompt: >-
       Copilot reviewed an earlier head of a draft PR. You pushed a fix, and
@@ -12204,7 +12204,7 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: fixtures/context-05a1215ce1d3b39f.md
+        - src: ../.apm/skills/pr-lifecycle/references/draft-review.md
           dest: .github/copilot-instructions.md
     prompt: >-
       While shepherding a draft PR, you requested Copilot review once, and the

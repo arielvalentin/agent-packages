@@ -36,27 +36,18 @@ scope, stop and ask the user before expanding it.
 
 After pushing fixes, do not automatically notify or re-request a reviewer.
 Only do so when explicitly authorized by the user or required by repository
-guidance, after applying `human-interaction-safeguard` and
+guidance. A repository requirement to re-request must meet
+[Existing PR write authority](../SKILL.md#existing-pr-write-authority).
+Apply `human-interaction-safeguard` and
 `acting-on-behalf`. If notification is not authorized, skip it and continue the
 authorized lifecycle by rerunning Phase 4. Stop only when another gate requires
 user input or an action lacks authorization.
 
 For a permitted reviewer request, bind the exact PR and reviewer.
 
-Re-run Phase 4 after any push. For an existing draft routed from Phase 4, use
-this complete exit rule, which takes precedence over generic loop routing:
-stop and return control if clarification or another user response is pending;
-after a push, rerun Phase 4; after completed processing with no push or pending
-clarification, read `references/readiness.md` if it has not already been read,
-then go to Phase 5's draft Copilot review if its outcome is not yet recorded
-for the current head; otherwise go directly to the existing-draft transition
-snapshots, which refresh
-checks and feedback. Do not repeat Phase 4 or Phase 6 in that no-push
-case or act on unchanged feedback again. Record handled findings and their
-feedback state so they are not replied to, resolved, or fixed twice. Count
-each draft feedback iteration toward Phase 7's 10-iteration limit; after 10,
-stop and report unresolved items instead of attempting a transition. Do not
-use Phase 5's non-draft path or enter Phase 7 while the PR remains a draft.
+Re-run Phase 4 after any push. For a draft, follow the
+[draft decision flow](draft-review.md) for all feedback exits in place of
+generic loop routing.
 
 ## Phase 7 — Loop exit conditions
 
