@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.10.2...agent-defaults-v0.11.0) (2026-12-02)
+
+
+### Features
+
+* request Copilot review on draft PRs ([#141](https://github.com/arielvalentin/agent-packages/issues/141)) ([515ca27](https://github.com/arielvalentin/agent-packages/commit/515ca2760b609ad839e530405b8b324ee5a03a1f))
+
 ## [0.10.2](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.10.1...agent-defaults-v0.10.2) (2026-12-01)
 
 
