@@ -72,6 +72,11 @@ An issue is required only when repository guidance requires one; never invent
 a tracking gate or reference. Repository conventions do not waive permission,
 human-interaction, attribution, or mandatory review gates.
 
+`git-publishing-safety` decides whether you may push the task branch and open
+its PR. When it permits that, the new PR needs no separate posting approval.
+This skill still applies the disclosure boundary, attribution, and PR safety
+gate to it.
+
 For unanswered or unavailable confirmation, follow
 `human-interaction-safeguard`'s **Unattended decision handling**, including
 posting identity and disclosure blockers. This does not waive any posting gate.
@@ -199,8 +204,9 @@ head/base, use `--head branch`; for a cross-repo head, use `--head owner:branch`
 only when preflight proves it unambiguously selects the full identity.
 Otherwise, use a route binding the full identity or stop. Never rely on
 post-creation checks to prevent misrouting. Afterward verify both repository
-identities, refs, and SHAs; a matching branch name is not identity. Push
-authorization is separate. On drift, stop and reapply affected gates.
+identities, refs, and SHAs; a matching branch name is not identity.
+`git-publishing-safety` owns push authorization. On drift, stop and reapply
+affected gates.
 
 Before writing to an existing PR, compare its live base ref and head/base SHAs
 with target, authorization, review, and write-gate snapshots. On drift, stop
@@ -233,11 +239,11 @@ gated action:
    and keep blocker/major fix loops before PR creation.
 2. `pr-lifecycle` missing -> complete the local PR safety gate above before
    any creation; keep implementation and review/fix cycles local until it
-   passes. Then, after PR creation is authorized, follow the
+   passes. Then, when `git-publishing-safety` permits PR creation, follow the
    repository's workflow. If no different workflow is specified, draft mode
    is the default. Before creating the PR, confirm that the head branch
-   is already published or that the request or repository guidance also
-   authorizes the required push. If repository guidance specifies a title
+   is already published or that `git-publishing-safety` permits the
+   required push. If repository guidance specifies a title
    format, follow and validate that format. Only when it is silent, use the
    Conventional title format below. Before creating, updating, or readying a
    PR, apply `git-publishing-safety`'s **PR title length** section independently
