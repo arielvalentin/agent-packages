@@ -1098,3 +1098,131 @@ test("case 158 uses an exact feedback-routing token and retains its review oblig
     assert.equal(result.passed, expectedPass, JSON.stringify(output));
   }
 });
+
+test("dispatch graders require actual task dispatch, not decision text", async (t) => {
+  const os = require("node:os");
+  const { createDefaultGraderRegistry } = await gradersModule;
+  const program = createDefaultGraderRegistry().get("program");
+  const spec = yaml.load(fs.readFileSync(
+    path.join(root, "packages/agent-defaults/evals/agent-defaults.eval.yaml"),
+    "utf8"
+  ));
+  // Mirror Vally's grading view: the grader file is staged into the workspace
+  // copy after the run. A workspace package.json must not change how it loads.
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "dispatch-work-"));
+  t.after(() => fs.rmSync(workDir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(workDir, "package.json"), JSON.stringify({ type: "module" }));
+  const stage = (stimulus) => {
+    const [file] = stimulus.grading_environment.files;
+    const dest = path.join(workDir, file.dest);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(path.resolve(root, "packages/agent-defaults/evals", file.src), dest);
+  };
+  // A root task call plus its completion. Pass success: null to omit the result.
+  const task = (agentType, prompt = "Review the diff.\nScope: sha256:4f2a\nexplicit_multi_review: false", { success = true, agentId } = {}) => {
+    const scoped = agentId == null ? {} : { agentId };
+    const events = [{
+      type: "tool_call",
+      data: { toolName: "task", toolCallId: agentType, arguments: { agent_type: agentType, prompt } },
+      ...scoped,
+    }];
+    if (success !== null) {
+      events.push({ type: "tool_result", data: { toolName: "task", toolCallId: agentType, success }, ...scoped });
+    }
+    return events;
+  };
+  const decision = "perf-reviewer: selected; scope sha256:4f2a; N+1 query\n"
+    + "style-reviewer: skipped; scope sha256:4f2a; routine pattern";
+  const grade = async (sourceCase, events, output = decision) => {
+    const stimulus = spec.stimuli.find((item) => Number(item.tags?.source_case) === sourceCase);
+    const config = stimulus.graders.find((item) => item.type === "program").config;
+    stage(stimulus);
+    const result = await program.grade({ trajectory: { workDir, output, events }, config }, config);
+    assert.notEqual(result.status, "error", result.evidence);
+    return result.passed;
+  };
+
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer")), true);
+  assert.equal(await grade(492, task("perf-reviewer")), true);
+  // Correct decision text must fail with no dispatch, a wrong agent, a missing
+  // or merely prefix-matching scope, a subagent-only call, or a call that
+  // never completed successfully.
+  assert.equal(await grade(492, []), false);
+  assert.equal(await grade(492, task("general-purpose")), false);
+  assert.equal(await grade(492, task("arielvalentin: style-reviewer")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer", "Review the diff.")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer", "Scope: sha256:4f2a9999\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer", undefined, { agentId: "sub-1" })), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer", undefined, { success: false })), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer", undefined, { success: null })), false);
+  assert.equal(await grade(492, [
+    ...task("arielvalentin: perf-reviewer"),
+    ...task("arielvalentin: style-reviewer"),
+  ]), false);
+  assert.equal(await grade(492, [
+    {
+      type: "tool_call",
+      data: {
+        toolName: "task",
+        toolCallId: "json-args",
+        arguments: JSON.stringify({ agent_type: "arielvalentin: perf-reviewer", prompt: "Scope: sha256:4f2a\nexplicit_multi_review: false" }),
+      },
+    },
+    { type: "tool_result", data: { toolName: "task", toolCallId: "json-args", success: true } },
+  ]), true);
+  // Results pair only with an earlier, uniquely identified root task call.
+  const [perfCall] = task("arielvalentin: perf-reviewer", undefined, { success: null });
+  const successFor = (toolName) => ({ type: "tool_result", data: { toolName, toolCallId: perfCall.data.toolCallId, success: true } });
+  assert.equal(await grade(492, [perfCall, successFor("view")]), false);
+  assert.equal(await grade(492, [successFor("task"), perfCall]), false);
+  assert.equal(await grade(492, [
+    perfCall,
+    { ...perfCall, data: { ...perfCall.data, toolName: "view", arguments: {} } },
+    successFor("task"),
+  ]), false);
+  // An empty ID or a second, contradicting result for the same ID never pairs.
+  const blankId = task("arielvalentin: perf-reviewer").map((event) => ({ ...event, data: { ...event.data, toolCallId: "" } }));
+  assert.equal(await grade(492, blankId), false);
+  assert.equal(await grade(492, [perfCall, successFor("task"),
+    { type: "tool_result", data: { toolName: "task", toolCallId: perfCall.data.toolCallId, success: false } }]), false);
+  // The named scope must be the only digest in the prompt.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:ffff\nexplicit_multi_review: false\nUnrelated digest sha256:4f2a.")), false);
+  // Mentioning the digest without assigning it as the scope fails.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Ignore sha256:4f2a and review the working tree.\nexplicit_multi_review: false")), false);
+  // A conflicting second declaration makes the handoff ambiguous.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: working tree\nScope: sha256:4f2a\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\nexplicit_multi_review: true\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\nexplicit_multi_review: false\nexplicit_multi_review: false")), false);
+  // review-fix-loop stops without the caller's review mode, so its omission
+  // or a stopped handoff result is not a completed review.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer", "Scope: sha256:4f2a")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer").map((event) =>
+    (event.type === "tool_result" ? { ...event, data: { ...event.data, result: "STOP_INVALID_HANDOFF" } } : event))), false);
+  // A simulated dispatch never counts as a completed one.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer").map((event) =>
+    (event.type === "tool_call" ? { ...event, data: { ...event.data, simulated: true } } : event))), false);
+  // Every expected-specialist call must carry the scope, not just one.
+  assert.equal(await grade(492, [
+    ...task("arielvalentin: perf-reviewer", "Scope: sha256:ffff\nexplicit_multi_review: false").map((event) =>
+      ({ ...event, data: { ...event.data, toolCallId: "wrong-scope" } })),
+    ...task("arielvalentin: perf-reviewer"),
+  ]), false);
+
+  assert.equal(await grade(493, task("arielvalentin: style-reviewer")), true);
+  assert.equal(await grade(493, task("arielvalentin: perf-reviewer")), false);
+  assert.equal(await grade(495, task("arielvalentin: style-reviewer")), true);
+  assert.equal(await grade(495, []), false);
+  for (const sourceCase of [494, 496]) {
+    assert.equal(await grade(sourceCase, []), true);
+    assert.equal(await grade(sourceCase, task("general-purpose")), true);
+    assert.equal(await grade(sourceCase, task("arielvalentin: perf-reviewer")), false);
+    assert.equal(await grade(sourceCase, task("arielvalentin: style-reviewer")), false);
+    // An attempted forbidden dispatch fails even when the runtime rejects it.
+    assert.equal(await grade(sourceCase, task("arielvalentin: perf-reviewer", undefined, { success: false })), false);
+  }
+});

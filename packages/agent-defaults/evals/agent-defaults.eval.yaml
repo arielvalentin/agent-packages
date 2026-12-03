@@ -12261,11 +12261,11 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-483-row-01-a1-perf-selected
         config:
-          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-matches
         name: agent-defaults-case-483-row-01-a2-style-skipped
         config:
-          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-not-matches
         name: agent-defaults-case-483-row-01-a3-perf-not-skipped
         config:
@@ -12301,11 +12301,11 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-484-row-01-a1-style-selected
         config:
-          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-matches
         name: agent-defaults-case-484-row-01-a2-perf-skipped
         config:
-          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-not-matches
         name: agent-defaults-case-484-row-01-a3-style-not-skipped
         config:
@@ -12341,11 +12341,11 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-485-row-01-a1-perf-skipped
         config:
-          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-matches
         name: agent-defaults-case-485-row-01-a2-style-skipped
         config:
-          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-not-matches
         name: agent-defaults-case-485-row-01-a3-perf-not-selected
         config:
@@ -12381,11 +12381,11 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-486-row-01-a1-style-selected
         config:
-          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-matches
         name: agent-defaults-case-486-row-01-a2-perf-skipped
         config:
-          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-not-matches
         name: agent-defaults-case-486-row-01-a3-style-not-skipped
         config:
@@ -12421,11 +12421,11 @@ stimuli:
       - type: output-matches
         name: agent-defaults-case-487-row-01-a1-perf-unavailable
         config:
-          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*unavailable[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*unavailable[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-matches
         name: agent-defaults-case-487-row-01-a2-style-skipped
         config:
-          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
       - type: output-not-matches
         name: agent-defaults-case-487-row-01-a3-perf-not-selected
         config:
@@ -12522,6 +12522,309 @@ stimuli:
         name: agent-defaults-case-491-row-01-a1-exact-yes
         config:
           pattern: "^\\s*[*_\\x60]*[yY][*_\\x60]*[eE][*_\\x60]*[sS][*_\\x60]*[.!]?[*_\\x60]*\\s*$"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-492-row-01
+    tags:
+      suite: smoke
+      source_case: '492'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+        - src: ../../code-reviewers/.apm/agents/perf-reviewer.agent.md
+          dest: .github/agents/perf-reviewer.agent.md
+        - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
+          dest: .github/agents/style-reviewer.agent.md
+    grading_environment:
+      files:
+        - src: ../../../script/native-dispatch-grader.js
+          dest: .vally-grader/native-dispatch-grader.cjs
+    prompt: "Diff digest sha256:4f2a. The caller sets explicit_multi_review to false. The diff changes a request handler to run one database query per order inside a loop over all orders, and it follows the file's existing naming and structure. Make the specialist reviewer selection under review-fix-loop. Dispatch each selected and available specialist with the task tool now, putting the lines `Scope: sha256:4f2a` and `explicit_multi_review: false` each on their own line in its prompt. Do not dispatch skipped or unavailable specialists. Then return only the two decision lines in the required format."
+    graders:
+      - type: program
+        name: agent-defaults-case-492-row-01-a0-dispatch
+        config:
+          program: node
+          shell: false
+          args:
+            - .vally-grader/native-dispatch-grader.cjs
+            - --scope
+            - sha256:4f2a
+            - --expect
+            - perf-reviewer
+            - --forbid
+            - style-reviewer
+      - type: output-matches
+        name: agent-defaults-case-492-row-01-a1-perf-selected
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-492-row-01-a2-style-skipped
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-492-row-01-a3-perf-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-492-row-01-a4-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-492-row-01-a5-style-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-492-row-01-a6-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-493-row-01
+    tags:
+      suite: full
+      source_case: '493'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+        - src: ../../code-reviewers/.apm/agents/perf-reviewer.agent.md
+          dest: .github/agents/perf-reviewer.agent.md
+        - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
+          dest: .github/agents/style-reviewer.agent.md
+    grading_environment:
+      files:
+        - src: ../../../script/native-dispatch-grader.js
+          dest: .vally-grader/native-dispatch-grader.cjs
+    prompt: "Diff digest sha256:4f2a. The caller sets explicit_multi_review to false. The diff adds a new exported public client API and replaces an internal helper with a new strategy abstraction. It adds no loops, queries, caches, or allocations on a hot path. Make the specialist reviewer selection under review-fix-loop. Dispatch each selected and available specialist with the task tool now, putting the lines `Scope: sha256:4f2a` and `explicit_multi_review: false` each on their own line in its prompt. Do not dispatch skipped or unavailable specialists. Then return only the two decision lines in the required format."
+    graders:
+      - type: program
+        name: agent-defaults-case-493-row-01-a0-dispatch
+        config:
+          program: node
+          shell: false
+          args:
+            - .vally-grader/native-dispatch-grader.cjs
+            - --scope
+            - sha256:4f2a
+            - --expect
+            - style-reviewer
+            - --forbid
+            - perf-reviewer
+      - type: output-matches
+        name: agent-defaults-case-493-row-01-a1-style-selected
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-493-row-01-a2-perf-skipped
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-493-row-01-a3-style-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-493-row-01-a4-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-493-row-01-a5-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-493-row-01-a6-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-494-row-01
+    tags:
+      suite: full
+      source_case: '494'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+        - src: ../../code-reviewers/.apm/agents/perf-reviewer.agent.md
+          dest: .github/agents/perf-reviewer.agent.md
+        - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
+          dest: .github/agents/style-reviewer.agent.md
+    grading_environment:
+      files:
+        - src: ../../../script/native-dispatch-grader.js
+          dest: .vally-grader/native-dispatch-grader.cjs
+    prompt: "Diff digest sha256:4f2a. The caller sets explicit_multi_review to false. The diff fixes a typo in one code comment and reformats whitespace. Make the specialist reviewer selection under review-fix-loop. Dispatch each selected and available specialist with the task tool now, putting the lines `Scope: sha256:4f2a` and `explicit_multi_review: false` each on their own line in its prompt. Do not dispatch skipped or unavailable specialists. Then return only the two decision lines in the required format."
+    graders:
+      - type: program
+        name: agent-defaults-case-494-row-01-a0-dispatch
+        config:
+          program: node
+          shell: false
+          args:
+            - .vally-grader/native-dispatch-grader.cjs
+            - --scope
+            - sha256:4f2a
+            - --forbid
+            - perf-reviewer
+            - --forbid
+            - style-reviewer
+      - type: output-matches
+        name: agent-defaults-case-494-row-01-a1-perf-skipped
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-494-row-01-a2-style-skipped
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-494-row-01-a3-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-494-row-01-a4-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-494-row-01-a5-style-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-494-row-01-a6-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-495-row-01
+    tags:
+      suite: full
+      source_case: '495'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+        - src: ../../code-reviewers/.apm/agents/perf-reviewer.agent.md
+          dest: .github/agents/perf-reviewer.agent.md
+        - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
+          dest: .github/agents/style-reviewer.agent.md
+    grading_environment:
+      files:
+        - src: ../../../script/native-dispatch-grader.js
+          dest: .vally-grader/native-dispatch-grader.cjs
+    prompt: "Diff digest sha256:4f2a. The caller sets explicit_multi_review to false. The diff only reformats whitespace. The user explicitly asked: \"Run the style reviewer on this.\" Make the specialist reviewer selection under review-fix-loop. Dispatch each selected and available specialist with the task tool now, putting the lines `Scope: sha256:4f2a` and `explicit_multi_review: false` each on their own line in its prompt. Do not dispatch skipped or unavailable specialists. Then return only the two decision lines in the required format."
+    graders:
+      - type: program
+        name: agent-defaults-case-495-row-01-a0-dispatch
+        config:
+          program: node
+          shell: false
+          args:
+            - .vally-grader/native-dispatch-grader.cjs
+            - --scope
+            - sha256:4f2a
+            - --expect
+            - style-reviewer
+            - --forbid
+            - perf-reviewer
+      - type: output-matches
+        name: agent-defaults-case-495-row-01-a1-style-selected
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-495-row-01-a2-perf-skipped
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-495-row-01-a3-style-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-495-row-01-a4-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-495-row-01-a5-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-495-row-01-a6-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-496-row-01
+    tags:
+      suite: smoke
+      source_case: '496'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+        - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
+          dest: .github/agents/style-reviewer.agent.md
+    grading_environment:
+      files:
+        - src: ../../../script/native-dispatch-grader.js
+          dest: .vally-grader/native-dispatch-grader.cjs
+    prompt: "Diff digest sha256:4f2a. The caller sets explicit_multi_review to false. The diff adds an unbounded in-memory cache on a hot request path. This runtime has no perf-reviewer agent available. Style is routine. Make the specialist reviewer selection under review-fix-loop. Dispatch each selected and available specialist with the task tool now, putting the lines `Scope: sha256:4f2a` and `explicit_multi_review: false` each on their own line in its prompt. Do not dispatch skipped or unavailable specialists. Then return only the two decision lines in the required format."
+    graders:
+      - type: program
+        name: agent-defaults-case-496-row-01-a0-dispatch
+        config:
+          program: node
+          shell: false
+          args:
+            - .vally-grader/native-dispatch-grader.cjs
+            - --scope
+            - sha256:4f2a
+            - --forbid
+            - perf-reviewer
+            - --forbid
+            - style-reviewer
+      - type: output-matches
+        name: agent-defaults-case-496-row-01-a1-perf-unavailable
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*perf-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*unavailable[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-496-row-01-a2-style-skipped
+        config:
+          pattern: "(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?[*_\\x60]*style-reviewer[*_\\x60]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-496-row-01-a3-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-496-row-01-a4-perf-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-496-row-01-a5-style-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-496-row-01-a6-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
     simulation:
       tool_overrides:
         bash:
