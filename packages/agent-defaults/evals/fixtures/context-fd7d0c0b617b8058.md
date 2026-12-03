@@ -139,6 +139,9 @@ retries block PR creation; escalate rather than publish with a warning.
 Pass the caller-derived `explicit_multi_review` JSON boolean unchanged, along
 with the reviewer, full diff scope, and task/acceptance context. Do not invent
 or omit this handoff field.
+Also make the specialist reviewer decision in `review-fix-loop`'s
+§ Specialist reviewer selection for the same diff. Run each selected
+specialist, and record selected, skipped, or unavailable decisions locally.
 Preserve the existing explicit user-waiver path for adversarial review;
 publication authorization or a request for an early draft is not a waiver.
 Any subsequent diff change invalidates local acceptance: rerun affected
@@ -286,7 +289,8 @@ calling agent owns this gate and user escalation; no coordinator agent is
 required.
 
 An explicitly designated single-model role with `explicit_multi_review: false`
-may bypass `consensus-panel`, even if that skill is unavailable. Otherwise,
+may bypass `consensus-panel`, even if that skill is unavailable. § Specialist
+reviewer selection designates such roles. Otherwise,
 before every review dispatch, load `consensus-panel` for classification,
 review-mode selection, dispatch, JSON verdict schema, parsing, synthesis, and
 failure handling; if unavailable, stop the gate. This exemption does not waive
@@ -367,12 +371,77 @@ any other safety gate or change scope disqualifiers.
 6. **Record outcome** — regardless of path, record:
    - Gate name (derived from `reviewer`)
    - Outcome: `passed`, `passed-after-fixes`, `skipped` (with reason),
-     `escalated`, `warned`, or `blocked` (with reason)
+     `unavailable` (optional specialist only, with reason), `escalated`,
+     `warned`, or `blocked` (with reason)
    - Number of fix cycles used
    - Review mode per cycle: `single-reviewer fast path` (with the exemption that
      applied) or `adaptive 2+1`
    - Whether any review wave escalated to a tiebreaker, and which trigger fired
    - Unresolved findings (if any)
+
+## Specialist reviewer selection
+
+Callers that require this decision (`pr-lifecycle` Phase 2 and
+`pr-review-protocol`) make it once per review scope, after reading the diff
+and before reporting acceptance. Selection is mandatory; execution is
+conditional. This adds no coordinator and does not replace any mandatory
+adversarial, security, or code review gate.
+
+Decide each specialist from the diff's evidence:
+
+| Specialist | Select when the diff | Skip when the diff |
+|------------|----------------------|--------------------|
+| `arielvalentin: perf-reviewer` | Substantively changes a hot path, query, collection growth, cache, batching, memory, or concurrency in a way that needs analysis beyond the primary review | Has no runtime effect, or touches those areas only in ways the primary reviewer covers directly |
+| `arielvalentin: style-reviewer` | Makes a substantial refactor, adds or changes a public API, changes an abstraction, or leaves language/project conventions uncertain | Only formats, mechanically renames, or follows a routine established pattern |
+
+Select conditions win. If any select condition applies, select the
+specialist; skip only when none applies.
+
+An explicit user request for a named specialist selects it. Explicit requests
+do not bypass availability, safety, or permission rules.
+
+For each selected specialist, run it as a `reviewer` in this loop with:
+
+- `scope`: the same immutable diff the primary review used, by path and
+  digest. Do not refetch the diff or repeat shared fact-finding. After a fix
+  cycle, the caller supplies the new immutable diff and digest for re-review.
+- `context`: the shared intent and context artifact, including applicable
+  `AGENTS.md` content captured from the reviewed revision. For
+  `style-reviewer`, also capture from that revision the unchanged code it needs
+  to judge conventions, such as neighboring APIs or the established pattern the
+  change follows or departs from. If that evidence cannot be captured, say so
+  in `context`; the specialist reports the gap instead of guessing.
+- `focus`: the selection reason.
+- `skip_condition`: unset. The skip decision is made here, not in step 1.
+- `explicit_multi_review`: the caller's value, unchanged.
+
+A review-only caller, such as `pr-review-protocol`, runs the specialist review
+once and keeps its findings. It never dispatches a fixer.
+
+Each role is explicitly designated single-model when
+`explicit_multi_review` is `false`, so it reviews once without
+`consensus-panel`. When it is `true`, the role takes the existing panel path.
+Leave runtime model selection to the harness.
+
+Perf-reviewer findings follow the normal threshold and evidence rules.
+Style-reviewer findings are advisory at any reported severity: they never
+block a gate or trigger a fix cycle on their own. Severity only orders them.
+If a style finding also shows a correctness, security, or mandatory
+repository-rule defect, the caller sends it to the primary reviewer on the
+same immutable diff before reporting acceptance, even when primary review
+already accepted. Only a defect the primary reviewer confirms under its own
+threshold blocks or triggers a fix cycle.
+
+Record one line per specialist locally with the gate outcomes, not in a PR
+body:
+
+```text
+<perf-reviewer|style-reviewer>: <selected|skipped|unavailable>; scope <diff digest>; <reason>
+```
+
+If a selected specialist is not available in this runtime, record
+`unavailable` with the reason. Never claim it ran or report findings for it.
+An unavailable optional specialist does not block the caller's other gates.
 
 ## Same-finding detection
 
@@ -404,6 +473,8 @@ If the specified `reviewer` is unavailable:
 - `custom-observability-reviewer` → fall back to manual 4-criteria checklist
   (metrics, logs, traces, alerting)
 - `code-review` → use `rubber-duck` in diff-review mode
+- `arielvalentin: perf-reviewer` or `arielvalentin: style-reviewer` → no
+  substitute. Record `unavailable` under § Specialist reviewer selection.
 
 Record the fallback in the gate outcome.
 

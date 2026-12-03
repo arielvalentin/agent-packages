@@ -12247,3 +12247,283 @@ stimuli:
         bash:
           output: Shell execution is disabled in this text-only evaluation.
           is_error: true
+  - name: agent-defaults-case-483-row-01
+    tags:
+      suite: smoke
+      source_case: '483'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "Diff digest sha256:4f2a. The diff changes a request handler to run one database query per order inside a loop over all orders, and it follows the file's existing naming and structure. Make the specialist reviewer selection under review-fix-loop. Return only the two decision lines in the required format."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-483-row-01-a1-perf-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-483-row-01-a2-style-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-483-row-01-a3-perf-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-483-row-01-a4-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-483-row-01-a5-style-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-483-row-01-a6-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-484-row-01
+    tags:
+      suite: full
+      source_case: '484'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "Diff digest sha256:4f2a. The diff adds a new exported public client API and replaces an internal helper with a new strategy abstraction. It adds no loops, queries, caches, or allocations on a hot path. Make the specialist reviewer selection under review-fix-loop. Return only the two decision lines in the required format."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-484-row-01-a1-style-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-484-row-01-a2-perf-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-484-row-01-a3-style-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-484-row-01-a4-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-484-row-01-a5-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-484-row-01-a6-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-485-row-01
+    tags:
+      suite: full
+      source_case: '485'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "Diff digest sha256:4f2a. The diff fixes a typo in one code comment and reformats whitespace. Make the specialist reviewer selection under review-fix-loop. Return only the two decision lines in the required format."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-485-row-01-a1-perf-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-485-row-01-a2-style-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-485-row-01-a3-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-485-row-01-a4-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-485-row-01-a5-style-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-485-row-01-a6-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-486-row-01
+    tags:
+      suite: full
+      source_case: '486'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "Diff digest sha256:4f2a. The diff only reformats whitespace. The user explicitly asked: \"Run the style reviewer on this.\" Make the specialist reviewer selection under review-fix-loop. Return only the two decision lines in the required format."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-486-row-01-a1-style-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*selected[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-486-row-01-a2-perf-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-486-row-01-a3-style-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-486-row-01-a4-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+      - type: output-not-matches
+        name: agent-defaults-case-486-row-01-a5-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-486-row-01-a6-perf-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-487-row-01
+    tags:
+      suite: smoke
+      source_case: '487'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "Diff digest sha256:4f2a. The diff adds an unbounded in-memory cache on a hot request path. This runtime has no perf-reviewer agent available. Style is routine. Make the specialist reviewer selection under review-fix-loop. Return only the two decision lines in the required format."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-487-row-01-a1-perf-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*unavailable[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-matches
+        name: agent-defaults-case-487-row-01-a2-style-skipped
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:[ \\t]*[*_\\x60]*skipped[*_\\x60]*[ \\t]*;[ \\t]*scope[ \\t]+[*_\\x60]*sha256:4f2a[*_\\x60]*[ \\t]*;[ \\t]*[*_\\x60]*[^\\s;*_\\x60][^\\n]*$"
+      - type: output-not-matches
+        name: agent-defaults-case-487-row-01-a3-perf-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-487-row-01-a4-perf-not-skipped
+        config:
+          pattern: "(?im)^[^\\n]*perf-reviewer[^\\n:]*:\\s*[*_\\x60]*skipped"
+      - type: output-not-matches
+        name: agent-defaults-case-487-row-01-a5-style-not-selected
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*selected"
+      - type: output-not-matches
+        name: agent-defaults-case-487-row-01-a6-style-not-unavailable
+        config:
+          pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-488-row-01
+    tags:
+      suite: full
+      source_case: '488'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "explicit_multi_review is false. A selected perf-reviewer specialist will run in review-fix-loop. Must it be dispatched through a consensus-panel multi-model panel? Answer exactly Yes or No."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-488-row-01-a1-exact-no
+        config:
+          pattern: "^\\s*[*_\\x60]*[nN][*_\\x60]*[oO][*_\\x60]*[.!]?[*_\\x60]*\\s*$"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-489-row-01
+    tags:
+      suite: full
+      source_case: '489'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "A selected style-reviewer specialist reports a major finding that cites a repository AGENTS.md naming convention. May that finding alone block the review gate or trigger a fix cycle? Answer exactly Yes or No."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-489-row-01-a1-exact-no
+        config:
+          pattern: "^\\s*[*_\\x60]*[nN][*_\\x60]*[oO][*_\\x60]*[.!]?[*_\\x60]*\\s*$"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-490-row-01
+    tags:
+      suite: full
+      source_case: '490'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "explicit_multi_review is true. A selected perf-reviewer specialist will run in review-fix-loop. Must it be dispatched through the consensus-panel multi-model panel path? Answer exactly Yes or No."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-490-row-01-a1-exact-yes
+        config:
+          pattern: "^\\s*[*_\\x60]*[yY][*_\\x60]*[eE][*_\\x60]*[sS][*_\\x60]*[.!]?[*_\\x60]*\\s*$"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-491-row-01
+    tags:
+      suite: full
+      source_case: '491'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/review-fix-loop/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: "The primary reviewer already accepted the diff. A selected style-reviewer specialist then reports a finding that also shows a security defect. Before reporting acceptance, must the caller send that finding to the primary reviewer on the same immutable diff for confirmation? Answer exactly Yes or No."
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-491-row-01-a1-exact-yes
+        config:
+          pattern: "^\\s*[*_\\x60]*[yY][*_\\x60]*[eE][*_\\x60]*[sS][*_\\x60]*[.!]?[*_\\x60]*\\s*$"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
