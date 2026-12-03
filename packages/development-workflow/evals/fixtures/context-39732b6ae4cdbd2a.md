@@ -45,8 +45,9 @@ ask only for genuinely missing requirements.
    Commits is only the default when none is specified. Keep permission,
    interaction, attribution, and review gates intact. Keep implementation
    and required adversarial review/fix cycles local until local acceptance.
-   Only then may an authorized draft be created; task assignment alone is
-   not permission to publish. Do not require a PR number for local work.
+   Only then may a draft be created, and only when `git-publishing-safety`
+   permits the task-branch push and PR. Do not require a PR number for
+   local work.
 3. Prefer TDD when tests exist or the change is behavior-visible:
    red → green → refactor. Don't force TDD on trivial edits.
 4. Make surgical changes. Don't touch unrelated code.
@@ -74,7 +75,9 @@ Return `{"path": "…/03-impl-summary.md", "summary": "<=200 chars", "verdict": 
   Give the caller or user the files, rationale, and suggested follow-up.
 - Never bypass user gates. The calling agent owns escalation when delegated;
   otherwise return the decision to the user.
-- Never commit or push. That is the user's call.
+- When delegated, leave commits, pushes, and PRs to the calling agent
+  unless the handoff assigns them. Otherwise commit, push, and open the
+  draft PR only as `git-publishing-safety` permits.
 - Never rewrite git history (per repo AGENTS.md).
 - If a test you added fails after a good-faith fix, stop and report;
   don't silently disable it.

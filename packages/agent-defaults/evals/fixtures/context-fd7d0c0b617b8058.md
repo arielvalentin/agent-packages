@@ -117,13 +117,15 @@ full loop in this path.
 For `feature`, `bugfix`, and `refactor` flows:
 
 1. Prepare the local branch and task context. Do not push or create a PR yet,
-   even a draft. Publication permission alone does not satisfy local review.
+   even a draft. Publication eligibility does not satisfy local review.
 2. Keep tracking and continuation state local: repository, branch, base
    revision, task/issue references when applicable, validation and review
    outcomes, unresolved findings, and the next step. A PR number or URL is not
    required before Phase 3; do not create a PR just to obtain one.
-3. Research-only flows do not create a PR. If creation is declined or not
-   authorized, complete the local work and report the publication gate.
+3. Research-only flows do not create a PR. If the user or trusted repository
+   guidance forbids or defers publication, or `git-publishing-safety` does not
+   cover the push or PR, complete the local work and report the publication
+   gate.
 
 ## Phase 2 — Implementation & gates
 
@@ -143,7 +145,7 @@ Also make the specialist reviewer decision in `review-fix-loop`'s
 § Specialist reviewer selection for the same diff. Run each selected
 specialist, and record selected, skipped, or unavailable decisions locally.
 Preserve the existing explicit user-waiver path for adversarial review;
-publication authorization or a request for an early draft is not a waiver.
+publication eligibility or a request for an early draft is not a waiver.
 Any subsequent diff change invalidates local acceptance: rerun affected
 validation and review gates before creation. On continuation, verify that
 recorded acceptance still covers the current diff instead of assuming a PR
@@ -155,9 +157,11 @@ Only when implementation is complete and local gates pass (or an applicable
 explicit review waiver is recorded):
 
 Before PR creation or any required branch push, follow
-`git-publishing-safety` for publication authorization. Apply
-`acting-on-behalf` for posting permission and disclosure. Local acceptance
-does not authorize publication.
+`git-publishing-safety` for publication authorization. It lets you push the
+task branch and open its PR without asking once local acceptance passes; it
+still gates other targets. Apply `acting-on-behalf` for disclosure and
+attribution. Local acceptance does not authorize publication outside that
+rule.
 
 1. Recheck the applicable PR template and preserve its structure and required
    answers under `writing-voice`'s artifact-authoring rules.
@@ -176,8 +180,11 @@ does not authorize publication.
    applies. Preserve relevant issue and ADR references. `acting-on-behalf`,
    never `pr-feedback-review`, decides PR-body attribution.
 4. If no PR exists and publication is authorized under
-   `git-publishing-safety`, follow the repository's required creation phase and
-   readiness state, but never create before local acceptance. By default,
+   `git-publishing-safety`, push the task branch when the remote branch is
+   absent or behind the accepted local head, verify the published head
+   matches it, then
+   follow the repository's required creation phase and readiness state, but
+   never create before local acceptance. By default,
    create a **draft PR** with the validated title and complete body, never a
    placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
    preflight and PR safety gate. Supply the validated title, body, and state.

@@ -280,13 +280,13 @@ work is reported, not which actions require authorization.
   authorizes only that action.
 - Park only the gated step and work that depends on it. Continue independent,
   ungated work. Never substitute a smaller unauthorized action, such as a
-  local commit when push/PR permission was not given. Do not claim gated work
+  push to a new branch when a force push was not approved. Do not claim gated work
   complete or bypass required review; report the partial outcome truthfully.
 - Surface every parked decision in the final user-visible reply. In app
   autopilot, include it in the `task_complete` summary; a coordinated child
   includes it in its handoff report for the coordinator to surface. Name the
   pending action and target, explain that approval was not received, and give
-  an exact reply phrase, for example "Reply: Authorize pushing branch
+  an exact reply phrase, for example "Reply: Authorize force-pushing branch
   feature/example to owner/repo." A clear direct user message can open the
   scoped gate after the usual eligibility and scope rechecks.
 - A user's status question, such as "Was this pushed up synced etc?", never
