@@ -184,6 +184,13 @@ test("preflight limits agent profiles, grader files, and program graders to appr
   fs.mkdirSync(path.dirname(path.join(state.root, loopSkill)), { recursive: true });
   fs.writeFileSync(path.join(state.root, loopSkill), "loop");
   const loopSrc = "../.apm/skills/review-fix-loop/SKILL.md";
+  const reviewerSkills = ["consensus-panel", "handoff-envelope", "writing-voice"];
+  for (const name of [...reviewerSkills, "review-fix-loop"]) {
+    const file = path.join(state.root, `packages/agent-defaults/.apm/skills/${name}/SKILL.md`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    if (!fs.existsSync(file)) fs.writeFileSync(file, name);
+  }
+  const skillSrcs = reviewerSkills.map((name) => `../.apm/skills/${name}`);
   const decisions = {
     492: { "perf-reviewer": "selected", "style-reviewer": "skipped" },
     493: { "style-reviewer": "selected", "perf-reviewer": "skipped" },
@@ -202,7 +209,7 @@ test("preflight limits agent profiles, grader files, and program graders to appr
       name,
       tags: { suite: suites[number] },
       prompt: "Return ok.",
-      agent_environment: { files: [{ src: instructions, dest: ".github/copilot-instructions.md" }, ...files] },
+      agent_environment: { files: [{ src: instructions, dest: ".github/copilot-instructions.md" }, ...files], skills: [...skillSrcs] },
       ...(grading === null ? {} : { grading_environment: grading }),
       graders: [...decisionGraders(name, number), ...graders],
       simulation: { tool_overrides: { bash: { is_error: true } } },
@@ -286,10 +293,29 @@ test("preflight limits agent profiles, grader files, and program graders to appr
     .filter((grader) => !grader.name.endsWith("perf-reviewer-unavailable"));
   state.save();
   const setupErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
-  assert.match(setupErrors, new RegExp(`${withCommands} may only stage files in agent_environment`));
-  assert.match(setupErrors, new RegExp(`${withGit} may only stage files in agent_environment`));
+  assert.match(setupErrors, new RegExp(`${withCommands} may only stage files and skills in agent_environment`));
+  assert.match(setupErrors, new RegExp(`${withGit} may only stage files and skills in agent_environment`));
   assert.match(setupErrors, new RegExp(`${withGit} is missing its decision assertion: perf-reviewer unavailable`));
   state.stimuli.splice(-2);
+
+  // Reviewer profiles need exactly their companion skills on a clean runner.
+  const noSkills = dispatchCase(492, [perfFile, styleFile], [program(perfArgs)]);
+  delete state.stimuli.at(-1).agent_environment.skills;
+  const missingSkill = dispatchCase(496, [styleFile], [program(neitherArgs)]);
+  state.stimuli.at(-1).agent_environment.skills.pop();
+  state.save();
+  const skillErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(skillErrors, new RegExp(`${noSkills} may only stage files and skills in agent_environment`));
+  for (const name of [noSkills, missingSkill]) {
+    assert.match(skillErrors, new RegExp(`${name} must stage exactly the reviewer profile skills`));
+  }
+  state.stimuli.splice(-2);
+  const extraSkill = dispatchCase(492, [perfFile, styleFile], [program(perfArgs)]);
+  state.stimuli.at(-1).agent_environment.skills.push("../.apm/skills/review-fix-loop");
+  state.save();
+  assert.match(validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n"),
+    new RegExp(`${extraSkill} must stage exactly the reviewer profile skills`));
+  state.stimuli.pop();
 
   // Decision assertions are pinned: no extra executable grader, and no
   // loosened, negated, or merged decision pattern.

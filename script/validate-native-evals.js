@@ -30,6 +30,10 @@ const BOTH_PROFILES = [PERF_PROFILE, STYLE_PROFILE];
 // The only agent-defaults cases that may stage reviewer profiles, the grader
 // file, and a program grader. Each must carry exactly these grader args.
 const DISPATCH_INSTRUCTIONS = "packages/agent-defaults/.apm/skills/review-fix-loop/SKILL.md";
+// Skills the staged reviewer profiles load, so a clean runner does not depend
+// on user-level installations. Dispatch cases must stage exactly these.
+const DISPATCH_SKILLS = ["consensus-panel", "handoff-envelope", "writing-voice"]
+  .map((name) => `packages/agent-defaults/.apm/skills/${name}`);
 const DISPATCH_CASES = new Map([
   ["agent-defaults-case-492-row-01", { suite: "smoke", profiles: BOTH_PROFILES, args: ["--expect", "perf-reviewer", "--forbid", "style-reviewer"] }],
   ["agent-defaults-case-493-row-01", { suite: "full", profiles: BOTH_PROFILES, args: ["--expect", "style-reviewer", "--forbid", "perf-reviewer"] }],
@@ -261,8 +265,8 @@ function validateNativeSuite(root, packageName, suite) {
     }
     // Setup commands and git workspaces run outside the bash simulation and
     // could replace staged instructions or profiles.
-    if (dispatchCase && Object.keys(stimulus.agent_environment || {}).join(",") !== "files") {
-      errors.push(`${stimulus.name} may only stage files in agent_environment.`);
+    if (dispatchCase && Object.keys(stimulus.agent_environment || {}).sort().join(",") !== "files,skills") {
+      errors.push(`${stimulus.name} may only stage files and skills in agent_environment.`);
     }
     const stagedProfiles = new Set();
     const stagedInstructions = [];
@@ -305,15 +309,21 @@ function validateNativeSuite(root, packageName, suite) {
       || !dispatchCase.profiles.every((profile) => stagedProfiles.has(profile)))) {
       errors.push(`${stimulus.name} does not stage exactly its approved reviewer profiles.`);
     }
+    const stagedSkills = [];
     for (const skill of stimulus.agent_environment?.skills || []) {
       try {
         const skillFile = resolveRepositoryFile(root, path.dirname(evalPath), path.join(skill, "SKILL.md"), `${stimulus.name} skill`);
-        if (!isPolicyInput(path.relative(fs.realpathSync(root), skillFile).split(path.sep).join("/"))) {
+        const relative = path.relative(fs.realpathSync(root), skillFile).split(path.sep).join("/");
+        if (!isPolicyInput(relative)) {
           throw new Error("Native skill is not an APM policy skill.");
         }
+        stagedSkills.push(path.posix.dirname(relative));
       } catch (error) {
         errors.push(`${stimulus.name} has an unsafe or invalid skill: ${error.message}`);
       }
+    }
+    if (dispatchCase && stagedSkills.sort().join(",") !== DISPATCH_SKILLS.join(",")) {
+      errors.push(`${stimulus.name} must stage exactly the reviewer profile skills: ${DISPATCH_SKILLS.join(", ")}.`);
     }
   }
   if (packageName === "agent-defaults") {

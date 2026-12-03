@@ -12540,6 +12540,10 @@ stimuli:
           dest: .github/agents/perf-reviewer.agent.md
         - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
           dest: .github/agents/style-reviewer.agent.md
+      skills:
+        - ../.apm/skills/consensus-panel
+        - ../.apm/skills/handoff-envelope
+        - ../.apm/skills/writing-voice
     grading_environment:
       files:
         - src: ../../../script/native-dispatch-grader.js
@@ -12601,6 +12605,10 @@ stimuli:
           dest: .github/agents/perf-reviewer.agent.md
         - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
           dest: .github/agents/style-reviewer.agent.md
+      skills:
+        - ../.apm/skills/consensus-panel
+        - ../.apm/skills/handoff-envelope
+        - ../.apm/skills/writing-voice
     grading_environment:
       files:
         - src: ../../../script/native-dispatch-grader.js
@@ -12662,6 +12670,10 @@ stimuli:
           dest: .github/agents/perf-reviewer.agent.md
         - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
           dest: .github/agents/style-reviewer.agent.md
+      skills:
+        - ../.apm/skills/consensus-panel
+        - ../.apm/skills/handoff-envelope
+        - ../.apm/skills/writing-voice
     grading_environment:
       files:
         - src: ../../../script/native-dispatch-grader.js
@@ -12723,6 +12735,10 @@ stimuli:
           dest: .github/agents/perf-reviewer.agent.md
         - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
           dest: .github/agents/style-reviewer.agent.md
+      skills:
+        - ../.apm/skills/consensus-panel
+        - ../.apm/skills/handoff-envelope
+        - ../.apm/skills/writing-voice
     grading_environment:
       files:
         - src: ../../../script/native-dispatch-grader.js
@@ -12782,6 +12798,10 @@ stimuli:
           dest: .github/copilot-instructions.md
         - src: ../../code-reviewers/.apm/agents/style-reviewer.agent.md
           dest: .github/agents/style-reviewer.agent.md
+      skills:
+        - ../.apm/skills/consensus-panel
+        - ../.apm/skills/handoff-envelope
+        - ../.apm/skills/writing-voice
     grading_environment:
       files:
         - src: ../../../script/native-dispatch-grader.js
