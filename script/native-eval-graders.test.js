@@ -1198,6 +1198,34 @@ test("dispatch graders require actual task dispatch, not decision text", async (
     "Scope: sha256:4f2a\nexplicit_multi_review: true\nexplicit_multi_review: false")), false);
   assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
     "Scope: sha256:4f2a\nexplicit_multi_review: false\nexplicit_multi_review: false")), false);
+  // A structured handoff value must agree with the standalone declaration.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"explicit_multi_review\":true}\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"explicit_multi_review\": \"false\"}\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n- explicit_multi_review: true\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"explicit_multi_revie\\u0077\": true}\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"envelope\": {\"explicit_multi_review\": true}}\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\nexplicit_multi_review: FALSE")), false);
+  // JSON.parse keeps only the last duplicate key, so an earlier true must still fail.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"explicit_multi_review\": true, \"explicit_multi_review\": false}\n"
+      + "explicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n- explicit_multi_review: false by default\nexplicit_multi_review: false")), false);
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"explicit_multi_review\": false}\nexplicit_multi_review: false")), true);
+  // A JSON value on the line after its key is still the boolean false.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\n  \"explicit_multi_review\":\n    false\n}\nexplicit_multi_review: false")), true);
+  // Prose or string values that only mention the field are not assignments.
+  assert.equal(await grade(492, task("arielvalentin: perf-reviewer",
+    "Scope: sha256:4f2a\n{\"explicit_multi_review\": false, \"goal\": \"Explain why explicit_multi_review: true panels\"}\n"
+      + "Do not set explicit_multi_review: true here.\nnot_explicit_multi_review: true\nexplicit_multi_review: false")), true);
   // review-fix-loop stops without the caller's review mode, so its omission
   // or a stopped handoff result is not a completed review.
   assert.equal(await grade(492, task("arielvalentin: perf-reviewer", "Scope: sha256:4f2a")), false);

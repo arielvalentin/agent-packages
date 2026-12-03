@@ -173,7 +173,12 @@ counts only when it is a root `task` result that follows a uniquely identified
 call; simulated calls never count as completed. It passes only when every
 expected specialist call has exactly one `Scope:` line, set to the exact diff
 digest, names no other `sha256:` digest, and has exactly one
-`explicit_multi_review:` line, set to `false`. Each expected specialist must be attempted exactly once, and that
+`explicit_multi_review:` line, set to `false`. Every other structured
+`explicit_multi_review` assignment must also be `false`: each key occurrence in
+an embedded JSON object, including duplicates and escaped keys, and each line
+outside JSON that starts with a YAML or quoted-key assignment. Prose that
+mentions the field mid-line does not count. Each expected specialist must be
+attempted exactly once, and that
 call must succeed without a `STOP_INVALID_HANDOFF` result. No forbidden
 specialist call may be attempted. The success check only rules out failed
 dispatches. It does not prove the reviewer completed a review: a reviewer that

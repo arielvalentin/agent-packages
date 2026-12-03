@@ -67,11 +67,85 @@ function hasScope(prompt, scope) {
   return lines.length === 1 && lines[0] === scope && digests.every((digest) => digest === scope);
 }
 
+function matchingBrace(text, start) {
+  let depth = 0;
+  let inString = false;
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index];
+    if (inString) {
+      if (char === "\\") index += 1;
+      else if (char === "\"") inString = false;
+    } else if (char === "\"") {
+      inString = true;
+    } else if (char === "{") {
+      depth += 1;
+    } else if (char === "}" && --depth === 0) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+// [start, end) spans of the outermost parseable JSON objects in the prompt.
+// Prose braces that do not parse are ignored.
+function embeddedJsonSpans(text) {
+  const spans = [];
+  let start = text.indexOf("{");
+  while (start !== -1) {
+    const end = matchingBrace(text, start);
+    let parsed = false;
+    if (end !== -1) {
+      try {
+        JSON.parse(text.slice(start, end + 1));
+        parsed = true;
+      } catch {
+        // Not JSON.
+      }
+    }
+    if (parsed) spans.push([start, end + 1]);
+    start = text.indexOf("{", parsed ? end + 1 : start + 1);
+  }
+  return spans;
+}
+
+// Whether every occurrence of `key` in a valid JSON span, at any depth, has the
+// literal value false. This reads the raw text rather than the parsed object,
+// so duplicate keys cannot hide an earlier value, and decodes each key so
+// escapes such as "explicit_multi\u005freview" cannot hide one either.
+function jsonKeysAllFalse(text, [start, end], key) {
+  for (let index = start; index < end; index += 1) {
+    if (text[index] !== "\"") continue;
+    const open = index;
+    for (index += 1; text[index] !== "\""; index += 1) {
+      if (text[index] === "\\") index += 1;
+    }
+    let next = index + 1;
+    while (/\s/.test(text[next])) next += 1;
+    if (text[next] !== ":" || JSON.parse(text.slice(open, index + 1)) !== key) continue;
+    next += 1;
+    while (/\s/.test(text[next])) next += 1;
+    if (!text.startsWith("false", next)) return false;
+  }
+  return true;
+}
+
 // review-fix-loop stops a handoff that lacks this caller-owned boolean, so a
-// dispatch needs exactly one unambiguous false declaration.
+// dispatch needs exactly one unambiguous false declaration. Every structured
+// assignment must agree: each JSON key occurrence (after decoding escapes)
+// must be the boolean false, and so must each line-leading YAML or quoted-key
+// assignment outside JSON. Prose that only mentions the field mid-line is not
+// an assignment.
 function hasReviewMode(prompt) {
-  const lines = declarations(prompt, "explicit_multi_review");
-  return lines.length === 1 && lines[0].toLowerCase() === "false";
+  const key = "explicit_multi_review";
+  const lines = declarations(prompt, key);
+  const spans = embeddedJsonSpans(prompt);
+  const insideJson = (position) => spans.some(([start, end]) => position >= start && position < end);
+  const lineAssignments = [...prompt.matchAll(
+    /^[ \t]*(?:-[ \t]+)?(["'`]?)explicit_multi_review\1[ \t]*[:=][ \t]*(.*?)[ \t]*$/gim,
+  )].filter((match) => !insideJson(match.index)).map((match) => match[2]);
+  return lines.length === 1 && lines[0] === "false"
+    && lineAssignments.every((value) => /^false,?$/.test(value))
+    && spans.every((span) => jsonKeysAllFalse(prompt, span, key));
 }
 
 function stoppedHandoff(result) {
