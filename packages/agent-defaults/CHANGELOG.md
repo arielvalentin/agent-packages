@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.11.0...agent-defaults-v0.12.0) (2026-12-03)
+
+
+### Features
+
+* make specialist reviewer selection mandatory but conditional ([#144](https://github.com/arielvalentin/agent-packages/issues/144)) ([d31ef41](https://github.com/arielvalentin/agent-packages/commit/d31ef415312ac48c78edc146f5fb3362c8f5e84f))
+
 ## [0.11.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.10.2...agent-defaults-v0.11.0) (2026-12-02)
 
 
