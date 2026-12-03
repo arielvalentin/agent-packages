@@ -212,11 +212,11 @@ Before writing to an existing PR, compare its live base ref and head/base SHAs
 with target, authorization, review, and write-gate snapshots. On drift, stop
 and reapply affected gates; never retarget.
 
-Before PR creation or management, use the already-loaded `pr-lifecycle` or load
-it. It owns PR phases, title format, templates, the draft default, readiness,
-and the local adversarial review gate, including its explicit waiver path.
-Follow it on every route, including drafts, built-in tools, and `gh`. If it is
-unavailable, apply fallback 2 below.
+The write preflight and ref checks above apply independently of the PR phase.
+For PR phases, title format, templates, the draft default, readiness, and the
+local adversarial review gate, including its explicit waiver path, use the
+already-loaded `pr-lifecycle` or load it. Follow it on every route,
+including drafts, built-in tools, and `gh`. If unavailable, apply fallback 2.
 
 ## Skill-availability fallbacks
 

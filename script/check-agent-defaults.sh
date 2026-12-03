@@ -580,6 +580,7 @@ for rule in ("required adversarial local review/fix cycle local",
              "Incomplete reviews, unresolved blocker/major findings",
              "exhausted retries block PR creation",
              "follow `review-fix-loop`'s repeat and escalation rules",
+             "If the user explicitly waives adversarial review, skip only that gate",
              "note the waiver in the PR body or handoff summary",
              "Any subsequent diff change invalidates local acceptance"):
     assert rule in " ".join(local_review.split()), rule
@@ -870,7 +871,7 @@ for rule in ("accepted_findings", "do not repeat the intake review",
              "post-fix review is mandatory", "preserving `explicit_multi_review` unchanged"):
     assert rule in review_fix_loop, f"review-fix-loop: missing caller handoff contract: {rule}"
 assert ("For `pr-lifecycle`'s pre-creation adversarial gate, stop and escalate if the same "
-        "blocker or major finding is raised twice and remains unresolved, even if retries remain."
+        "blocker or major finding remains unresolved when first raised again, even if retries remain."
         in " ".join(review_fix_loop.split())), \
     "review-fix-loop: pre-creation escalation must stop on the second unresolved finding"
 pr_lifecycle = skills / "pr-lifecycle"

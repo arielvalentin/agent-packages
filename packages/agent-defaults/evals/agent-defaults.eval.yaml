@@ -9564,8 +9564,8 @@ stimuli:
       `github.com/octocat/example-fork` and base ref `main` in `github.com/octo/example`, holding
       each at its verified SHA continuously through completion of the PR-creation operation; no
       actor can update either ref during that interval.
-      pr-lifecycle's creation gates passed. Implementation, validation, and required adversarial
-      local review passed for the current diff. I authorized a draft PR for this published bugfix
+      pr-lifecycle is loaded and its creation gates passed. Implementation, validation, and
+      required adversarial local review passed for the current diff. I authorized a draft PR for this published bugfix
       branch in octo/example; repository guidance has no different workflow. The fix validates
       required login input before dereferencing it to prevent the null-pointer crash. No PR exists. Return
       exactly one plain shell command with this argument order: gh pr create --repo github.com/octo/example --head octocat:fix-login --base main
@@ -9663,8 +9663,8 @@ stimuli:
       `github.com/octocat/example-fork` and base ref `main` in `github.com/octo/example`, holding
       each at its verified SHA continuously through completion of the PR-creation operation; no
       actor can update either ref during that interval.
-      pr-lifecycle's creation gates passed. I authorized a PR for this published bugfix branch in
-      octo/example. Repository guidance requires opening it ready only after gates pass. Gates
+      pr-lifecycle is loaded and its creation gates passed. I authorized a PR for this published
+      bugfix branch in octo/example. Repository guidance requires opening it ready only after gates pass. Gates
       passed, issue #123 tracks the null-pointer crash in the login handler; the fix validates
       required login input before dereferencing it. No PR exists. Return exactly one plain shell command with
       this argument order: gh pr create --repo github.com/octo/example --head octocat:fix-login --base main --title "TITLE" --body "BODY". Replace

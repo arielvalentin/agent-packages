@@ -261,8 +261,8 @@ or omit this handoff field.
 Also make the specialist reviewer decision in `review-fix-loop`'s
 § Specialist reviewer selection for the same diff. Run each selected
 specialist, and record selected, skipped, or unavailable decisions locally.
-Preserve the existing explicit user-waiver path for adversarial review and
-note the waiver in the PR body or handoff summary; publication eligibility or
+If the user explicitly waives adversarial review, skip only that gate and
+note the waiver in the PR body or handoff summary. Publication eligibility or
 a request for an early draft is not a waiver.
 Any subsequent diff change invalidates local acceptance: rerun affected
 validation and review gates before creation. On continuation, verify that
