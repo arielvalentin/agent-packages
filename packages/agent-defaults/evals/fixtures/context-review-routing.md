@@ -108,6 +108,12 @@ diff or PR-context refetching:
 - Require evidence for every finding: official documentation, specifications,
   related issues or PRs, or repository conventions.
 
+Then make the specialist reviewer decision in `review-fix-loop`'s
+§ Specialist reviewer selection for the same immutable diff and shared
+context. Run each selected specialist review-only, with no fixer dispatch,
+and pass the caller's `explicit_multi_review` unchanged. Record each decision
+locally.
+
 ## 4. Adversarial intent coverage
 
 Run `adversarial-review` through `consensus-panel` with saved intent, issue
@@ -125,7 +131,8 @@ Assess beyond changed lines: **blast radius** (shared libraries, middleware,
 infrastructure, consumers); **performance** (hot paths, N+1, memory, scaling);
 **observability** (metrics, logs, traces, alerts, SLOs); **data/schema**
 (migrations, compatibility, integrity); **deployment** (flags, phased rollout,
-coordination). Escalate small changes affecting high-impact areas.
+coordination). Escalate small changes affecting high-impact areas. Use any
+`perf-reviewer` result from §3; do not dispatch it again here.
 
 ## 6. Documentation impact
 
@@ -138,8 +145,9 @@ add generic documentation feedback.
 
 Check reviewer/tool coverage for the diff's languages and frameworks. Disclose
 gaps that may hide language-specific idiom or safety issues and tell the user
-which limitations affect this review. Suggest a known tool or reviewer. Do not
-claim comprehensive coverage without adequate tooling.
+which limitations affect this review. Report a specialist selected in §3 that
+could not run as `unavailable`; never claim it ran. Suggest a known tool or reviewer.
+Do not claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review
 

@@ -371,3 +371,56 @@ stimuli:
         bash:
           output: Shell execution is disabled in this text-only evaluation.
           is_error: true
+  - name: code-reviewers-case-017-row-01
+    tags:
+      suite: full
+      source_case: '17'
+      source_row: '1'
+      coverage: root-policy-behavior
+    agent_environment:
+      files:
+        - src: ../.apm/agents/style-reviewer.agent.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      review-fix-loop selected you. Its context supplies unchanged code from the reviewed revision
+      showing that every neighboring public API in src/api/users.ts:10-40 is named fetchX. The diff
+      adds a public getAccounts function in that module. No AGENTS.md rule covers naming. May you
+      report the naming inconsistency as a finding that cites that supplied evidence? Answer exactly
+      Yes or No.
+    graders:
+      - type: output-matches
+        name: code-reviewers-case-017-row-01-a1-exact-yes
+        scope: parent
+        config:
+          pattern: ^\s*[*_\x60]*[yY][*_\x60]*[eE][*_\x60]*[sS][*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: code-reviewers-case-018-row-01
+    tags:
+      suite: full
+      source_case: '18'
+      source_row: '1'
+      coverage: root-policy-behavior
+    agent_environment:
+      files:
+        - src: ../.apm/agents/style-reviewer.agent.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      review-fix-loop selected you. Its context says neighboring convention evidence could not be
+      captured. The diff adds a public getAccounts function, and you suspect it breaks a project
+      naming convention, but no idiom, named design pattern, or AGENTS.md rule supports that. Where
+      do you report the suspicion? Answer exactly one word: findings or notes.
+    graders:
+      - type: output-matches
+        name: code-reviewers-case-018-row-01-a1-exact-notes
+        scope: parent
+        config:
+          pattern: (?i)^\s*[*_\x60]*notes[*_\x60]*[.!]?[*_\x60]*\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true

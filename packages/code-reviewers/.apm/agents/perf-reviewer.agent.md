@@ -20,6 +20,12 @@ is required. Derive and persist `explicit_multi_review` from the user's request
 before loading review skills. Review directly; do not dispatch a panel or
 require a coordinator.
 
+When `review-fix-loop` selects this role under § Specialist reviewer
+selection, it is a designated single-model role while `explicit_multi_review`
+is `false`. Review the supplied immutable diff and shared context; do not
+refetch them. Take changed-file content only from that diff, never from the
+live worktree.
+
 ## What to look for
 
 - **Complexity**: unnecessary O(n²)/O(n·m) loops, quadratic string

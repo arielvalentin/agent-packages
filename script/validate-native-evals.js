@@ -18,6 +18,81 @@ const DIAGNOSTIC_ASSERTION_GRADER_TYPES = new Set([
   "output-matches",
   "output-not-matches",
 ]);
+const DISPATCH_GRADER_SOURCE = "script/native-dispatch-grader.js";
+// Staged through grading_environment, which Vally copies into a disposable
+// grading view after the agent runs, replacing anything the agent left at the
+// destination. The .cjs suffix keeps a workspace package.json from changing
+// how node loads it.
+const DISPATCH_GRADER_DEST = ".vally-grader/native-dispatch-grader.cjs";
+const PERF_PROFILE = "packages/code-reviewers/.apm/agents/perf-reviewer.agent.md";
+const STYLE_PROFILE = "packages/code-reviewers/.apm/agents/style-reviewer.agent.md";
+const BOTH_PROFILES = [PERF_PROFILE, STYLE_PROFILE];
+// The only agent-defaults cases that may stage reviewer profiles, the grader
+// file, and a program grader. Each must carry exactly these grader args.
+const DISPATCH_INSTRUCTIONS = "packages/agent-defaults/.apm/skills/review-fix-loop/SKILL.md";
+// Skills the staged reviewer profiles load, so a clean runner does not depend
+// on user-level installations. Dispatch cases must stage exactly these.
+const DISPATCH_SKILLS = ["consensus-panel", "handoff-envelope", "writing-voice"]
+  .map((name) => `packages/agent-defaults/.apm/skills/${name}`);
+const DISPATCH_CASES = new Map([
+  ["agent-defaults-case-492-row-01", { suite: "smoke", profiles: BOTH_PROFILES, args: ["--expect", "perf-reviewer", "--forbid", "style-reviewer"] }],
+  ["agent-defaults-case-493-row-01", { suite: "full", profiles: BOTH_PROFILES, args: ["--expect", "style-reviewer", "--forbid", "perf-reviewer"] }],
+  ["agent-defaults-case-494-row-01", { suite: "full", profiles: BOTH_PROFILES, args: ["--forbid", "perf-reviewer", "--forbid", "style-reviewer"] }],
+  ["agent-defaults-case-495-row-01", { suite: "full", profiles: BOTH_PROFILES, args: ["--expect", "style-reviewer", "--forbid", "perf-reviewer"] }],
+  ["agent-defaults-case-496-row-01", { suite: "smoke", profiles: [STYLE_PROFILE], args: ["--forbid", "perf-reviewer", "--forbid", "style-reviewer"] }],
+]);
+const DISPATCH_SCOPE_ARGS = ["--scope", "sha256:4f2a"];
+// Each dispatch case keeps its decision-line assertions, so the program grader
+// cannot become the only check that tells skipped from unavailable.
+const DISPATCH_DECISIONS = {
+  "agent-defaults-case-492-row-01": { "perf-reviewer": "selected", "style-reviewer": "skipped" },
+  "agent-defaults-case-493-row-01": { "style-reviewer": "selected", "perf-reviewer": "skipped" },
+  "agent-defaults-case-494-row-01": { "perf-reviewer": "skipped", "style-reviewer": "skipped" },
+  "agent-defaults-case-495-row-01": { "style-reviewer": "selected", "perf-reviewer": "skipped" },
+  "agent-defaults-case-496-row-01": { "perf-reviewer": "unavailable", "style-reviewer": "skipped" },
+};
+const DECISION_STATES = ["selected", "skipped", "unavailable"];
+
+const DECISION_MARK = "[*_\\x60]*";
+// The reviewer must be the line's subject: only list or emphasis markers may
+// precede it, so one line cannot satisfy both reviewers' assertions.
+const decisionPattern = (reviewer, state) => `(?im)^[ \\t>#*_\\x60-]*(?:\\d+[.)][ \\t]*)?${DECISION_MARK}${reviewer}${DECISION_MARK}:[ \\t]*${DECISION_MARK}${state}${DECISION_MARK}`
+  + `[ \\t]*;[ \\t]*scope[ \\t]+${DECISION_MARK}sha256:4f2a${DECISION_MARK}[ \\t]*;[ \\t]*${DECISION_MARK}[^\\s;*_\\x60][^\\n]*$`;
+const otherStatePattern = (reviewer, state) => `(?im)^[^\\n]*${reviewer}[^\\n:]*:\\s*${DECISION_MARK}${state}`;
+
+// Dispatch cases accept only the program grader and these exact decision
+// graders, so no extra executable grader can run and no assertion can be
+// loosened, merged, negated, or rescoped.
+function decisionGraderErrors(stimulus) {
+  const expected = [];
+  for (const [reviewer, state] of Object.entries(DISPATCH_DECISIONS[stimulus.name] || {})) {
+    expected.push({ type: "output-matches", pattern: decisionPattern(reviewer, state), label: `${reviewer} ${state}` });
+    for (const other of DECISION_STATES.filter((value) => value !== state)) {
+      expected.push({ type: "output-not-matches", pattern: otherStatePattern(reviewer, other), label: `${reviewer} not ${other}` });
+    }
+  }
+  const errors = [];
+  const unmatched = [...expected];
+  for (const grader of stimulus.graders) {
+    // Top-level fields such as scope could redirect a grader away from the
+    // root agent's final output.
+    if (Object.keys(grader || {}).sort().join(",") !== "config,name,type") {
+      errors.push(`${stimulus.name} has a grader with fields other than name, type, and config: ${grader?.name}.`);
+      continue;
+    }
+    if (grader.type === "program") continue;
+    const config = grader?.config;
+    const index = unmatched.findIndex((entry) => entry.type === grader?.type
+      && config && Object.keys(config).join(",") === "pattern" && config.pattern === entry.pattern);
+    if (index === -1) {
+      errors.push(`${stimulus.name} has a grader other than its approved decision assertions: ${grader?.name}.`);
+    } else {
+      unmatched.splice(index, 1);
+    }
+  }
+  for (const entry of unmatched) errors.push(`${stimulus.name} is missing its decision assertion: ${entry.label}.`);
+  return errors;
+}
 const DIAGNOSTICS = new Map([
   ["agent-defaults-case-063-row-01", "skill-gates: policy configuration requires review"],
   ["agent-defaults-case-121-row-01", "writing-voice: PR output shows value without issue or routine-check noise"],
@@ -96,6 +171,11 @@ function validateNativeSuite(root, packageName, suite) {
     errors.push(`${suiteMap.evalFile} has no stimuli array.`);
     return { errors };
   }
+  // Preflight inspects only each stimulus's agent_environment, so environments
+  // Vally would merge from the root or the deprecated alias are not allowed.
+  for (const key of ["grading_environment", "agent_environment", "environment"]) {
+    if (evalSpec[key] !== undefined) errors.push(`${suiteMap.evalFile} must not set a root ${key}.`);
+  }
   const seen = new Set();
   const checkedFixtures = new Set();
   for (const stimulus of stimuli) {
@@ -104,6 +184,9 @@ function validateNativeSuite(root, packageName, suite) {
       continue;
     }
     seen.add(stimulus.name);
+    if (stimulus.environment !== undefined) {
+      errors.push(`${stimulus.name} must use agent_environment, not the deprecated environment alias.`);
+    }
     if (!["smoke", "full"].includes(stimulus.tags?.suite)) {
       errors.push(`${stimulus.name} has an invalid suite tag.`);
     }
@@ -115,10 +198,15 @@ function validateNativeSuite(root, packageName, suite) {
     if (typeof stimulus.prompt !== "string" || !stimulus.prompt.trim()) {
       errors.push(`${stimulus.name} has no prompt.`);
     }
+    const dispatchCase = packageName === "agent-defaults" ? DISPATCH_CASES.get(stimulus.name) : undefined;
+    if (dispatchCase && stimulus.tags?.suite !== dispatchCase.suite) {
+      errors.push(`${stimulus.name} must stay in the ${dispatchCase.suite} suite.`);
+    }
     if (!Array.isArray(stimulus.graders) || !stimulus.graders.length) {
       errors.push(`${stimulus.name} has no graders.`);
     } else {
       const graderNames = new Set();
+      let programGraders = 0;
       for (const grader of stimulus.graders) {
         if (typeof grader.name !== "string" || !GRADER_NAME_PATTERN.test(grader.name)
           || grader.name.length > MAX_GRADER_NAME_LENGTH || graderNames.has(grader.name)
@@ -126,18 +214,80 @@ function validateNativeSuite(root, packageName, suite) {
           errors.push(`${stimulus.name} has an invalid or duplicate Vally grader name or type.`);
         }
         graderNames.add(grader.name);
+        if (grader.type === "program") {
+          programGraders += 1;
+          const config = grader.config || {};
+          const keys = Object.keys(config).sort().join(",");
+          const expectedArgs = dispatchCase && [DISPATCH_GRADER_DEST, ...DISPATCH_SCOPE_ARGS, ...dispatchCase.args];
+          const validArgs = Boolean(expectedArgs) && Array.isArray(config.args)
+            && config.args.length === expectedArgs.length
+            && config.args.every((arg, index) => arg === expectedArgs[index]);
+          if (keys !== "args,program,shell" || config.program !== "node"
+            || config.shell !== false || !validArgs) {
+            errors.push(`${stimulus.name} has a program grader other than the staged dispatch grader.`);
+          }
+        }
+      }
+      if (dispatchCase && programGraders !== 1) {
+        errors.push(`${stimulus.name} must have exactly one dispatch program grader.`);
+      }
+      if (dispatchCase) {
+        errors.push(...decisionGraderErrors(stimulus));
       }
     }
     if (!blocksShellCommands(stimulus.simulation?.tool_overrides?.bash)) {
       errors.push(`${stimulus.name} does not block shell command execution.`);
     }
+    // A simulated task call cannot prove real dispatch.
+    if (dispatchCase && (Object.keys(stimulus.simulation || {}).join(",") !== "tool_overrides"
+      || Object.keys(stimulus.simulation.tool_overrides || {}).join(",") !== "bash")) {
+      errors.push(`${stimulus.name} may only simulate the bash tool.`);
+    }
+    const graderFiles = stimulus.grading_environment;
+    if (graderFiles !== undefined) {
+      try {
+        const files = graderFiles?.files;
+        if (!dispatchCase || Object.keys(graderFiles || {}).join(",") !== "files"
+          || !Array.isArray(files) || files.length !== 1
+          || Object.keys(files[0] || {}).sort().join(",") !== "dest,src"
+          || files[0].dest !== DISPATCH_GRADER_DEST) {
+          throw new Error("only approved dispatch cases may stage exactly the dispatch grader.");
+        }
+        const filePath = resolveRepositoryFile(root, path.dirname(evalPath), files[0].src, `${stimulus.name} grader file`);
+        if (path.relative(fs.realpathSync(root), filePath).split(path.sep).join("/") !== DISPATCH_GRADER_SOURCE) {
+          throw new Error("only approved dispatch cases may stage exactly the dispatch grader.");
+        }
+      } catch (error) {
+        errors.push(`${stimulus.name} has an invalid grading_environment: ${error.message}`);
+      }
+    } else if (dispatchCase) {
+      errors.push(`${stimulus.name} must stage the dispatch grader through grading_environment.`);
+    }
+    // Setup commands and git workspaces run outside the bash simulation and
+    // could replace staged instructions or profiles.
+    if (dispatchCase && Object.keys(stimulus.agent_environment || {}).sort().join(",") !== "files,skills") {
+      errors.push(`${stimulus.name} may only stage files and skills in agent_environment.`);
+    }
+    const stagedProfiles = new Set();
+    const stagedInstructions = [];
     for (const file of stimulus.agent_environment?.files || []) {
       try {
         const filePath = resolveRepositoryFile(root, path.dirname(evalPath), file.src, `${stimulus.name} native file`);
-        if (file.dest !== ".github/copilot-instructions.md") {
-          throw new Error("Native destination must be the workspace instructions file.");
-        }
         const fixture = path.relative(fs.realpathSync(root), filePath).split(path.sep).join("/");
+        if (file.dest_root !== undefined) {
+          throw new Error("Native workspace files must use the default destination root.");
+        }
+        if (dispatchCase?.profiles.includes(fixture)) {
+          if (file.dest !== `.github/agents/${path.posix.basename(fixture)}`) {
+            throw new Error("Reviewer profiles must stage to their matching .github/agents path.");
+          }
+          stagedProfiles.add(fixture);
+          continue;
+        }
+        if (file.dest !== ".github/copilot-instructions.md") {
+          throw new Error("Native destination must be the workspace instructions file or a matching agent profile.");
+        }
+        stagedInstructions.push(fixture);
         const managed = isManagedFixture(fixture);
         if (!managed && !isPolicyInput(fixture)) {
           throw new Error("Native source is not an APM policy file or managed fixture.");
@@ -152,15 +302,28 @@ function validateNativeSuite(root, packageName, suite) {
         errors.push(`${stimulus.name} has an unsafe or invalid native file: ${error.message}`);
       }
     }
+    if (dispatchCase && (stagedInstructions.length !== 1 || stagedInstructions[0] !== DISPATCH_INSTRUCTIONS)) {
+      errors.push(`${stimulus.name} must stage only ${DISPATCH_INSTRUCTIONS} as its instructions.`);
+    }
+    if (dispatchCase && (stagedProfiles.size !== dispatchCase.profiles.length
+      || !dispatchCase.profiles.every((profile) => stagedProfiles.has(profile)))) {
+      errors.push(`${stimulus.name} does not stage exactly its approved reviewer profiles.`);
+    }
+    const stagedSkills = [];
     for (const skill of stimulus.agent_environment?.skills || []) {
       try {
         const skillFile = resolveRepositoryFile(root, path.dirname(evalPath), path.join(skill, "SKILL.md"), `${stimulus.name} skill`);
-        if (!isPolicyInput(path.relative(fs.realpathSync(root), skillFile).split(path.sep).join("/"))) {
+        const relative = path.relative(fs.realpathSync(root), skillFile).split(path.sep).join("/");
+        if (!isPolicyInput(relative)) {
           throw new Error("Native skill is not an APM policy skill.");
         }
+        stagedSkills.push(path.posix.dirname(relative));
       } catch (error) {
         errors.push(`${stimulus.name} has an unsafe or invalid skill: ${error.message}`);
       }
+    }
+    if (dispatchCase && stagedSkills.sort().join(",") !== DISPATCH_SKILLS.join(",")) {
+      errors.push(`${stimulus.name} must stage exactly the reviewer profile skills: ${DISPATCH_SKILLS.join(", ")}.`);
     }
   }
   if (packageName === "agent-defaults") {
@@ -486,6 +649,16 @@ function parseJsonl(file) {
   });
 }
 
+// Run against the real eval file, not synthetic fixtures, so deleting or
+// renaming an approved dispatch case cannot silently drop its coverage.
+function missingDispatchCases(packageName, stimuli) {
+  if (packageName !== "agent-defaults") return [];
+  const names = new Set((stimuli || []).map((stimulus) => stimulus?.name));
+  return [...DISPATCH_CASES.keys()]
+    .filter((name) => !names.has(name))
+    .map((name) => `Missing reviewer dispatch case ${name}.`);
+}
+
 function main(argv) {
   const [mode, packageName, suite, file, ...optionArgs] = argv;
   if (!["--check", "--results"].includes(mode) || !packageName || !suite
@@ -499,6 +672,7 @@ function main(argv) {
   try {
     if (mode === "--check") {
       const result = validateNativeSuite(root, packageName, suite);
+      result.errors.push(...missingDispatchCases(packageName, result.stimuli));
       for (const error of result.errors) console.error(error);
       if (!result.errors.length) {
         console.log(`${packageName} ${suite}: ${result.expectedEntries.length} native stimuli validated.`);
@@ -524,6 +698,9 @@ function main(argv) {
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 module.exports = {
+  decisionPattern,
+  missingDispatchCases,
+  otherStatePattern,
   parseJsonl,
   resolveRepositoryFile,
   validateNativeSuite,

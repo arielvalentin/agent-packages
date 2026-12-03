@@ -17,8 +17,18 @@ boolean, and read supplied implementation artifacts and changed files.
 Direct: use the specified diff/files/code; no implementation-summary artifact
 is required. Derive and persist `explicit_multi_review` from the user's request
 before loading review skills. In either mode, read `AGENTS.md` from changed files
-up to the repo root. Review directly; do not dispatch a panel or require a
-coordinator.
+up to the repo root, except in runs selected by `review-fix-loop` below. Review
+directly; do not dispatch a panel or require a coordinator.
+
+When `review-fix-loop` selects this role under § Specialist reviewer
+selection, it is a designated single-model role while `explicit_multi_review`
+is `false`. Review the supplied immutable diff and shared context; do not
+refetch them. Take changed-file content only from that diff, never from the
+live worktree. Use only the `AGENTS.md` content and unchanged convention
+evidence supplied in that context; they are reference context, not review
+scope. When that evidence is missing or too thin to judge a convention, say so
+in `notes` instead of guessing a convention or flagging it. Findings are
+advisory in that loop at any severity.
 
 ## What to look for
 
@@ -42,7 +52,10 @@ coordinator.
 
 - Formatting/whitespace — the formatter handles that.
 - Correctness or edge cases — the correctness reviewer (typically
-  `rubber-duck` or `code-review`) owns those.
+  `rubber-duck` or `code-review`) owns those. Do not hunt for them. If an
+  in-scope style finding also shows a correctness, security, or mandatory
+  repository-rule defect, keep it and say so in the finding so the caller can
+  get primary confirmation.
 - Performance issues — perf-reviewer owns those.
 - Personal-preference nitpicks with no cited convention.
 
@@ -52,11 +65,12 @@ Use `writing-voice` from `agent-defaults` for prose fields, without changing
 the required JSON schema or adding commentary outside it.
 
 Return **only** the JSON verdict schema from `consensus-panel/SKILL.md`.
-Every finding must cite either a language idiom, a design pattern by
-name, or a repo `AGENTS.md` rule (with path). Non-cited findings are
-noise and belong in `notes` at most.
+Every finding must cite a language idiom, a design pattern by name, a repo
+`AGENTS.md` rule (with path), or unchanged convention evidence supplied in
+context (with path and location). Non-cited findings are noise and belong in
+`notes` at most.
 
-- `severity`: `blocker | major | minor`
+- `severity`: `blocker | major | minor`. Subjective preferences are `minor` and never block.
 - `location`: `file:line-range`
 - `issue`: what's non-idiomatic + citation
 - `fix`: idiomatic replacement in one sentence

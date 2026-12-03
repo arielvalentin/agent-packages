@@ -151,6 +151,53 @@ discovery, profile registration, or profile-specific tool restrictions.
 Native staged files must be APM policy documents or managed fixtures and must
 target `.github/copilot-instructions.md`. Combined fixtures are checked against
 the ordered canonical policy paths in `script/native-eval-fixtures.json`.
+Eval files must not set a root `agent_environment`, `environment`, or
+`grading_environment`, and stimuli must not use the deprecated `environment`
+alias, because preflight checks only each stimulus's `agent_environment`.
+Two narrow exceptions support reviewer dispatch cases 492–496, and only those
+named cases may use them. All five must exist, each pinned to its approved
+suite, and each stages only the review-fix-loop skill as its instructions.
+Each case may stage exactly its approved APM reviewer
+profiles at `.github/agents/` under their own file names. Each must also stage
+exactly the reviewer profiles' companion skills, `consensus-panel`,
+`handoff-envelope` and `writing-voice`, through `agent_environment.skills`.
+No other `agent_environment` keys are allowed: `commands` and `git` are
+rejected. Each must also stage
+`script/native-dispatch-grader.js` through the stimulus `grading_environment`
+as `.vally-grader/native-dispatch-grader.cjs`, and run it with one `program`
+grader: `node` with `shell: false` and the exact arguments the validator
+expects. Vally copies grading files into a disposable grading view after the
+agent runs and replaces anything at that path, so the agent cannot see or
+modify the grader. The grader reads the run's root `task` tool calls. A result
+counts only when it is a root `task` result that follows a uniquely identified
+call; simulated calls never count as completed. It passes only when every
+expected specialist call has exactly one `Scope:` line, set to the exact diff
+digest, names no other `sha256:` digest, and has exactly one
+`explicit_multi_review:` line, set to `false`. Every other structured
+`explicit_multi_review` assignment must also be `false`: each key occurrence in
+an embedded JSON object, including duplicates and escaped keys, and each line
+outside JSON that starts with a YAML or quoted-key assignment. Prose that
+mentions the field mid-line does not count. Each expected specialist must be
+attempted exactly once, and that
+call must succeed without a `STOP_INVALID_HANDOFF` result. No forbidden
+specialist call may be attempted. The success check only rules out failed
+dispatches. It does not prove the reviewer completed a review: a reviewer that
+replies with clarifying questions still counts. These cases grade routing,
+not review quality. These cases
+may simulate only the `bash` tool. Decision-line graders
+remain as complementary checks, and preflight pins them: besides the program
+grader, each case may have only an `output-matches` grader for each reviewer's
+expected state and `output-not-matches` graders for its other two states, with
+the exact patterns from `script/validate-native-evals.js` and no other config.
+A matching decision line must start with the reviewer name, after optional list
+or emphasis markers, so one line cannot report both reviewers.
+Every grader in these cases may set only `name`, `type`, and `config`, so none
+can be rescoped away from the root agent's final output. Offline tests in
+`script/native-eval-graders.test.js` cover the negative controls. A
+credentialed run is still required to confirm the SDK discovers the staged
+profiles. Case 496 treats the perf reviewer as unavailable because its profile
+is not staged; that holds only when the runner has no user-level copy of the
+profile.
 Draft review cases 477–481 stage only the canonical draft decision flow;
 case 482 keeps the full lifecycle context to exercise the Phase 4 `BLOCKED`
 routing rule.

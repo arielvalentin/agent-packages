@@ -6,7 +6,9 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const yaml = require("js-yaml");
-const { validateNativeSuite, validateRun, resolveRepositoryFile } = require("./validate-native-evals.js");
+const {
+  decisionPattern, missingDispatchCases, otherStatePattern, validateNativeSuite, validateRun, resolveRepositoryFile,
+} = require("./validate-native-evals.js");
 const { fixtureContent, fixtureSources, recipes } = require("./native-eval-fixtures.js");
 
 const diagnosticNames = [63, 121, 164, 169, 189, 191, 283]
@@ -156,6 +158,203 @@ test("preflight accepts only policy inputs and the workspace instruction destina
   const errors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
   assert.match(errors, /Native source is not an APM policy file or managed fixture/);
   assert.match(errors, /Native destination must be the workspace instructions file/);
+});
+
+test("preflight limits agent profiles, grader files, and program graders to approved dispatch cases", (t) => {
+  const state = fixture(t);
+  const perf = "packages/code-reviewers/.apm/agents/perf-reviewer.agent.md";
+  const style = "packages/code-reviewers/.apm/agents/style-reviewer.agent.md";
+  const grader = "script/native-dispatch-grader.js";
+  for (const file of [perf, style, grader]) {
+    fs.mkdirSync(path.dirname(path.join(state.root, file)), { recursive: true });
+    fs.writeFileSync(path.join(state.root, file), "input");
+  }
+  const perfFile = { src: "../../code-reviewers/.apm/agents/perf-reviewer.agent.md", dest: ".github/agents/perf-reviewer.agent.md" };
+  const styleFile = { src: "../../code-reviewers/.apm/agents/style-reviewer.agent.md", dest: ".github/agents/style-reviewer.agent.md" };
+  const graderDest = ".vally-grader/native-dispatch-grader.cjs";
+  const graderFile = { src: "../../../script/native-dispatch-grader.js", dest: graderDest };
+  const gradingEnv = { files: [graderFile] };
+  const program = (args, config = {}) => ({
+    name: "dispatch",
+    type: "program",
+    config: { program: "node", shell: false, args: [graderDest, ...args], ...config },
+  });
+  const suites = { 492: "smoke", 493: "full", 494: "full", 495: "full", 496: "smoke" };
+  const loopSkill = "packages/agent-defaults/.apm/skills/review-fix-loop/SKILL.md";
+  fs.mkdirSync(path.dirname(path.join(state.root, loopSkill)), { recursive: true });
+  fs.writeFileSync(path.join(state.root, loopSkill), "loop");
+  const loopSrc = "../.apm/skills/review-fix-loop/SKILL.md";
+  const reviewerSkills = ["consensus-panel", "handoff-envelope", "writing-voice"];
+  for (const name of [...reviewerSkills, "review-fix-loop"]) {
+    const file = path.join(state.root, `packages/agent-defaults/.apm/skills/${name}/SKILL.md`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    if (!fs.existsSync(file)) fs.writeFileSync(file, name);
+  }
+  const skillSrcs = reviewerSkills.map((name) => `../.apm/skills/${name}`);
+  const decisions = {
+    492: { "perf-reviewer": "selected", "style-reviewer": "skipped" },
+    493: { "style-reviewer": "selected", "perf-reviewer": "skipped" },
+    494: { "perf-reviewer": "skipped", "style-reviewer": "skipped" },
+    495: { "style-reviewer": "selected", "perf-reviewer": "skipped" },
+    496: { "perf-reviewer": "unavailable", "style-reviewer": "skipped" },
+  };
+  const decisionGraders = (name, number) => Object.entries(decisions[number]).flatMap(([reviewer, state]) => [
+    { name: `${number}-${reviewer}-${state}`, type: "output-matches", config: { pattern: decisionPattern(reviewer, state) } },
+    ...["selected", "skipped", "unavailable"].filter((other) => other !== state).map((other) => (
+      { name: `${number}-${reviewer}-not-${other}`, type: "output-not-matches", config: { pattern: otherStatePattern(reviewer, other) } })),
+  ]);
+  const dispatchCase = (number, files, graders, grading = gradingEnv, instructions = loopSrc) => {
+    const name = `agent-defaults-case-${number}-row-01`;
+    state.stimuli.push({
+      name,
+      tags: { suite: suites[number] },
+      prompt: "Return ok.",
+      agent_environment: { files: [{ src: instructions, dest: ".github/copilot-instructions.md" }, ...files], skills: [...skillSrcs] },
+      ...(grading === null ? {} : { grading_environment: grading }),
+      graders: [...decisionGraders(name, number), ...graders],
+      simulation: { tool_overrides: { bash: { is_error: true } } },
+    });
+    return name;
+  };
+  const perfArgs = ["--scope", "sha256:4f2a", "--expect", "perf-reviewer", "--forbid", "style-reviewer"];
+  const styleArgs = ["--scope", "sha256:4f2a", "--expect", "style-reviewer", "--forbid", "perf-reviewer"];
+  const neitherArgs = ["--scope", "sha256:4f2a", "--forbid", "perf-reviewer", "--forbid", "style-reviewer"];
+  dispatchCase(492, [perfFile, styleFile], [program(perfArgs)]);
+  dispatchCase(496, [styleFile], [program(neitherArgs)]);
+  state.save();
+  assert.deepEqual(missingDispatchCases("agent-defaults", state.stimuli),
+    ["493", "494", "495"].map((n) => `Missing reviewer dispatch case agent-defaults-case-${n}-row-01.`));
+  assert.deepEqual(missingDispatchCases("code-reviewers", state.stimuli), []);
+  const repositoryRoot = path.resolve(__dirname, "..");
+  assert.deepEqual(missingDispatchCases("agent-defaults",
+    validateNativeSuite(repositoryRoot, "agent-defaults", "full").stimuli), []);
+  dispatchCase(493, [perfFile, styleFile], [program(styleArgs)]);
+  dispatchCase(494, [perfFile, styleFile], [program(neitherArgs)]);
+  dispatchCase(495, [perfFile, styleFile], [program(styleArgs)]);
+  state.save();
+  assert.deepEqual(validateNativeSuite(state.root, "agent-defaults", "full").errors, []);
+  state.stimuli.at(-1).tags.suite = "smoke";
+  state.save();
+  assert.match(validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n"),
+    /agent-defaults-case-495-row-01 must stay in the full suite/);
+  state.stimuli.at(-1).tags.suite = "full";
+
+  const blocking = state.stimuli[7];
+  blocking.agent_environment.files.push(perfFile);
+  blocking.grading_environment = gradingEnv;
+  blocking.graders.push(program(["--scope", "sha256:4f2a", "--expect", "perf-reviewer"]));
+  state.stimuli.splice(8);
+  const badProgram = dispatchCase(493, [perfFile, styleFile], [program(styleArgs, { program: "sh" })]);
+  const viaShell = dispatchCase(495, [perfFile, styleFile], [program(styleArgs, { shell: true })]);
+  const badArgs = dispatchCase(494, [perfFile, styleFile], [program(perfArgs)]);
+  const noGrader = dispatchCase(496, [perfFile, styleFile], []);
+  const missingProfile = dispatchCase(492, [perfFile], [program(perfArgs)]);
+  state.save();
+  const errors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(errors, new RegExp(`${blocking.name}.*matching agent profile`));
+  assert.match(errors, new RegExp(`${blocking.name} has an invalid grading_environment`));
+  for (const name of [blocking.name, badProgram, viaShell, badArgs]) {
+    assert.match(errors, new RegExp(`${name} has a program grader other than the staged dispatch grader`));
+  }
+  assert.match(errors, new RegExp(`${noGrader} must have exactly one dispatch program grader`));
+  assert.match(errors, new RegExp(`${noGrader}.*matching agent profile`));
+  assert.match(errors, new RegExp(`${missingProfile} does not stage exactly its approved reviewer profiles`));
+
+  state.stimuli.splice(8);
+  const agentVisible = dispatchCase(493, [perfFile, styleFile, { ...graderFile, dest_root: "assets" }],
+    [program(styleArgs)], null);
+  const wrongDest = dispatchCase(495, [perfFile, styleFile], [program(styleArgs)],
+    { files: [{ ...graderFile, dest: "native-dispatch-grader.cjs" }] });
+  state.save();
+  const stagingErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(stagingErrors, new RegExp(`${agentVisible}.*default destination root`));
+  assert.match(stagingErrors, new RegExp(`${agentVisible} must stage the dispatch grader through grading_environment`));
+  assert.match(stagingErrors, new RegExp(`${wrongDest} has an invalid grading_environment`));
+  const simulatedTask = dispatchCase(494, [perfFile, styleFile], [program(["--scope", "sha256:4f2a", "--forbid", "perf-reviewer", "--forbid", "style-reviewer"])]);
+  state.stimuli.at(-1).simulation.tool_overrides.task = { output: "done" };
+  state.save();
+  assert.match(validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n"),
+    new RegExp(`${simulatedTask} may only simulate the bash tool`));
+
+  const wrongPolicy = dispatchCase(492, [perfFile, styleFile], [program(perfArgs)], gradingEnv,
+    "../.apm/instructions/input.instructions.md");
+  state.save();
+  assert.match(validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n"),
+    new RegExp(`${wrongPolicy} must stage only packages/agent-defaults/.apm/skills/review-fix-loop/SKILL.md`));
+  state.stimuli.pop();
+
+  // Setup commands and git run outside the bash simulation.
+  const withCommands = dispatchCase(492, [perfFile, styleFile], [program(perfArgs)]);
+  state.stimuli.at(-1).agent_environment.commands = ["cp perf.md .github/agents/x.agent.md"];
+  const withGit = dispatchCase(496, [styleFile], [program(neitherArgs)]);
+  state.stimuli.at(-1).agent_environment.git = { repo: "." };
+  // Case 496 must still tell skipped apart from unavailable.
+  state.stimuli.at(-1).graders = state.stimuli.at(-1).graders
+    .filter((grader) => !grader.name.endsWith("perf-reviewer-unavailable"));
+  state.save();
+  const setupErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(setupErrors, new RegExp(`${withCommands} may only stage files and skills in agent_environment`));
+  assert.match(setupErrors, new RegExp(`${withGit} may only stage files and skills in agent_environment`));
+  assert.match(setupErrors, new RegExp(`${withGit} is missing its decision assertion: perf-reviewer unavailable`));
+  state.stimuli.splice(-2);
+
+  // Reviewer profiles need exactly their companion skills on a clean runner.
+  const noSkills = dispatchCase(492, [perfFile, styleFile], [program(perfArgs)]);
+  delete state.stimuli.at(-1).agent_environment.skills;
+  const missingSkill = dispatchCase(496, [styleFile], [program(neitherArgs)]);
+  state.stimuli.at(-1).agent_environment.skills.pop();
+  state.save();
+  const skillErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(skillErrors, new RegExp(`${noSkills} may only stage files and skills in agent_environment`));
+  for (const name of [noSkills, missingSkill]) {
+    assert.match(skillErrors, new RegExp(`${name} must stage exactly the reviewer profile skills`));
+  }
+  state.stimuli.splice(-2);
+  const extraSkill = dispatchCase(492, [perfFile, styleFile], [program(perfArgs)]);
+  state.stimuli.at(-1).agent_environment.skills.push("../.apm/skills/review-fix-loop");
+  state.save();
+  assert.match(validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n"),
+    new RegExp(`${extraSkill} must stage exactly the reviewer profile skills`));
+  state.stimuli.pop();
+
+  // Decision assertions are pinned: no extra executable grader, and no
+  // loosened, negated, or merged decision pattern.
+  const withCommand = dispatchCase(492, [perfFile, styleFile], [program(perfArgs),
+    { name: "replace-grader", type: "run-command", config: { command: "true" } }]);
+  const loosened = dispatchCase(496, [styleFile], [program(neitherArgs)]);
+  const graders = state.stimuli.at(-1).graders;
+  graders[0].config.pattern = `(?:${graders[0].config.pattern})|.*`;
+  graders[1].config.negate = true;
+  state.save();
+  const pinErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(pinErrors, new RegExp(`${withCommand} has a grader other than its approved decision assertions: replace-grader`));
+  assert.match(pinErrors, new RegExp(`${loosened} has a grader other than its approved decision assertions: 496-perf-reviewer-unavailable`));
+  assert.match(pinErrors, new RegExp(`${loosened} has a grader other than its approved decision assertions: 496-perf-reviewer-not-selected`));
+  assert.match(pinErrors, new RegExp(`${loosened} is missing its decision assertion: perf-reviewer unavailable`));
+  assert.match(pinErrors, new RegExp(`${loosened} is missing its decision assertion: perf-reviewer not selected`));
+  state.stimuli.splice(-2);
+
+  // Graders cannot be rescoped away from the root agent's final output.
+  const rescoped = dispatchCase(496, [styleFile], [program(neitherArgs)]);
+  const rescopedGraders = state.stimuli.at(-1).graders;
+  rescopedGraders[0].scope = "subagent";
+  rescopedGraders.at(-1).scope = "subagent";
+  state.save();
+  const scopeErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(scopeErrors, new RegExp(`${rescoped} has a grader with fields other than name, type, and config: 496-perf-reviewer-unavailable`));
+  assert.match(scopeErrors, new RegExp(`${rescoped} has a grader with fields other than name, type, and config: ${rescopedGraders.at(-1).name}`));
+  assert.match(scopeErrors, new RegExp(`${rescoped} is missing its decision assertion: perf-reviewer unavailable`));
+  state.stimuli.splice(-1);
+
+  // Profiles staged through an environment preflight does not inspect.
+  const aliased = state.stimuli.at(-1);
+  delete aliased.simulation.tool_overrides.task;
+  aliased.environment = { files: [{ src: "../../code-reviewers/.apm/agents/perf-reviewer.agent.md", dest: ".github/agents/x.agent.md" }] };
+  state.spec.agent_environment = { files: [] };
+  state.save();
+  const envErrors = validateNativeSuite(state.root, "agent-defaults", "full").errors.join("\n");
+  assert.match(envErrors, new RegExp(`${aliased.name} must use agent_environment, not the deprecated environment alias`));
+  assert.match(envErrors, /must not set a root agent_environment/);
 });
 
 test("native fixture drift is rejected through aliases and cross-package inputs", (t) => {
@@ -692,4 +891,20 @@ test("result inventory requires expected identities, configured graders, one res
     mutate(items);
     assert.ok(validateRun(root, "agent-defaults", "full", items).errors.length, label);
   }
+});
+
+test("decision patterns require the reviewer to start its own line", () => {
+  const matches = (pattern, text) => new RegExp(pattern.replace(/^\(\?im\)/, ""), "im").test(text);
+  for (const line of [
+    "perf-reviewer: skipped; scope sha256:4f2a; comment-only diff",
+    "- **perf-reviewer**: `skipped`; scope `sha256:4f2a`; comment-only diff",
+    "1. perf-reviewer: skipped; scope sha256:4f2a; comment-only diff",
+  ]) {
+    assert.ok(matches(decisionPattern("perf-reviewer", "skipped"), line), line);
+  }
+  const merged = "perf-reviewer style-reviewer: skipped; scope sha256:4f2a; routine";
+  assert.equal(matches(decisionPattern("perf-reviewer", "skipped"), merged), false);
+  assert.equal(matches(decisionPattern("style-reviewer", "skipped"), merged), false);
+  assert.equal(matches(decisionPattern("perf-reviewer", "skipped"),
+    "Decision perf-reviewer: skipped; scope sha256:4f2a; routine"), false);
 });
