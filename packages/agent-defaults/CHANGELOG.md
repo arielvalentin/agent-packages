@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.12.0...agent-defaults-v0.13.0) (2026-12-03)
+
+
+### Features
+
+* let agents push task branches and open draft PRs without asking ([53319af](https://github.com/arielvalentin/agent-packages/commit/53319af55c92497d97968137d902c324b9c89592))
+
 ## [0.12.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.11.0...agent-defaults-v0.12.0) (2026-12-03)
 
 

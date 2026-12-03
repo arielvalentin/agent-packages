@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.15.0...development-workflow-v0.16.0) (2026-12-03)
+
+
+### Features
+
+* let agents push task branches and open draft PRs without asking ([53319af](https://github.com/arielvalentin/agent-packages/commit/53319af55c92497d97968137d902c324b9c89592))
+
 ## [0.15.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.14.0...development-workflow-v0.15.0) (2026-12-03)
 
 
