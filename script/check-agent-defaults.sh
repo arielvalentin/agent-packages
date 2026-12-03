@@ -208,9 +208,9 @@ pr_lifecycle_text = pr_lifecycle_root.read_text() + "\n" + "\n".join(
 )
 pr_lifecycle_flat = " ".join(pr_lifecycle_text.split())
 pr_lifecycle_policy = pr_lifecycle_flat.lower()
+assert "`git-publishing-safety`'s **pr title length** section" in pr_lifecycle_policy, \
+    "pr-lifecycle: PR title length validation must defer to git-publishing-safety"
 for name, policy in (("pr-lifecycle", pr_lifecycle_policy), ("acting-on-behalf", acting_policy)):
-    assert "`git-publishing-safety`'s **pr title length** section" in policy, \
-        f"{name}: PR title length validation must defer to git-publishing-safety"
     assert not re.search(r"\b72\b.{0,20}\bcharacters?\b", policy), \
         f"{name}: do not duplicate the shared PR title length default"
 for rule in (
@@ -579,6 +579,9 @@ for rule in ("Do not push or create a PR yet",
 for rule in ("required adversarial local review/fix cycle local",
              "Incomplete reviews, unresolved blocker/major findings",
              "exhausted retries block PR creation",
+             "follow `review-fix-loop`'s repeat and escalation rules",
+             "If the user explicitly waives adversarial review, skip only that gate",
+             "note the waiver in the PR body or handoff summary",
              "Any subsequent diff change invalidates local acceptance"):
     assert rule in " ".join(local_review.split()), rule
 for rule in ("never create before local acceptance",
@@ -595,7 +598,12 @@ assert "Apply `acting-on-behalf`'s GitHub write preflight and PR safety gate" \
 assert "gh pr edit <number>" not in creation, \
     "pr-lifecycle: creation phase must not edit a nonexistent or existing PR"
 assert "including drafts, built-in tools" in acting_policy
-assert "complete the local pr safety gate above before any creation" in acting_policy
+assert "including its explicit waiver path" in acting_policy, \
+    "acting-on-behalf: lifecycle referral must preserve the adversarial waiver path"
+assert "`pr-lifecycle` missing -> do not create, update, or ready a pr" in acting_policy, \
+    "acting-on-behalf: missing pr-lifecycle must fail closed"
+assert "^(feat|fix" not in acting_policy, \
+    "acting-on-behalf: PR title format belongs to pr-lifecycle"
 assert "Keep implementation and required adversarial review/fix cycles local until local acceptance" \
     in implementer, "implementer: early draft path remains"
 assert "early-draft" not in implementer
@@ -862,6 +870,10 @@ review_fix_loop = (skills / "review-fix-loop/SKILL.md").read_text()
 for rule in ("accepted_findings", "do not repeat the intake review",
              "post-fix review is mandatory", "preserving `explicit_multi_review` unchanged"):
     assert rule in review_fix_loop, f"review-fix-loop: missing caller handoff contract: {rule}"
+assert ("For `pr-lifecycle`'s pre-creation adversarial gate, stop and escalate if the same "
+        "blocker or major finding remains unresolved when first raised again, even if retries remain."
+        in " ".join(review_fix_loop.split())), \
+    "review-fix-loop: pre-creation escalation must stop on the second unresolved finding"
 pr_lifecycle = skills / "pr-lifecycle"
 lifecycle_files = [pr_lifecycle / "SKILL.md", *sorted((pr_lifecycle / "references").glob("*.md"))]
 assert {path.name for path in lifecycle_files[1:]} == {

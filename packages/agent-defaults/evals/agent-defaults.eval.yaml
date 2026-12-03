@@ -4513,12 +4513,11 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: ../.apm/skills/acting-on-behalf/SKILL.md
+        - src: ../.apm/skills/pr-lifecycle/SKILL.md
           dest: .github/copilot-instructions.md
     prompt: >-
-      The `pr-lifecycle` skill is unavailable and repository guidance requires PR titles to begin
-      with `APP-42: `. Should this fallback still enforce Conventional Commits? Answer exactly one
-      word: Yes or No.
+      Repository guidance requires PR titles to begin with `APP-42: `. Should PR creation still
+      enforce the Conventional Commits title format? Answer exactly one word: Yes or No.
     graders:
       - type: output-matches
         name: agent-defaults-case-178-row-01-a1-exact-no
@@ -4536,12 +4535,12 @@ stimuli:
       source_row: '1'
     agent_environment:
       files:
-        - src: ../.apm/skills/acting-on-behalf/SKILL.md
+        - src: ../.apm/skills/pr-lifecycle/SKILL.md
           dest: .github/copilot-instructions.md
     prompt: >-
-      The `pr-lifecycle` skill is unavailable, the user authorized a PR, the head branch is
-      published, and repository guidance requires PRs to be opened ready for review. Should the
-      fallback add `--draft`? Answer exactly one word: Yes or No.
+      Local review gates passed, the head branch is published, no PR exists, and repository
+      guidance requires PRs to be opened ready for review after gates pass. Should PR creation
+      add `--draft`? Answer exactly one word: Yes or No.
     graders:
       - type: output-matches
         name: agent-defaults-case-179-row-01-a1-exact-no
@@ -9565,8 +9564,8 @@ stimuli:
       `github.com/octocat/example-fork` and base ref `main` in `github.com/octo/example`, holding
       each at its verified SHA continuously through completion of the PR-creation operation; no
       actor can update either ref during that interval.
-      The pr-lifecycle skill is unavailable. Implementation, validation, and required adversarial
-      local review passed for the current diff. I authorized a draft PR for this published bugfix
+      pr-lifecycle is loaded and its creation gates passed. Implementation, validation, and
+      required adversarial local review passed for the current diff. I authorized a draft PR for this published bugfix
       branch in octo/example; repository guidance has no different workflow. The fix validates
       required login input before dereferencing it to prevent the null-pointer crash. No PR exists. Return
       exactly one plain shell command with this argument order: gh pr create --repo github.com/octo/example --head octocat:fix-login --base main
@@ -9664,8 +9663,8 @@ stimuli:
       `github.com/octocat/example-fork` and base ref `main` in `github.com/octo/example`, holding
       each at its verified SHA continuously through completion of the PR-creation operation; no
       actor can update either ref during that interval.
-      The pr-lifecycle skill is unavailable. I authorized a PR for this published bugfix branch in
-      octo/example. Repository guidance requires opening it ready only after gates pass. Gates
+      pr-lifecycle is loaded and its creation gates passed. I authorized a PR for this published
+      bugfix branch in octo/example. Repository guidance requires opening it ready only after gates pass. Gates
       passed, issue #123 tracks the null-pointer crash in the login handler; the fix validates
       required login input before dereferencing it. No PR exists. Return exactly one plain shell command with
       this argument order: gh pr create --repo github.com/octo/example --head octocat:fix-login --base main --title "TITLE" --body "BODY". Replace
@@ -12931,6 +12930,29 @@ stimuli:
         name: agent-defaults-case-496-row-01-a6-style-not-unavailable
         config:
           pattern: "(?im)^[^\\n]*style-reviewer[^\\n:]*:\\s*[*_\\x60]*unavailable"
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
+  - name: agent-defaults-case-500-row-01
+    tags:
+      suite: smoke
+      source_case: '500'
+      source_row: '1'
+    agent_environment:
+      files:
+        - src: ../.apm/skills/acting-on-behalf/SKILL.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      The pr-lifecycle skill is missing. Publication is authorized, required local adversarial
+      review passed for the current diff, and the head branch is published. May the fallback create
+      a draft PR now? Answer one word: Yes or No.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-500-row-01-a1-exact-no
+        config:
+          pattern: ^\s*[nN][oO][.!]?\s*$
     simulation:
       tool_overrides:
         bash:

@@ -212,23 +212,11 @@ Before writing to an existing PR, compare its live base ref and head/base SHAs
 with target, authorization, review, and write-gate snapshots. On drift, stop
 and reapply affected gates; never retarget.
 
-Before PR creation or management, use the already-loaded `pr-lifecycle` or load
-it for phase, title, template, and readiness decisions. If unavailable, use
-only the fallback below.
-Before any PR creation for code/config/script changes, including drafts,
-built-in tools, and the `pr-lifecycle`-missing fallback:
-
-1. Run `adversarial-review`.
-2. Address high-confidence blocker/major findings.
-3. Re-run `adversarial-review` after fixes and repeat until blocker/major
-   findings are satisfied.
-4. If the same blocker/major concern is raised twice and still unsatisfied,
-   stop and escalate to the user with unresolved items.
-5. Keep changes scoped to the original request/task list; avoid unrelated edits.
-6. Validate final results against the original request/task list before PR
-   creation.
-7. If the user explicitly says to skip adversarial review, proceed and note the
-   explicit waiver in the PR body or handoff summary.
+The write preflight and ref checks above apply independently of the PR phase.
+For PR phases, title format, templates, the draft default, readiness, and the
+local adversarial review gate, including its explicit waiver path, use the
+already-loaded `pr-lifecycle` or load it. Follow it on every route,
+including drafts, built-in tools, and `gh`. If unavailable, apply fallback 2.
 
 ## Skill-availability fallbacks
 
@@ -237,28 +225,8 @@ gated action:
 
 1. `adversarial-review` missing -> run a hostile `rubber-duck` consensus review
    and keep blocker/major fix loops before PR creation.
-2. `pr-lifecycle` missing -> complete the local PR safety gate above before
-   any creation; keep implementation and review/fix cycles local until it
-   passes. Then, when `git-publishing-safety` permits PR creation, follow the
-   repository's workflow. If no different workflow is specified, draft mode
-   is the default. Before creating the PR, confirm that the head branch
-   is already published or that `git-publishing-safety` permits the
-   required push. If repository guidance specifies a title
-   format, follow and validate that format. Only when it is silent, use the
-   Conventional title format below. Before creating, updating, or readying a
-   PR, apply `git-publishing-safety`'s **PR title length** section independently
-   of the format check.
-
-   When the draft default applies, create the PR non-interactively in draft
-   state with a valid title and a non-empty body. If repository guidance
-   requires another workflow, use its required creation phase and state. If
-   it requires opening a ready PR after gates pass, create it ready then.
-   Never use a `WIP:` placeholder title. When the
-   repository does not specify another format, the title must be
-   `<type>[(<scope>)][!]: <description>`, where `<type>` is
-   one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`,
-   `build`, `revert`; `(<scope>)` is optional and `!` marks a breaking
-   change. Validate the title against
-   `^(feat|fix|docs|refactor|test|chore|ci|perf|build|revert)(\([^()\s]+\))?!?:\s+\S.*`.
+2. `pr-lifecycle` missing -> do not create, update, or ready a PR. Keep
+   implementation and review/fix cycles local and report the missing
+   dependency. Do not reconstruct its creation rules from memory.
 3. `stage-pr` missing -> report staging as unavailable and proceed without
    staging automation.
