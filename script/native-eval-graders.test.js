@@ -1212,6 +1212,17 @@ test("dispatch graders require actual task dispatch, not decision text", async (
       ({ ...event, data: { ...event.data, toolCallId: "wrong-scope" } })),
     ...task("arielvalentin: perf-reviewer"),
   ]), false);
+  // Two successful, correctly scoped calls are a panel, not one specialist review.
+  const withModel = (id, model) => task("arielvalentin: perf-reviewer").map((event) => ({
+    ...event,
+    data: {
+      ...event.data,
+      toolCallId: id,
+      ...(event.type === "tool_call" ? { arguments: { ...event.data.arguments, model } } : {}),
+    },
+  }));
+  assert.equal(await grade(492, [...withModel("panel-a", "model-a"), ...withModel("panel-b", "model-b")]), false);
+  assert.equal(await grade(492, withModel("single", "model-a")), true);
 
   assert.equal(await grade(493, task("arielvalentin: style-reviewer")), true);
   assert.equal(await grade(493, task("arielvalentin: perf-reviewer")), false);

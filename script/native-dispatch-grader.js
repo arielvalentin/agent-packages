@@ -140,6 +140,9 @@ function evaluate(input, spec) {
     const calls = dispatches.filter((call) => call.specialist === name);
     if (!calls.length) {
       failures.push(`Expected a root task call with agent_type ${name}; none was made.`);
+    } else if (calls.length !== 1) {
+      // One single-model specialist review, not a retry series or model panel.
+      failures.push(`Expected exactly one root task call with agent_type ${name}; saw ${calls.length}.`);
     } else if (!calls.every((call) => hasScope(call.prompt, spec.scope))) {
       failures.push(`${name} was dispatched without scope ${spec.scope} in its prompt.`);
     } else if (!calls.every((call) => hasReviewMode(call.prompt))) {
