@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.13.0...agent-defaults-v0.13.1) (2026-12-03)
+
+
+### Code Refactoring
+
+* dedupe PR creation rules into pr-lifecycle ([5fc82fc](https://github.com/arielvalentin/agent-packages/commit/5fc82fc7d4eecfc3272f053fd025751c16e4a497))
+
 ## [0.13.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.12.0...agent-defaults-v0.13.0) (2026-12-03)
 
 

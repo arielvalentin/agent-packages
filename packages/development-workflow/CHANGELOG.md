@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.16.0...development-workflow-v0.16.1) (2026-12-03)
+
+
+### Code Refactoring
+
+* dedupe PR creation rules into pr-lifecycle ([5fc82fc](https://github.com/arielvalentin/agent-packages/commit/5fc82fc7d4eecfc3272f053fd025751c16e4a497))
+
 ## [0.16.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.15.0...development-workflow-v0.16.0) (2026-12-03)
 
 
