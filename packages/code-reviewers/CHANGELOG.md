@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/arielvalentin/agent-packages/compare/code-reviewers-v0.6.1...code-reviewers-v0.7.0) (2026-12-03)
+
+
+### Features
+
+* make specialist reviewer selection mandatory but conditional ([#144](https://github.com/arielvalentin/agent-packages/issues/144)) ([d31ef41](https://github.com/arielvalentin/agent-packages/commit/d31ef415312ac48c78edc146f5fb3362c8f5e84f))
+
 ## [0.6.1](https://github.com/arielvalentin/agent-packages/compare/code-reviewers-v0.6.0...code-reviewers-v0.6.1) (2026-11-25)
 
 
