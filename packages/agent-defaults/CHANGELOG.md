@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.13.1...agent-defaults-v0.14.0) (2026-12-04)
+
+
+### Features
+
+* simplify PR creation safety and remove AI footer ([94823ba](https://github.com/arielvalentin/agent-packages/commit/94823ba706be60a6b7f981403979afc0c97678db))
+
 ## [0.13.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.13.0...agent-defaults-v0.13.1) (2026-12-03)
 
 

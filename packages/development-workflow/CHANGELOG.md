@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.16.1...development-workflow-v0.17.0) (2026-12-04)
+
+
+### Features
+
+* simplify PR creation safety and remove AI footer ([94823ba](https://github.com/arielvalentin/agent-packages/commit/94823ba706be60a6b7f981403979afc0c97678db))
+
 ## [0.16.1](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.16.0...development-workflow-v0.16.1) (2026-12-03)
 
 
