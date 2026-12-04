@@ -9,8 +9,6 @@ Determines the authenticated GitHub login for a specific GitHub host. Use this
 skill before any operation that requires the user's handle (attributions,
 @-mentions, commit trailers).
 
-The `acting-on-behalf` disclaimer needs no identity lookup.
-
 ## Identity scope
 
 Resolve identity for the host and account that will perform the operation,

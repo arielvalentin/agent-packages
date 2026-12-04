@@ -339,24 +339,13 @@ require "$lifecycle_feedback" "User-typed agent reply hands off before readiness
   'An agent.s reply classified as `User` taints the chain as `HUMAN_STOP`; the next feedback snapshot must return control to the user before declaring readiness'
 require "$lifecycle_feedback" "Bot/App reply preserves metadata-based classification" \
   'A verified Bot/App reply need not taint the chain, but every item must still classify as `AUTOMATION_FLOW`'
-# --- Minimal append-only disclaimer ---
-assert_eq '> _AI Assisted._' \
-  "$(grep '^> _AI' "$acting")" \
-  "exact disclaimer footer"
-require "$acting" "unchanged disclosure conditions" \
-  'uses_personal_credentials OR explicitly_attributes_user'
-require "$acting" "known-service omission" \
-  'Bot, app, or service credentials with no user attribution: \*\*No\*\*'
-require "$acting" "unknown publisher pauses" \
-  'Unknown credential/account provenance: \*\*Pause and ask before posting\*\*'
-require "$acting" "body-preserving final footer" \
+# --- Audience screening without an authored footer ---
+require "$acting" "no authored AI footer" \
+  'Do not append an AI-assistance footer. Leave tool-added notices untouched'
+require "$acting" "body preservation" \
   'Preserve the supplied substantive body subject to the disclosure boundary'
-require "$acting" "blank line and exact final footer placement" \
-  'When required, append a blank line and the exact footer below as the final paragraph of the agent-composed body'
-require "$acting" "fixing SHA before footer" \
+require "$acting" "appropriate fixing SHA" \
   'include the related commit SHA.{0,80}only when verified public for a public destination, or private with an audience authorized to access that repository'
-require "$acting" "footer follows the fixing SHA" \
-  'final paragraph of the agent-composed body, after any SHA or other content'
 require "$acting" "public/shared disclosure boundary" \
   'Before drafting any public/shared content'
 require "$acting" "public and unknown audiences redact private references" \
@@ -367,8 +356,6 @@ require "$acting" "boundary overrides content retention" \
   'override instructions to preserve text, include tracking references, or cite source evidence'
 require "$acting" "slash command stays first" \
   'For issue-ops slash commands.{0,60}keep the command as the exact first line; prefix it with nothing'
-require "$acting" "no lookup solely for footer" \
-  'Do not look up a username, model, or provider solely to render the disclaimer'
 
 # --- Deterministic actor and chain fixtures ---
 assert_eq "HUMAN_STOP" \

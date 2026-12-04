@@ -22,7 +22,7 @@ still apply.
 
 For PR titles and bodies, load `writing-voice` and its
 `references/artifact-authoring.md` for authoring and the final pre-post reader
-check. Use `acting-on-behalf` for posting permission and conditional attribution.
+check. Use `acting-on-behalf` for posting permission and audience screening.
 This applies to initial creation and later updates. Check applicable PR templates
 in the repository root, `docs/`, and `.github/`, including template directories,
 before either phase; apply the canonical template and content rules there.
