@@ -110,34 +110,12 @@ Both paths retain posting, identity, attribution, and independent approval gates
 An attempted reply consumes its `HUMAN_STOP` confirmation. A retry needs fresh
 confirmation even when non-delivery is verified.
 
-## Disclaimer decision
-
-A disclaimer is required when either condition is true:
-
-`uses_personal_credentials OR explicitly_attributes_user`
-
-- Personal credentials/token or the user's account: **Yes**.
-- Bot, app, or service credentials plus explicit user attribution: **Yes**.
-- Bot, app, or service credentials with no user attribution: **No**.
-- Unknown credential/account provenance: **Pause and ask before posting**.
-
-`UNATTRIBUTED_BOT_APP_SERVICE_DISCLAIMER = NO`.
-
-Never infer **No** from service credentials alone. Explicit user attribution
-overrides the service identity. Attribution includes the user's username or
-handle, display or real name, a byline, or wording such as "by" or "on behalf
-of." A display-name byline without a username still requires the disclaimer:
-**Yes** for a bot/service post saying `Prepared by Ariel Valentin`, even with
-its own credentials and no username shown. Likewise, `on behalf of @octocat`
-requires the disclaimer.
-
 ## Identifying the user
 
 Invoke `resolve-github-user` only when the substantive post needs the user's
-identity for explicit attribution. Do not look up a username, model, or
-provider solely to render the disclaimer.
+identity for explicit attribution.
 
-## Authoring and placement
+## Authoring
 
 After the interaction gate permits drafting, load `writing-voice` for voice,
 evidence, rationale, structure, and validation detail. Apply its final reader
@@ -159,14 +137,7 @@ For every permitted post:
    use a non-sensitive description.
 2. For issue-ops slash commands (for example, `/catalog-diff`), keep the command
    as the exact first line; prefix it with nothing.
-3. Apply the disclaimer decision above. When required, append a blank line and
-   the exact footer below as the final paragraph of the agent-composed body,
-   after any SHA or other content. Do not include a username, model, or provider
-   in it. This covers PR/issue bodies, comments, review replies, release notes,
-   and similar public/shared text. Leave tool-added notices untouched.
-4. Before posting, verify any required disclaimer is last. When other content
-   follows a slash command, never put the disclaimer immediately after the
-   command. Do not add a disclaimer for a known unattributed bot/app/service.
+3. Do not append an AI-assistance footer. Leave tool-added notices untouched.
 
 ## If no issue is provided
 
@@ -179,23 +150,21 @@ For every permitted post:
    If none exists and none is required, proceed without tracking boilerplate.
 5. If the repository does not require an issue, do not add that requirement.
 
-## Posting template
-
-Use this exact final paragraph, including the leading `> `, when a disclaimer is required:
-
-> _AI Assisted._
-
 ## PR safety gate
 
-Before creation, record authorized base/head repositories, refs, and SHAs, and
-confirm the head ref is published. Immediately before writing, verify both
-remote ref SHAs and the published diff against local acceptance. Supply both
-refs or verify session bindings; never infer the base from defaults/local
-configuration or the head repository from its branch name.
+Immediately before creation, verify the authorized base/head repositories and
+refs, the published head SHA, and the diff against local acceptance. Pass base
+and head explicitly or verify those session bindings; never infer repository
+identity from a branch name.
 
-Preflight reads cannot bind mutable refs through creation. Require atomic
-expected head/base ref-and-SHA binding or an independently enforced creation
-freeze; otherwise stop unless the user explicitly authorizes moving refs.
+For a draft from the agent's own unprotected, non-default task branch, verify
+those eligibility facts and that it is not shared; if any is unknown, stop.
+After creation, verify the PR's repository identities, refs, and head SHA
+against the reviewed head. If the head drifted, stop and report. Base SHA
+advancement alone does not block this creation flow. For shared branches that others push to,
+require atomic expected head/base ref-and-SHA binding or an independently
+enforced creation freeze; otherwise stop unless the user explicitly authorizes
+moving refs.
 
 Use `gh pr create` only after complete MCP/native discovery confirms no exact
 PR-creation tool exists for the bound host/target; name the gap. Set
@@ -203,10 +172,8 @@ PR-creation tool exists for the bound host/target; name the gap. Set
 head/base, use `--head branch`; for a cross-repo head, use `--head owner:branch`
 only when preflight proves it unambiguously selects the full identity.
 Otherwise, use a route binding the full identity or stop. Never rely on
-post-creation checks to prevent misrouting. Afterward verify both repository
-identities, refs, and SHAs; a matching branch name is not identity.
-`git-publishing-safety` owns push authorization. On drift, stop and reapply
-affected gates.
+post-creation checks to prevent misrouting. `git-publishing-safety` owns push
+authorization.
 
 Before writing to an existing PR, compare its live base ref and head/base SHAs
 with target, authorization, review, and write-gate snapshots. On drift, stop

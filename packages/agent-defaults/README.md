@@ -148,7 +148,7 @@ the complete directory, including `references/`, into the consumer's
 `writing-voice` is the canonical authoring policy for chat and drafted
 artifacts. It defaults to the user's voice while preserving relevant evidence,
 rationale, and uncertainty. It owns template-aware validation detail and the
-final reader check; posting permission and conditional attribution remain in
+final reader check; posting permission and audience screening remain in
 the existing safeguard skills. The compact main skill is sufficient for routine
 writing. It infers three modes from the task and loads only the relevant guide:
 [proposal/discussion](.apm/skills/writing-voice/references/proposal-discussion.md)
