@@ -161,7 +161,8 @@ For a draft from the agent's own unprotected, non-default task branch, verify
 those eligibility facts and that it is not shared; if any is unknown, stop.
 After creation, verify the PR's repository identities, refs, and head SHA
 against the reviewed head. If the head drifted, stop and report. Base SHA
-advancement alone does not block this creation flow. For shared branches that others push to,
+advancement alone does not block this creation flow. For any other creation, including shared
+branches that others push to,
 require atomic expected head/base ref-and-SHA binding or an independently
 enforced creation freeze; otherwise stop unless the user explicitly authorizes
 moving refs.

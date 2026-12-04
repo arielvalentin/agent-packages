@@ -176,7 +176,7 @@ for rule in ("immediately before creation, verify the authorized base/head repos
              "after creation, verify the pr's repository identities, refs, and head sha",
              "if the head drifted, stop and report",
              "base sha advancement alone does not block this creation flow",
-             "for shared branches that others push to, require atomic expected head/base ref-and-sha binding",
+             "for any other creation, including shared branches that others push to, require atomic expected head/base ref-and-sha binding",
              "unless the user explicitly authorizes moving refs",
              "use `gh pr create` only after complete mcp/native discovery confirms no exact pr-creation tool exists for the bound host/target; name the gap",
              "set `--base branch` and `--repo` to the authorized base",
