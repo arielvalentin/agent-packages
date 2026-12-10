@@ -1,3 +1,8 @@
+## Task-branch sync
+
+Before collecting check evidence, sync your own eligible task branch with its base and remote under [git-publishing-safety](../../git-publishing-safety/SKILL.md).
+Stop and report conflicts you cannot confidently resolve within your task's changes; rerun applicable local gates before pushing.
+
 ## Draft-only approval exception
 
 Ready for review is not ready to merge. For an existing draft, evaluate this
@@ -80,11 +85,8 @@ These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
 ## Phase 4 — Monitor CI
 
-For an existing draft, apply the draft-only approval exception before waiting
-on required checks, treating a failed check as a fix candidate, or taking a
-blocked merge-state exit below. Continue to retrieve the complete check set;
-the exception changes only the draft gate, not evidence collection or merge
-readiness.
+After task-branch sync, apply the draft-only approval exception for an existing draft before waiting, fixing a failed check, or taking a blocked-state exit.
+It changes only the draft gate, not complete check collection or merge readiness.
 
 Use one monitoring owner per repository/PR/head. When monitoring is delegated,
 the designated owner handles CI and Copilot-review monitoring for that exact
@@ -241,10 +243,6 @@ requirement is verified false; if any is true or unknown, do not report ready.
 Other merge states do not pass the readiness gate.
 
 ### Blocked merge-state exits
-
-Merge state is a separate readiness requirement from CI and feedback:
-
-Keep your own [eligible task branch](../../git-publishing-safety/SKILL.md#publication-authorization) in sync with its base and remote without rewriting published history; stop on conflicts you cannot confidently resolve within your task's changes.
 
 | State | Bounded handling |
 |---|---|

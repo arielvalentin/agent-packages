@@ -1001,7 +1001,7 @@ for rule in (
     assert rule in draft_approval_exception, f"draft approval exception: missing boundary: {rule}"
 assert "[draft-only approval exception](readiness.md#draft-only-approval-exception) before Phase 4 waits, fixes, or blocked-state exits" in lifecycle_draft, \
     "the draft flow must classify approval-only blockers before waiting or fixing"
-assert "For an existing draft, apply the draft-only approval exception before waiting" in \
+assert "After task-branch sync, apply the draft-only approval exception for an existing draft before waiting, fixing a failed check, or taking a blocked-state exit." in \
     " ".join(lifecycle_readiness_text.split("## Phase 4 — Monitor CI", 1)[1].split()), \
     "Phase 4 must route draft-only approval checks before waits, fixes, and exits"
 blocked_row = next(line for line in lifecycle_readiness_text.splitlines()
