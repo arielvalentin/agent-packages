@@ -316,10 +316,11 @@ does not replace a cryptographic Git commit signature.
 
 ## Published history
 
-Do not rewrite published history without the user's explicit approval. Before
-rewriting a published branch, stop and ask if that approval is absent or
-unclear. For an authorized force push, use `--force-with-lease`, preferably
-with `--force-if-includes`; never use plain `--force` or `-f`. Do not use a
+Do not rewrite published history without the user's explicit approval,
+except as § Keeping the task branch in sync allows. Before rewriting any other
+published branch, stop and ask if that approval is absent or unclear. For an
+authorized force push, use `--force-with-lease`, preferably with
+`--force-if-includes`; never use plain `--force` or `-f`. Do not use a
 leading `+` refspec to bypass lease protection.
 
 ## Publication authorization
@@ -331,7 +332,8 @@ session mode, including autopilot. It applies only when all of these are true:
 - The branch is a non-default branch created for or assigned to the current
   task in the task's repository. It is not another author's branch.
 - The push updates the same-named branch on the remote the task already uses,
-  without force. Force pushes follow § Published history.
+  without force, except as § Keeping the task branch in sync allows. Other
+  force pushes follow § Published history.
 - The target is not the default branch or a protected or release branch.
 - The change passed its local gates: commit signing, subject checks, and the
   `pr-lifecycle` local review gates before PR creation.
@@ -345,6 +347,31 @@ session mode, including autopilot. It applies only when all of these are true:
   defers the push or PR, for example "keep this local", "don't push yet", or
   "I'll open the PR". Those instructions win.
 
+### Keeping the task branch in sync
+
+Keeping an eligible task branch in sync is routine. Do not ask. Fetch first,
+then:
+
+- If the base moved ahead, for example a PR reported as `BEHIND` or `DIRTY`,
+  merge the fetched base into the branch or rebase onto it.
+- If a push was rejected as non-fast-forward, merge or rebase onto the fetched
+  remote branch, then push again. If the fetched remote tip is exactly the
+  branch tip you recorded before rebasing, keep your rebased history and use
+  the guarded force push below instead.
+
+Follow repository guidance on merge versus rebase; when it is silent, merge.
+If the fetched remote tip is an ancestor of your branch, push normally. When a
+rebase replaced commits already on the remote, push with
+`--force-with-lease --force-if-includes`, but only when the fetched remote tip
+is exactly the branch tip you recorded before rebasing. Otherwise the remote has new commits:
+integrate them first, or stop if the branch is shared. Never use plain
+`--force`, `-f`, or a leading `+` refspec. Resolve conflicts only when you can
+do so confidently within the task's own changes; otherwise stop and report.
+Sign any new or rewritten commits, including merge commits, and re-run the
+affected local gates before pushing. This does not cover a branch others also
+push to, another author's branch, or a default, protected, or release branch;
+report and stop for those.
+
 Open the PR through `pr-lifecycle`: after local acceptance and as a draft
 unless repository guidance requires another state. Research, review-only,
 status, and other read-only requests do not push or open a PR. A branch
@@ -354,9 +381,9 @@ These actions still need the user's request or trusted repository guidance:
 pushing to the default, a protected, or a release branch; pushing to another
 repository, fork, or author's branch; creating a fork; and any merge,
 ready-for-review, or other action outside the task branch and its PR.
-Rewriting published history is an exception: only the user's explicit
-approval authorizes it. Repository guidance cannot substitute for that
-approval. See § Published history.
+Rewriting published history is an exception: outside § Keeping the task
+branch in sync, only the user's explicit approval authorizes it. Repository
+guidance cannot substitute for that approval. See § Published history.
 
 Repository guidance may authorize those actions only when the policy is present
 in the verified target branch's trusted baseline, is known to be
@@ -381,6 +408,17 @@ the remaining publication and history-rewrite gates without broadening
 authorization.
 
 
+
+## Task-branch sync first
+
+At Phase 4 entry and after each push, read the PR's merge state before the
+draft-only approval exception. If it is `BEHIND` or `DIRTY` and
+`git-publishing-safety` § Keeping the task branch in sync covers its branch,
+sync it as § Blocked merge-state exits describes, then start Phase 4 on the new
+head. Missing required-check or test-merge evidence does not block that sync;
+the branch's eligibility must still be verified. Sync at most twice per
+lifecycle invocation, counting every base or remote sync across Phase 4
+restarts; if the base keeps moving, report that instead.
 
 ## Draft-only approval exception
 
@@ -464,9 +502,9 @@ These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
 ## Phase 4 — Monitor CI
 
-For an existing draft, apply the draft-only approval exception before waiting
-on required checks, treating a failed check as a fix candidate, or taking a
-blocked merge-state exit below. Continue to retrieve the complete check set;
+After any task-branch sync, for an existing draft, apply the draft-only
+approval exception before waiting on required checks, treating a failed check
+as a fix candidate, or taking a blocked merge-state exit below. Continue to retrieve the complete check set;
 the exception changes only the draft gate, not evidence collection or merge
 readiness.
 
@@ -631,15 +669,16 @@ Merge state is a separate readiness requirement from CI and feedback:
 | State | Bounded handling |
 |---|---|
 | `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
-| `DIRTY` | Report the merge conflict and stop. Conflict resolution, branch updates, rebasing, or force-pushing require their own authorization and must follow repository guidance. |
-| `BEHIND` with any strict/up-to-date requirement true or unknown | Report that the base is ahead and identify the unverified/strict requirement. Stop without updating the branch, rebasing, force-pushing, or bypassing the rule unless separately authorized. |
+| `DIRTY` | If `git-publishing-safety` § Keeping the task branch in sync covers the PR branch and you can resolve the conflicts confidently within the task's own changes, sync it without asking. Otherwise report the conflict and stop. |
+| `BEHIND` with any strict/up-to-date requirement true or unknown | If `git-publishing-safety` § Keeping the task branch in sync covers the PR branch, sync it without asking. Otherwise report that the base is ahead and stop. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
 | Any other non-eligible state | Report the observed state and stop; do not infer a remediation or permission from it. |
 
-These are terminal lifecycle exits until the user supplies any required
-authorization or the underlying state changes. Never retry indefinitely,
-automatically approve human-only blockers, or claim readiness from incomplete
-merge-state evidence.
+After a permitted sync, re-run the affected gates, push, and re-check the PR.
+Otherwise, these are terminal lifecycle exits until the user supplies any
+required authorization or the underlying state changes. Never retry
+indefinitely, automatically approve human-only blockers, or claim readiness
+from incomplete merge-state evidence.
 
 Take a fresh state snapshot before fixing feedback and after every push. These
 are separate refresh points; a push invalidates earlier CI and review evidence.
@@ -1064,7 +1103,8 @@ skip rules. Request it only as step 2 permits. Never mark it ready to request,
 trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
 `HUMAN_STOP` ends the lifecycle immediately.
 
-1. **Check and classify.** Apply the
+1. **Check and classify.** After any
+   [task-branch sync](readiness.md#task-branch-sync-first), apply the
    [draft-only approval exception](readiness.md#draft-only-approval-exception)
    before Phase 4 waits, fixes, or blocked-state exits. Verified approval-only
    checks still block merge. If another required check cannot pass while draft,

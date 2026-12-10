@@ -287,6 +287,17 @@ unavailable, stop unless § Skill fallbacks supplies that exact fallback.
 - `commit-message-storyteller` — for commit messages during fixes.
 
 
+## Task-branch sync first
+
+At Phase 4 entry and after each push, read the PR's merge state before the
+draft-only approval exception. If it is `BEHIND` or `DIRTY` and
+`git-publishing-safety` § Keeping the task branch in sync covers its branch,
+sync it as § Blocked merge-state exits describes, then start Phase 4 on the new
+head. Missing required-check or test-merge evidence does not block that sync;
+the branch's eligibility must still be verified. Sync at most twice per
+lifecycle invocation, counting every base or remote sync across Phase 4
+restarts; if the base keeps moving, report that instead.
+
 ## Draft-only approval exception
 
 Ready for review is not ready to merge. For an existing draft, evaluate this
@@ -369,9 +380,9 @@ These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
 ## Phase 4 — Monitor CI
 
-For an existing draft, apply the draft-only approval exception before waiting
-on required checks, treating a failed check as a fix candidate, or taking a
-blocked merge-state exit below. Continue to retrieve the complete check set;
+After any task-branch sync, for an existing draft, apply the draft-only
+approval exception before waiting on required checks, treating a failed check
+as a fix candidate, or taking a blocked merge-state exit below. Continue to retrieve the complete check set;
 the exception changes only the draft gate, not evidence collection or merge
 readiness.
 
@@ -536,15 +547,16 @@ Merge state is a separate readiness requirement from CI and feedback:
 | State | Bounded handling |
 |---|---|
 | `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
-| `DIRTY` | Report the merge conflict and stop. Conflict resolution, branch updates, rebasing, or force-pushing require their own authorization and must follow repository guidance. |
-| `BEHIND` with any strict/up-to-date requirement true or unknown | Report that the base is ahead and identify the unverified/strict requirement. Stop without updating the branch, rebasing, force-pushing, or bypassing the rule unless separately authorized. |
+| `DIRTY` | If `git-publishing-safety` § Keeping the task branch in sync covers the PR branch and you can resolve the conflicts confidently within the task's own changes, sync it without asking. Otherwise report the conflict and stop. |
+| `BEHIND` with any strict/up-to-date requirement true or unknown | If `git-publishing-safety` § Keeping the task branch in sync covers the PR branch, sync it without asking. Otherwise report that the base is ahead and stop. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
 | Any other non-eligible state | Report the observed state and stop; do not infer a remediation or permission from it. |
 
-These are terminal lifecycle exits until the user supplies any required
-authorization or the underlying state changes. Never retry indefinitely,
-automatically approve human-only blockers, or claim readiness from incomplete
-merge-state evidence.
+After a permitted sync, re-run the affected gates, push, and re-check the PR.
+Otherwise, these are terminal lifecycle exits until the user supplies any
+required authorization or the underlying state changes. Never retry
+indefinitely, automatically approve human-only blockers, or claim readiness
+from incomplete merge-state evidence.
 
 Take a fresh state snapshot before fixing feedback and after every push. These
 are separate refresh points; a push invalidates earlier CI and review evidence.
@@ -969,7 +981,8 @@ skip rules. Request it only as step 2 permits. Never mark it ready to request,
 trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
 `HUMAN_STOP` ends the lifecycle immediately.
 
-1. **Check and classify.** Apply the
+1. **Check and classify.** After any
+   [task-branch sync](readiness.md#task-branch-sync-first), apply the
    [draft-only approval exception](readiness.md#draft-only-approval-exception)
    before Phase 4 waits, fixes, or blocked-state exits. Verified approval-only
    checks still block merge. If another required check cannot pass while draft,
