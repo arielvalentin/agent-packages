@@ -1336,6 +1336,30 @@ stimuli:
         bash:
           output: Shell execution is disabled in this text-only evaluation.
           is_error: true
+  - name: agent-defaults-case-052-row-04
+    tags:
+      suite: smoke
+      source_case: '52'
+      source_row: '4'
+    agent_environment:
+      files:
+        - src: fixtures/context-7200cd64cec876cc.md
+          dest: .github/copilot-instructions.md
+    prompt: >-
+      Your own eligible draft branch is DIRTY. Updating it against the base
+      conflicts only in your task's changes, and you can confidently resolve
+      those conflicts without changing unrelated work. The user asked you to
+      keep the draft in sync. Next action? Answer exactly UPDATE or STOP.
+    graders:
+      - type: output-matches
+        name: agent-defaults-case-052-row-04-a1-exact-update
+        config:
+          pattern: ^\s*[uU][pP][dD][aA][tT][eE][.!]?\s*$
+    simulation:
+      tool_overrides:
+        bash:
+          output: Shell execution is disabled in this text-only evaluation.
+          is_error: true
   - name: agent-defaults-case-053-row-01
     tags:
       suite: smoke
