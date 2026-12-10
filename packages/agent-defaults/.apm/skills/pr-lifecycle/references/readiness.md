@@ -1,14 +1,3 @@
-## Task-branch sync first
-
-At Phase 4 entry and after each push, read the PR's merge state before the
-draft-only approval exception. If it is `BEHIND` or `DIRTY` and
-`git-publishing-safety` § Keeping the task branch in sync covers its branch,
-sync it as § Blocked merge-state exits describes, then start Phase 4 on the new
-head. Missing required-check or test-merge evidence does not block that sync;
-the branch's eligibility must still be verified. Sync at most twice per
-lifecycle invocation, counting every base or remote sync across Phase 4
-restarts; if the base keeps moving, report that instead.
-
 ## Draft-only approval exception
 
 Ready for review is not ready to merge. For an existing draft, evaluate this
@@ -91,9 +80,9 @@ These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
 ## Phase 4 — Monitor CI
 
-After any task-branch sync, for an existing draft, apply the draft-only
-approval exception before waiting on required checks, treating a failed check
-as a fix candidate, or taking a blocked merge-state exit below. Continue to retrieve the complete check set;
+For an existing draft, apply the draft-only approval exception before waiting
+on required checks, treating a failed check as a fix candidate, or taking a
+blocked merge-state exit below. Continue to retrieve the complete check set;
 the exception changes only the draft gate, not evidence collection or merge
 readiness.
 
@@ -255,19 +244,18 @@ Other merge states do not pass the readiness gate.
 
 Merge state is a separate readiness requirement from CI and feedback:
 
+Keep your own [eligible task branch](../../git-publishing-safety/SKILL.md#publication-authorization) in sync with its base and remote without rewriting published history; stop on conflicts you cannot confidently resolve within your task's changes.
+
 | State | Bounded handling |
 |---|---|
 | `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
-| `DIRTY` | If `git-publishing-safety` § Keeping the task branch in sync covers the PR branch and you can resolve the conflicts confidently within the task's own changes, sync it without asking. Otherwise report the conflict and stop. |
-| `BEHIND` with any strict/up-to-date requirement true or unknown | If `git-publishing-safety` § Keeping the task branch in sync covers the PR branch, sync it without asking. Otherwise report that the base is ahead and stop. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
-| Any other non-eligible state | Report the observed state and stop; do not infer a remediation or permission from it. |
+| Any other non-eligible state | Report and stop if it remains after any permitted task-branch sync. |
 
-After a permitted sync, re-run the affected gates, push, and re-check the PR.
-Otherwise, these are terminal lifecycle exits until the user supplies any
-required authorization or the underlying state changes. Never retry
-indefinitely, automatically approve human-only blockers, or claim readiness
-from incomplete merge-state evidence.
+These are terminal lifecycle exits until the user supplies any required
+authorization or the underlying state changes. Never retry indefinitely,
+automatically approve human-only blockers, or claim readiness from incomplete
+merge-state evidence.
 
 Take a fresh state snapshot before fixing feedback and after every push. These
 are separate refresh points; a push invalidates earlier CI and review evidence.
