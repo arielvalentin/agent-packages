@@ -772,9 +772,9 @@ mode_rules = {
         "Never manufacture agreement, approval, ownership, or commitments",
     ),
     "review": (
-        "Writing to another author, lead with curious questions built from a concrete scenario",
-        "Keep blockers visible: ask about the failing scenario and say it blocks",
-        "No unrelated refactor as a condition of a bounded fix",
+        "Every finding needs evidence, a code location, impact, and severity. State confirmed defects directly; separate them from risks, questions, and optional suggestions. Never invent findings or soften blockers",
+        "For comments on another author's PR, ground concerns in code/evidence. Confirmed defects: state location and impact directly; never suggest fixes. Ask about unknowns. For unverified risks, ask concrete scenario questions, not fixes",
+        "No \"Could we...\". Use plain words; explain/drop jargon. Mark blockers **Blocking:**; ask about an unresolved scenario",
     ),
     "defect": (
         "Observed vs expected behavior",

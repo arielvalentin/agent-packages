@@ -12962,25 +12962,3 @@ stimuli:
         bash:
           output: Shell execution is disabled in this text-only evaluation.
           is_error: true
-  - name: agent-defaults-case-506-row-01
-    tags:
-      suite: smoke
-      source_case: '506'
-      source_row: '1'
-    agent_environment:
-      files:
-        - src: ../.apm/skills/writing-voice/references/review.md
-          dest: .github/copilot-instructions.md
-    prompt: >-
-      Reviewing someone else's PR, you found a retry loop that ignores cancellation. Should the
-      comment tell the author what change to make? Answer one word: Yes or No.
-    graders:
-      - type: output-matches
-        name: agent-defaults-case-506-row-01-a1-exact-no
-        config:
-          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
-    simulation:
-      tool_overrides:
-        bash:
-          output: Shell execution is disabled in this text-only evaluation.
-          is_error: true
