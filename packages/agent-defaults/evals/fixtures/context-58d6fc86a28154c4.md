@@ -132,7 +132,7 @@ Use `writing-voice` for the permitted review or private summary. Compile
 steps 3-7 with the following relevant content, not forced section headings:
 
 1. Problem/outcome summary and whether the change achieves it.
-2. Findings ordered by severity: blocking, warning, informational.
+2. Questions ordered by severity, each from a concrete failing scenario.
 3. System-impact concerns.
 4. Documentation gaps only when supported by repository evidence.
 5. Tooling limitations.

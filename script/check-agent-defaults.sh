@@ -772,8 +772,8 @@ mode_rules = {
         "Never manufacture agreement, approval, ownership, or commitments",
     ),
     "review": (
-        "Findings first: evidence/location and behavioral or maintenance consequence",
-        "Preserve severity/scope: required changes, open questions, optional nonblocking suggestions",
+        "Writing to another author, lead with curious questions built from a concrete scenario",
+        "Keep blockers visible: ask about the failing scenario and say it blocks",
         "No unrelated refactor as a condition of a bounded fix",
     ),
     "defect": (
