@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.14.0...agent-defaults-v0.14.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* let agents sync their own task branch without asking ([#153](https://github.com/arielvalentin/agent-packages/issues/153)) ([dbbb24d](https://github.com/arielvalentin/agent-packages/commit/dbbb24d6a043acecb2052551756bf06586b682a1))
+
 ## [0.14.0](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.13.1...agent-defaults-v0.14.0) (2026-12-04)
 
 
