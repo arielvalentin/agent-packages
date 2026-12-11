@@ -907,7 +907,7 @@ for rule in ("Use `human-interaction-safeguard` for authoritative retrieval, com
              "Only after every relevant chain is fully retrieved and classifies as `AUTOMATION_FLOW`"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing Phase 6 routing contract: {rule}"
-for rule in ("`BLOCKED`", "`DIRTY`", "`UNKNOWN`", "strict/up-to-date requirement"):
+for rule in ("`BLOCKED`", "`UNKNOWN`"):
     assert rule in lifecycle_contract, f"pr-lifecycle: missing merge-state exit: {rule}"
 lifecycle_root_text = (skills / "pr-lifecycle/SKILL.md").read_text()
 lifecycle_readiness_text = (skills / "pr-lifecycle/references/readiness.md").read_text()
@@ -1001,7 +1001,7 @@ for rule in (
     assert rule in draft_approval_exception, f"draft approval exception: missing boundary: {rule}"
 assert "[draft-only approval exception](readiness.md#draft-only-approval-exception) before Phase 4 waits, fixes, or blocked-state exits" in lifecycle_draft, \
     "the draft flow must classify approval-only blockers before waiting or fixing"
-assert "For an existing draft, apply the draft-only approval exception before waiting" in \
+assert "After task-branch sync, apply the draft-only approval exception for an existing draft before waiting, fixing a failed check, or taking a blocked-state exit." in \
     " ".join(lifecycle_readiness_text.split("## Phase 4 — Monitor CI", 1)[1].split()), \
     "Phase 4 must route draft-only approval checks before waits, fixes, and exits"
 blocked_row = next(line for line in lifecycle_readiness_text.splitlines()
