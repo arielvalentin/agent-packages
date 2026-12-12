@@ -6,7 +6,7 @@
     "test:dependencies": "node --test script/check-npm-dependencies.test.js script/dispatch-dependabot-baseline.test.js script/validate-native-evals.test.js script/vally-output.test.js script/native-eval-graders.test.js"
   },
   "devDependencies": {
-    "@microsoft/vally-cli": "0.21.0",
+    "@microsoft/vally-cli": "0.22.0",
     "js-yaml": "^5.5.1"
   },
   "engines": {
