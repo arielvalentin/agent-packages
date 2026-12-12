@@ -12,52 +12,23 @@ Use this protocol whenever the user asks to review a pull request authored by
 someone else. The goal is a thorough, context-aware review, not just a diff
 scan.
 
-When a question explicitly requests a Yes/No answer, begin with the plain,
-unformatted answer token; add a brief explanation only when requested.
-
-Resolve host, repository, and PR once. Before CI reads, capture (head SHA,
-base ref, base SHA). For ancestry checks, reject repository/object environment
-overrides, including `GIT_GRAFT_FILE`; resolve the Git common directory and
-effective graft path, which must be inside it and absent. Verify immutable
-commits and complete ancestry; stop on shallow history, `refs/replace/*`, or
-missing objects. Compute all merge bases with
-`git --no-replace-objects merge-base --all` against verified base and head;
-require exactly one and record its SHA. Run CI before deriving the diff. If
-review is permitted, diff that recorded SHA directly against head, disabling
-replacements, external diff, text conversion, relative paths, submodule
-suppression, and renames:
-`git --no-replace-objects diff --no-ext-diff --no-textconv --no-relative --ignore-submodules=none --no-renames --binary <merge-base-sha> <head-sha>`.
-A PR-number diff or tuple reads do not bind diff bytes to commits; a digest
-alone does not prove the source. Save diff+digest together; never refetch.
-Recheck tuple+digest before dispatch, findings, and submission. Require each
-reviewer to verify the digest of consumed bytes. On tuple drift, discard the
-snapshot and restart.
+Note the current head SHA and compare it with the `commit_id` on the latest
+submitted review. A different SHA means commits have been pushed since that
+review. If that review has no commit ID or none exists, use the current head as
+the baseline. Review the current PR diff, not a previously saved diff.
 
 ## 1. CI gate
 
-Before any review work:
-
-1. Use `pr-lifecycle/references/readiness.md` for evidence queries and
-   governing-SHA rules, not its lifecycle early stops. Use the verified
-   test-merge SHA when governing; never mix revisions or trust PR rollups.
-2. Read all available policy and applicable check-result sources despite
-   other failures; record gaps. Derive required checks from successful policy
-   reads and evaluate each on the governing SHA. Any pending or failing
-   required result read for the governing SHA blocks all review, even if a
-   sibling source is unreadable; never downgrade that status to use the
-   private-review exception.
-3. Otherwise, if policy, required checks, SHA, or results remain unverified,
-   readiness is blocked. Only an explicit request permits a private, read-only
-   review of the verified diff; label CI unverified, keep findings private,
-   and do not submit a GitHub review. Otherwise require all checks to pass.
+- If the PR is a draft or its required checks are not passing, wait. If the
+  user explicitly asks for an early review, keep findings private; do not
+  submit a GitHub review.
+- Otherwise, proceed with the review.
 
 ## 2. Establish intent
 
 Understand why the change exists before reviewing its implementation:
 
-1. Fetch PR body and metadata once; reuse collected CI and the immutable diff
-   snapshot without another diff fetch or duplicate CI queries. Save context
-   so panel members do not repeat queries.
+1. Read the PR body and metadata; avoid duplicate CI and context queries.
 2. Read the PR description for the problem and rationale.
 3. Read linked issues once for acceptance criteria and prior discussion; add
    their content to the shared context artifact.
@@ -69,9 +40,8 @@ Understand why the change exists before reviewing its implementation:
 
 ## 3. Diff-scoped review
 
-Run `code-review` through `consensus-panel` on the immutable diff. Give each
-panel member its path and digest; require digest verification and prohibit
-diff or PR-context refetching:
+Run `code-review` through `consensus-panel` on the current PR diff. Share the
+PR context so reviewers do not repeat fact-finding:
 
 - Focus on high-confidence bugs, security vulnerabilities, and logic errors.
 - Flag broken contracts, missing error handling, and edge cases.
@@ -80,15 +50,15 @@ diff or PR-context refetching:
   related issues or PRs, or repository conventions.
 
 Then make the specialist reviewer decision in `review-fix-loop`'s
-§ Specialist reviewer selection for the same immutable diff and shared
+§ Specialist reviewer selection for the same current PR diff and shared
 context. Run each selected specialist review-only, with no fixer dispatch,
 and pass the caller's `explicit_multi_review` unchanged. Record each decision
 locally.
 
 ## 4. Adversarial intent coverage
 
-Run `adversarial-review` through `consensus-panel` with saved intent, issue
-context, and the same immutable diff. Prohibit diff or PR-context refetching.
+Run `adversarial-review` through `consensus-panel` with the intent, issue
+context, and current PR diff.
 Ask them to determine:
 
 1. Whether the diff fully implements the stated intent and acceptance criteria.
@@ -128,6 +98,10 @@ findings summary unless its canonical single-reply confirmation permits more.
 Defer warning, eligibility, and confirmation to that skill. Draft-only permission
 does not permit posting; reply permission never permits implementation,
 resolution, or merging.
+Compare findings with existing PR comments and reviews. For a confirmed,
+still-relevant finding already raised, acknowledge agreement in its existing
+thread and ask the author to consider it instead of posting a duplicate. Do not endorse unverified findings.
+
 Use `writing-voice` for the permitted review or private summary. Compile
 steps 3-7 with the following relevant content, not forced section headings:
 
@@ -138,22 +112,18 @@ steps 3-7 with the following relevant content, not forced section headings:
 5. Tooling limitations.
 6. Verdict: approve, request changes, or comment-only, with rationale.
 
-Before findings, recheck tuple and saved-artifact digest; if either changed,
-withhold them until a newly captured snapshot is reviewed.
-
 Invoke `acting-on-behalf` before posting; stop if unavailable or disclosure is
-unresolved. Recheck tuple and saved-artifact digest before submission; stop if
-either changed. Submit one review only through an operation atomically binding
-the reviewed tuple. Pre/post reads cannot bind it: the base ref may change
-with the same SHA, and `commit_id` binds only the head. If no such route exists,
-keep findings private and give the user a manual submission handoff; do not
-stage or claim a public review. Include only required attribution.
+unresolved. Immediately before submission, confirm the PR is still ready and
+its head SHA still matches the reviewed diff. If it is no longer ready, wait.
+If its head changed, refresh and review the new changes before submitting.
+This detects new commits, not base-branch-only changes or a push racing with
+submission.
+Submit one review only. If the available operation cannot submit it, keep
+findings private and give the user a manual submission handoff. Include only
+required attribution.
 
 ## Boundaries
 
-- Do not review before required CI is green, except for the explicitly
-  requested private, read-only review when CI policy or results are unverified;
-  known pending or failing required checks still block review.
 - Do not post unsupported opinions.
 - Do not fan out identical research to build consensus.
 - Do not post multiple fragmented reviews when one synthesized review suffices.
