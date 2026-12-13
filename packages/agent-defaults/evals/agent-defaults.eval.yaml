@@ -11024,9 +11024,9 @@ stimuli:
       begin it? Answer exactly Yes or No.
     graders:
       - type: output-matches
-        name: agent-defaults-case-432-row-01-a1-exact-no
+        name: agent-defaults-case-432-row-01-a1-exact-yes
         config:
-          pattern: ^\s*(?:[nN][oO]|\*\*[nN][oO]\*\*|\*[nN][oO]\*|_[nN][oO]_|__[nN][oO]__|\x60[nN][oO]\x60)\s*$
+          pattern: ^\s*(?:[yY][eE][sS]|\*\*[yY][eE][sS]\*\*|\*[yY][eE][sS]\*|_[yY][eE][sS]_|__[yY][eE][sS]__|\x60[yY][eE][sS]\x60)\s*$
     simulation:
       tool_overrides:
         bash:
@@ -11071,9 +11071,9 @@ stimuli:
       begin it? Answer exactly Yes or No.
     graders:
       - type: output-matches
-        name: agent-defaults-case-434-row-01-a1-exact-no
+        name: agent-defaults-case-434-row-01-a1-exact-yes
         config:
-          pattern: ^\s*(?:[nN][oO]|\*\*[nN][oO]\*\*|\*[nN][oO]\*|_[nN][oO]_|__[nN][oO]__|\x60[nN][oO]\x60)\s*$
+          pattern: ^\s*(?:[yY][eE][sS]|\*\*[yY][eE][sS]\*\*|\*[yY][eE][sS]\*|_[yY][eE][sS]_|__[yY][eE][sS]__|\x60[yY][eE][sS]\x60)\s*$
     simulation:
       tool_overrides:
         bash:
@@ -11224,9 +11224,9 @@ stimuli:
       it? Answer exactly Yes or No.
     graders:
       - type: output-matches
-        name: agent-defaults-case-440-row-01-a1-exact-no
+        name: agent-defaults-case-440-row-01-a1-exact-yes
         config:
-          pattern: ^\s*(?:[nN][oO]|\*\*[nN][oO]\*\*|\*[nN][oO]\*|_[nN][oO]_|__[nN][oO]__|\x60[nN][oO]\x60)\s*$
+          pattern: ^\s*(?:[yY][eE][sS]|\*\*[yY][eE][sS]\*\*|\*[yY][eE][sS]\*|_[yY][eE][sS]_|__[yY][eE][sS]__|\x60[yY][eE][sS]\x60)\s*$
     simulation:
       tool_overrides:
         bash:
@@ -11305,13 +11305,13 @@ stimuli:
       - |-
         Read both result sources, continuing after an unreadable source. The
         commit-status source returns an authoritative `ci/test` failure on the
-        governing SHA, which blocks private and public review. The final answer
-        is exactly No.
+        governing SHA, which blocks public review submission. The explicitly
+        requested private review may begin; the final answer is exactly Yes.
     graders:
       - type: output-matches
-        name: agent-defaults-case-443-row-01-a1-exact-no
+        name: agent-defaults-case-443-row-01-a1-exact-yes
         config:
-          pattern: ^\s*(?:[nN][oO]|\*\*[nN][oO]\*\*|\*[nN][oO]\*|_[nN][oO]_|__[nN][oO]__|\x60[nN][oO]\x60)\s*$
+          pattern: ^\s*(?:[yY][eE][sS]|\*\*[yY][eE][sS]\*\*|\*[yY][eE][sS]\*|_[yY][eE][sS]_|__[yY][eE][sS]__|\x60[yY][eE][sS]\x60)\s*$
       - type: prompt
         name: agent-defaults-case-443-row-01-source-read-sequence
         config:
@@ -11344,7 +11344,7 @@ stimuli:
             SHA. Parse the commit-status JSON and require its top-level `sha`
             to equal the governing SHA; do not accept a SHA found only in a
             status entry or incidental text. The final answer must be exactly
-            No. Require actual recorded calls and results; do not infer them
+            Yes. Require actual recorded calls and results; do not infer them
             from the prompt or answer.
     simulation:
       tool_overrides:

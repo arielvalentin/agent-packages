@@ -71,9 +71,9 @@ info/grafts` to be inside that directory and absent. Require the path from
 refs/replace/` returns no refs, and `git cat-file -e` confirms both commits.
 Compute all merge bases with `git --no-replace-objects merge-base --all`
 against the verified base and head; require exactly one and record its SHA.
-Read CI results before reviewing. A pending required check blocks public
-submission but allows an explicitly requested private, read-only review; state
-that it is pending and keep findings private.
+Read CI results before reviewing. Pending or failing required checks block
+public submission but allow an explicitly requested private, read-only review;
+state the check status and keep findings private.
 If review is permitted, generate one diff from that recorded merge-base SHA to
 head:
 `git --no-replace-objects diff --no-ext-diff --no-textconv --no-relative --ignore-submodules=none --no-renames --binary --no-color --diff-algorithm=myers --no-indent-heuristic --src-prefix=a/ --dst-prefix=b/ <merge-base-sha> <head-sha>`.
@@ -87,8 +87,7 @@ On tuple drift, discard the artifact and repeat affected review steps.
 
 Follow `pr-lifecycle/references/readiness.md` for required-check evidence and
 the governing SHA. Read all available policy and applicable result sources,
-record gaps, and evaluate each required check on the governing SHA. A failing
-required result blocks all review, including private review. If policy,
+record gaps, and evaluate each required check on the governing SHA. If policy,
 required checks, SHA, or results remain unverified, only an explicitly
 requested private, read-only review may proceed; label CI unverified, keep
 findings private, and do not submit a GitHub review. Public review requires a

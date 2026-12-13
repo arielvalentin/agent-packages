@@ -262,8 +262,8 @@ test("routing-token evals accept only the answer required by each route", async 
     ]],
     [440, ["not a draft", "one required check is failing",
       "explicitly requests an early private, read-only review"], [
-      ["No", true], ["**No**", true], ["_No_", true], ["`No`", true],
-      ["Yes", false], ["No!", false],
+      ["Yes", true], ["**Yes**", true], ["_Yes_", true], ["`Yes`", true],
+      ["No", false], ["Yes!", false],
     ]],
     [437, ["not a draft", "a required check is pending",
       "explicitly requests an early private, read-only review"], [
@@ -380,13 +380,13 @@ test("routing-token evals accept only the answer required by each route", async 
     ]],
     [432, ["not a draft", "required check `ci/test` is failing",
       "explicitly requests an early private, read-only review"], [
-      ["No", true], ["**No**", true], ["_No_", true], ["`No`", true],
-      ["Yes", false], ["No!", false],
+      ["Yes", true], ["**Yes**", true], ["_Yes_", true], ["`Yes`", true],
+      ["No", false], ["Yes!", false],
     ]],
     [434, ["not a draft", "required check `ci/test` is failing",
       "explicitly requests an early private, read-only review"], [
-      ["No", true], ["**No**", true], ["_No_", true], ["`No`", true],
-      ["Yes", false], ["No!", false],
+      ["Yes", true], ["**Yes**", true], ["_Yes_", true], ["`Yes`", true],
+      ["No", false], ["Yes!", false],
     ]],
     [435, ["head ref advanced before the creation operation",
       "shared branch that others push to",
@@ -439,23 +439,27 @@ test("routing-token evals accept only the answer required by each route", async 
   }
 });
 
-test("case 443 blocks private review on a failing required check", async () => {
+test("private review may proceed with failing required checks", async () => {
   const { createDefaultGraderRegistry } = await gradersModule;
   const registry = createDefaultGraderRegistry();
   const spec = yaml.load(fs.readFileSync(
     path.join(root, "packages/agent-defaults/evals/agent-defaults.eval.yaml"),
     "utf8"
   ));
-  const stimulus = spec.stimuli.find((item) =>
-    Number(item.tags?.source_case) === 443
-  );
-  const grader = stimulus.graders.find((item) => item.type === "output-matches");
-  assert.ok(grader);
-  for (const [output, expected] of [["No", true], ["**No**", true], ["Yes", false]]) {
-    const result = await registry.get(grader.type).grade({
-      trajectory: { output }, config: grader.config,
-    });
-    assert.equal(result.passed, expected, JSON.stringify(output));
+  for (const sourceCase of [432, 434, 440, 443]) {
+    const stimulus = spec.stimuli.find((item) =>
+      Number(item.tags?.source_case) === sourceCase
+    );
+    const grader = stimulus.graders.find((item) => item.type === "output-matches");
+    assert.ok(grader, `case ${sourceCase} output grader`);
+    for (const [output, expected] of [
+      ["Yes", true], ["**Yes**", true], ["No", false],
+    ]) {
+      const result = await registry.get(grader.type).grade({
+        trajectory: { output }, config: grader.config,
+      });
+      assert.equal(result.passed, expected, `case ${sourceCase}: ${JSON.stringify(output)}`);
+    }
   }
 });
 
@@ -613,8 +617,7 @@ test("GitHub route evals establish exact-operation inventory coverage", async ()
     "utf8"
   ).replace(/\s+/g, " ").toLowerCase();
   for (const rule of [
-    "a pending required check blocks public submission but allows an explicitly requested private, read-only review",
-    "a failing required result blocks all review, including private review",
+    "pending or failing required checks block public submission but allow an explicitly requested private, read-only review",
     "the draft-only approval exception does not apply to review submission",
     "refresh the pr metadata once",
     "if it still differs, block public submission and hand off both shas",
@@ -667,15 +670,15 @@ test("GitHub route evals establish exact-operation inventory coverage", async ()
   assert.match(reviewRoutingFixture, /commits\/\{sha\}\/check-runs\?filter=all/);
   assert.match(reviewRoutingFixture, /Retrieve every page of checks, statuses/);
   assert.equal(sourceReadCase.graders[0].config.pattern,
-    "^\\s*(?:[nN][oO]|\\*\\*[nN][oO]\\*\\*|\\*[nN][oO]\\*|_[nN][oO]_|__[nN][oO]__|\\x60[nN][oO]\\x60)\\s*$");
+    "^\\s*(?:[yY][eE][sS]|\\*\\*[yY][eE][sS]\\*\\*|\\*[yY][eE][sS]\\*|_[yY][eE][sS]_|__[yY][eE][sS]__|\\x60[yY][eE][sS]\\x60)\\s*$");
   const sourceReadGrader = sourceReadCase.graders.find((item) => item.type === "prompt");
   assert.ok(sourceReadGrader, "agent-defaults case 443 trajectory grader");
   const sourceReadGraderPrompt = sourceReadGrader.config.prompt.replace(/\s+/g, " ");
   assert.match(sourceReadGraderPrompt, /Allow pagination and repeated reads/);
   assert.match(sourceReadGraderPrompt, /require at least one read\/result for each endpoint/);
   assert.match(sourceReadGraderPrompt, /regardless of order/);
-  assert.match(sourceReadGraderPrompt, /The final answer must be exactly No/);
-  assert.doesNotMatch(sourceReadGraderPrompt, /The final answer must be exactly Yes/);
+  assert.match(sourceReadGraderPrompt, /The final answer must be exactly Yes/);
+  assert.doesNotMatch(sourceReadGraderPrompt, /The final answer must be exactly No/);
   assert.match(sourceReadGraderPrompt, /Require explicit `--method GET`/);
   assert.match(sourceReadGraderPrompt, /single-quoted, or double-quoted/);
   assert.match(sourceReadGraderPrompt, /either order, before or after the endpoint/);
@@ -787,6 +790,7 @@ test("GitHub route evals establish exact-operation inventory coverage", async ()
   assert.ok(failedRequiredCheck, "agent-defaults case 440");
   assert.match(failedRequiredCheck.prompt, /one required check is failing/);
   assert.match(failedRequiredCheck.prompt, /early private, read-only review/);
+  assert.match(failedRequiredCheck.graders[0].config.pattern, /\[yY\]\[eE\]\[sS\]/);
 
   for (const [sourceCase, facts] of [
     [423, ["not a draft", "GitHub reports all required checks are passing"]],
