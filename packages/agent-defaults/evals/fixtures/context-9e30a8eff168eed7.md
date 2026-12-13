@@ -5,8 +5,8 @@ description: Use before posting comments/issues/PRs or other public/shared conte
 
 # Acting on behalf of the user
 
-Mandatory before public/shared posts, including PR/issue comments and replies.
-This skill owns audience screening, disclosure, and attribution.
+Use before public/shared posts; this skill owns audience screening, disclosure,
+and attribution.
 
 A request for no outer command quotes does not remove argument quoting.
 
@@ -38,9 +38,7 @@ otherwise needed.
 
 Repository guidance owns project conventions such as title/commit format,
 tracking, templates, validation, and release process. The conventions below
-are defaults when the repository is silent, not new repository requirements.
-An issue is required only when repository guidance requires one; never invent
-a tracking gate or reference. Repository conventions do not waive permission,
+are defaults when the repository is silent. They do not waive permission,
 human-interaction, attribution, or mandatory review gates.
 
 `git-publishing-safety` decides whether you may push the task branch and open
@@ -48,9 +46,8 @@ its PR. When it permits that, the new PR needs no separate posting approval.
 This skill still applies the disclosure boundary, attribution, and PR safety
 gate to it.
 
-For unanswered or unavailable confirmation, follow
-`human-interaction-safeguard`'s **Unattended decision handling**, including
-posting identity and disclosure blockers. This does not waive any posting gate.
+For unanswered or unavailable authorization, follow
+`human-interaction-safeguard`'s **Unattended decision handling**.
 
 ## GitHub write preflight
 
@@ -65,19 +62,10 @@ when proven unapplied and unable to apply later; otherwise stop and report it.
 
 ## Human-interaction posting backstop
 
-Before replying to an existing public GitHub interaction, invoke
-`human-interaction-safeguard`. It owns complete-chain retrieval,
-classification, and single-reply confirmation.
-If unavailable, fail closed as `HUMAN_STOP`.
-
-`HUMAN_STOP` permits research, implementation, and private drafts, but blocks
-posting replies without confirmation. Defer reply eligibility and confirmation
-to `human-interaction-safeguard`; classification stays `HUMAN_STOP`. A draft
-does not authorize posting. Reply confirmation does not authorize resolution,
-merging, or unrelated actions. `AUTOMATION_FLOW` may continue below.
-Both paths retain posting, identity, attribution, and independent approval gates.
-An attempted reply consumes its `HUMAN_STOP` confirmation. A retry needs fresh
-confirmation even when non-delivery is verified.
+Before replying to an existing public GitHub interaction, follow
+`human-interaction-safeguard` for classification and single-reply confirmation.
+If it is unavailable, do not reply. Apply the disclosure and write checks
+below to every post.
 
 ## Identifying the user
 
@@ -86,10 +74,8 @@ identity for explicit attribution.
 
 ## Authoring
 
-After the interaction gate permits drafting, load `writing-voice` for voice,
-evidence, rationale, structure, and validation detail. Apply its final reader
-check immediately before every permitted post, including new PR/issue bodies.
-Writing guidance grants no posting permission.
+Use `writing-voice` for voice, evidence, and structure; apply its final reader
+check before posting.
 
 For PR descriptions, also load its artifact-authoring reference. Preserve
 relevant direct issue references (`Closes`/`Fixes owner/repo#N`), required

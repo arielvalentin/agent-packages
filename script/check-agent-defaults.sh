@@ -847,7 +847,7 @@ for path in writers:
     assert "direct user chat only" not in text, f"{path}: voice excludes artifacts"
     assert "Do not apply to drafted artifacts" not in text, f"{path}: voice excludes artifacts"
 acting = " ".join((skills / "acting-on-behalf/SKILL.md").read_text().split())
-assert "Apply its final reader check immediately before every permitted post" in acting
+assert "apply its final reader check before posting" in acting
 assert 'include a compact "Evidence" section' not in acting, "forced evidence boilerplate"
 assert "documented absence of issue tracking when repository guidance requires it" in acting, \
     "acting-on-behalf: unqualified missing-tracking boilerplate"

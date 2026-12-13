@@ -317,10 +317,10 @@ for downstream in "$acting" "$feedback" "$lifecycle_feedback"; do
     'single-reply|one described reply|one clear user confirmation'
   require "$downstream" "confirmation policy routing" 'confirmation'
 done
-require "$acting" "posting backstop defers to canonical policy" \
-  'Defer reply eligibility and confirmation to `human-interaction-safeguard`'
-require "$acting" "HUMAN_STOP permits drafts but requires posting confirmation" \
-  '`HUMAN_STOP` permits research, implementation, and private drafts, but blocks posting replies without confirmation'
+require "$acting" "reply backstop delegates to canonical policy" \
+  'follow `human-interaction-safeguard` for classification and (single-reply )?confirmation'
+require "$acting" "reply safety does not gate independent work" \
+  'If it is unavailable, do not reply. Apply the disclosure and write checks below to every post'
 require "$feedback" "human reply confirmation" \
   'Follow `human-interaction-safeguard` for single-reply confirmation before posting a reply'
 require "$feedback" "feedback chain taint deferral" \
