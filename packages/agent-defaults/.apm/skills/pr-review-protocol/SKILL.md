@@ -28,15 +28,13 @@ the baseline. Review the current PR diff, not a previously saved diff.
 
 Understand why the change exists before reviewing its implementation:
 
-1. Read the PR body and metadata; avoid duplicate CI and context queries.
-2. Read the PR description for the problem and rationale.
-3. Read linked issues once for acceptance criteria and prior discussion; add
+1. Read the PR body and metadata for the problem and rationale.
+2. Read linked issues once for acceptance criteria and prior discussion; add
    their content to the shared context artifact.
-4. If the changed area is unfamiliar, dispatch one well-scoped `research`
+3. If the changed area is unfamiliar, dispatch one well-scoped `research`
    agent per source to find related files, prior changes, and architectural
    patterns. Do not duplicate identical research for consensus.
-5. If the intent remains unclear, treat that as review feedback.
-6. Summarize the intent; use it to anchor the rest of the review.
+4. Summarize the intent to anchor the review. If unclear, treat that as feedback.
 
 ## 3. Diff-scoped review
 
@@ -66,23 +64,12 @@ Ask them to determine:
    behavior are incomplete.
 3. Whether shared code, defaults, or public API contracts could regress.
 
-## 5. System impact
+## 5. Impact
 
-Assess beyond changed lines: **blast radius** (shared libraries, middleware,
-infrastructure, consumers); **performance** (hot paths, N+1, memory, scaling);
-**observability** (metrics, logs, traces, alerts, SLOs); **data/schema**
-(migrations, compatibility, integrity); **deployment** (flags, phased rollout,
-coordination). Escalate small changes affecting high-impact areas. Use any
-`perf-reviewer` result from §3; do not dispatch it again here.
+Assess relevant system and documentation impacts beyond the changed lines.
+Use any `perf-reviewer` result from §3; do not dispatch it again here.
 
-## 6. Documentation impact
-
-Search relevant docs (README, `docs/`, wiki links, diagrams, referenced images).
-If impacted docs are not updated and no follow-up task is linked, ask whether
-they will be updated and identify affected files. If none are found, do not
-add generic documentation feedback.
-
-## 7. Tooling coverage
+## 6. Tooling coverage
 
 Check reviewer/tool coverage for the diff's languages and frameworks. Disclose
 gaps that may hide language-specific idiom or safety issues and tell the user
@@ -90,27 +77,19 @@ which limitations affect this review. Report a specialist selected in §3 that
 could not run as `unavailable`; never claim it ran. Suggest a known tool or reviewer.
 Do not claim comprehensive coverage without adequate tooling.
 
-## 8. Post one review
+## 7. Post one review
 
-Apply `human-interaction-safeguard` before drafting or posting a public review;
-if unavailable, fail closed as `HUMAN_STOP`. On `HUMAN_STOP`, give only a private
-findings summary unless its canonical single-reply confirmation permits more.
-Defer warning, eligibility, and confirmation to that skill. Draft-only permission
-does not permit posting; reply permission never permits implementation,
-resolution, or merging.
+Draft feedback without a reply gate. Before replying to an existing comment,
+apply `human-interaction-safeguard`; if unavailable, fail closed as `HUMAN_STOP`
+for replies. A draft does not permit posting; reply permission never permits
+resolution or merging.
 Compare findings with existing PR comments and reviews. For a confirmed,
 still-relevant finding already raised, acknowledge agreement in its existing
 thread and ask the author to consider it instead of posting a duplicate. Do not endorse unverified findings.
 
-Use `writing-voice` for the permitted review or private summary. Compile
-steps 3-7 with the following relevant content, not forced section headings:
-
-1. Problem/outcome summary and whether the change achieves it.
-2. Evidence-backed findings: blocking, warning, informational order; comments follow writing-voice.
-3. System-impact concerns.
-4. Documentation gaps only when supported by repository evidence.
-5. Tooling limitations.
-6. Verdict: approve, request changes, or comment-only, with rationale.
+Use `writing-voice` review mode for the permitted review or private summary.
+Summarize the outcome, evidence-backed findings, relevant impacts and
+limitations, and verdict.
 
 Invoke `acting-on-behalf` before posting; stop if unavailable or disclosure is
 unresolved. Immediately before submission, confirm the PR is still ready and
@@ -121,9 +100,3 @@ submission.
 Submit one review only. If the available operation cannot submit it, keep
 findings private and give the user a manual submission handoff. Include only
 required attribution.
-
-## Boundaries
-
-- Do not post unsupported opinions.
-- Do not fan out identical research to build consensus.
-- Do not post multiple fragmented reviews when one synthesized review suffices.

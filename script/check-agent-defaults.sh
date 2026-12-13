@@ -772,9 +772,11 @@ mode_rules = {
         "Never manufacture agreement, approval, ownership, or commitments",
     ),
     "review": (
-        "Every finding needs evidence, a code location, impact, and severity. State confirmed defects directly; separate them from risks, questions, and optional suggestions. Never invent findings or soften blockers",
-        "For comments on another author's PR, ground concerns in code/evidence. Confirmed defects: state location and impact directly; never suggest fixes. Ask about unknowns. For unverified risks, ask concrete scenario questions, not fixes",
-        "No \"Could we...\". Use plain words; explain/drop jargon. Mark blockers **Blocking:**; ask about an unresolved scenario",
+        "Every finding needs evidence, a code location, impact, and severity. In private summaries, state confirmed defects directly and distinguish risks, questions, and optional suggestions. Never invent findings or soften blockers",
+        "For comments on a human's PR, use a curious, respectful tone and ground concerns in code/evidence",
+        "Ask about the reasoning behind departures from standards or idioms",
+        "Distinguish confirmed impact from unknowns and mark blockers **Blocking:**",
+        "For agent- or bot-authored changes, give direct, actionable feedback. If authorship is unclear, use the human approach",
     ),
     "defect": (
         "Observed vs expected behavior",
@@ -826,7 +828,7 @@ for rule in (
     "not an exhaustive reading or statistically representative sample",
     "No private examples or raw corpus belong here",
     "Synthetic examples live with the relevant",
-    "They grant no permission to draft or post on `HUMAN_STOP`",
+    "They grant no permission to post on `HUMAN_STOP`",
     "Reading a historical thread for research is not a request to draft a reply to it",
     "do not infer human authorship from an account name, a date range, or an absence of AI disclosure",
 ):
@@ -898,13 +900,12 @@ lifecycle_contract = " ".join(
 for rule in ("explicit_multi_review` JSON boolean",
              "Pass them as `accepted_findings`",
              "must perform the required post-fix review",
-             "stop the entire current PR lifecycle",
-             "This stricter lifecycle rule takes precedence"):
+             "Feedback may be researched, fixed, and drafted for the user without this gate"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing caller/stop contract: {rule}"
 for rule in ("Use `human-interaction-safeguard` for authoritative retrieval, complete pagination, actor classification",
-             "`AUTOMATION_FLOW` routes to `pr-feedback-review`",
-             "Only after every relevant chain is fully retrieved and classifies as `AUTOMATION_FLOW`"):
+             "Supported findings may enter `review-fix-loop` without reply classification",
+             "Posting a reply requires canonical single-reply confirmation"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing Phase 6 routing contract: {rule}"
 for rule in ("`BLOCKED`", "`UNKNOWN`"):
@@ -1083,7 +1084,7 @@ for rule in ("if the pr is a draft or its required checks are not passing, wait"
              "immediately before submission, confirm the pr is still ready",
              "if its head changed, refresh and review the new changes before submitting",
              "this detects new commits, not base-branch-only changes or a push racing with submission",
-             "apply `human-interaction-safeguard` before drafting or posting a public review",
+             "before replying to an existing comment, apply `human-interaction-safeguard`",
              "invoke `acting-on-behalf` before posting",
              "keep findings private and give the user a manual submission handoff"):
     assert rule in protocol_policy, f"pr-review-protocol: missing CI or atomic-binding boundary: {rule}"

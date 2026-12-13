@@ -31,10 +31,10 @@ readiness evidence.
 - Written communication: `writing-voice` owns authoring, evidence, and the final
   reader check. Preserve required repository formats.
 - Existing public GitHub interactions: apply `human-interaction-safeguard`
-  before research, implementation, drafting, posting, or resolution from the
-  interaction. If unavailable, fail closed as `HUMAN_STOP`. It owns actor and
-  complete-chain classification and single-reply confirmation; writing never
-  overrides it.
+  before posting a reply. Research, implementation, and private drafts do not
+  require this gate. If unavailable, fail closed as `HUMAN_STOP` for replies.
+  It owns actor and complete-chain classification and single-reply confirmation;
+  writing never overrides it.
 - Authorization questions in any workflow: load `human-interaction-safeguard`
   for its canonical **Unattended decision handling** when confirmation is
   unanswered or unavailable. This reporting rule grants no authorization.

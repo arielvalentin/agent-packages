@@ -228,7 +228,7 @@ an unclear cause, report the blocker and stop without changing code. After a
 permitted fix, re-run the affected gates, push the fix, and re-check the PR.
 Use only check evidence as input to this path; do not use PR comments or review
 feedback to select a required-check fix. The later feedback-routing pass still
-applies `HUMAN_STOP` before any feedback action and stops the lifecycle.
+applies `HUMAN_STOP` before posting a human-thread reply.
 
 Compare current results on the selected SHA with the complete policy-derived
 required-check set. Optional check failures do not trigger implementation;
@@ -277,8 +277,7 @@ revision as checked.
 Retrieve and classify the complete feedback surfaces listed in Phase 6 using
 `human-interaction-safeguard`; do not run Phase 7's repeated snapshot sequence
 here. This feedback-routing pass never replies, resolves, or dispatches a
-feedback fix. If any feedback is `HUMAN_STOP`, return control to the user
-immediately. If actionable feedback is found on an existing draft, route it
+feedback fix. If actionable feedback is found on an existing draft, route it
 to Phase 6 now; after each permitted fix or push, restart Phase 4 and retrieve
 and classify feedback again. For a non-draft PR, queue actionable feedback for
 Phase 6 after Phase 5. Do not use this read as readiness evidence. Otherwise,
@@ -419,9 +418,9 @@ feedback; do not accept the candidate or count a timeout for the stale head.
 - For a bounded, read-only wait for a single Copilot review, use
   `wait-for-copilot-code-review` when available.
 - Phase 5 is only a bounded review wait. Queue findings for Phase 6, which must
-  retrieve the complete conversation and apply `human-interaction-safeguard`
-  before any action. A `HUMAN_STOP` classification ends the lifecycle and
-  returns control to the user.
+  apply `human-interaction-safeguard` before replying. `HUMAN_STOP` requires
+  confirmation before posting a reply,
+  but does not stop research, fixes, or private drafts.
 - If no findings or timeout: proceed.
 - If repo doesn't use Copilot review: skip and note.
   This must be established by explicit repository guidance; absence of a

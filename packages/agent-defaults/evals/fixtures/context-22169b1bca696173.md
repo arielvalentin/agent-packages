@@ -65,18 +65,16 @@ when proven unapplied and unable to apply later; otherwise stop and report it.
 
 ## Human-interaction posting backstop
 
-Before drafting, posting, replying to, or resolving an existing public GitHub
-interaction, invoke `human-interaction-safeguard`, including for new top-level
-comments or reviews on existing public PRs/issues. It owns complete-chain
-retrieval, classification, warnings, and single-reply confirmation.
+Before replying to an existing public GitHub interaction, invoke
+`human-interaction-safeguard`. It owns complete-chain retrieval,
+classification, and single-reply confirmation.
 If unavailable, fail closed as `HUMAN_STOP`.
 
-`HUMAN_STOP` blocks drafting, replies, and resolution by default. Only
-`human-interaction-safeguard` can authorize composing and sending one described
-reply. Defer eligibility and confirmation to it; classification stays
-`HUMAN_STOP`. A draft-only request authorizes drafting only; posting still needs
-separate approval. Reply confirmation does not authorize resolution, merging,
-implementation, or unrelated actions. `AUTOMATION_FLOW` may continue below.
+`HUMAN_STOP` permits research, implementation, and private drafts, but blocks
+posting replies without confirmation. Defer reply eligibility and confirmation
+to `human-interaction-safeguard`; classification stays `HUMAN_STOP`. A draft
+does not authorize posting. Reply confirmation does not authorize resolution,
+merging, or unrelated actions. `AUTOMATION_FLOW` may continue below.
 Both paths retain posting, identity, attribution, and independent approval gates.
 An attempted reply consumes its `HUMAN_STOP` confirmation. A retry needs fresh
 confirmation even when non-delivery is verified.
