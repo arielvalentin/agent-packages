@@ -197,9 +197,10 @@ here, and use this package's version intentionally.
 ## Safeguards
 
 `human-interaction-safeguard` owns actor and conversation-chain classification
-for existing public GitHub interactions. REST App metadata takes precedence;
-otherwise REST and GraphQL User types are `HUMAN_STOP`, while other or unknown
-types are `AUTOMATION_FLOW`. Every item in a complete conversation chain must
+for existing public GitHub interactions. REST App metadata or an explicit
+AI-use indication selects `AUTOMATION_FLOW`; otherwise REST and GraphQL User
+types are `HUMAN_STOP`, while other or unknown types are `AUTOMATION_FLOW`.
+Every item in a complete conversation chain must
 classify as `AUTOMATION_FLOW` before an automated reply. It does not
 correlate identities or infer actor type from login text.
 `acting-on-behalf` remains the posting and attribution backstop.

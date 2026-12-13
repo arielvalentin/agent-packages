@@ -54,8 +54,9 @@ assert_eq() {
   fi
 }
 
+# Fixtures supply the semantic disclosure decision; they do not parse comment text.
 classify_rest() {
-  jq -r 'if (.performed_via_github_app? != null)
+  jq -r 'if (.performed_via_github_app? != null) or (.ai_use_indication == true)
     then "AUTOMATION_FLOW"
     elif (.user.type? == "User")
     then "HUMAN_STOP"
@@ -64,7 +65,9 @@ classify_rest() {
 }
 
 classify_graphql() {
-  jq -r 'if (.author.__typename? == "User")
+  jq -r 'if (.ai_use_indication == true)
+    then "AUTOMATION_FLOW"
+    elif (.author.__typename? == "User")
     then "HUMAN_STOP"
     else "AUTOMATION_FLOW"
     end'
@@ -82,11 +85,11 @@ classify_chain() {
   printf '%s' "$input" | jq -r '
     def automated:
       if .surface == "graphql"
-      then .author.__typename? != "User"
+      then ((.ai_use_indication == true) or (.author.__typename? != "User"))
       elif (.surface == "pr_review_comment")
         or (.surface == "pr_review")
         or (.surface == "issue_or_pr_comment")
-      then ((.performed_via_github_app? != null) or (.user.type? != "User"))
+      then ((.performed_via_github_app? != null) or (.ai_use_indication == true) or (.user.type? != "User"))
       else false
       end;
     if (.retrieval_complete != true)
@@ -153,13 +156,17 @@ require "$policy" "REST Bot/App classification" \
 require "$policy" "REST App metadata presence and value" \
   'original presence and value of `performed_via_github_app`'
 require "$policy" "ordered login-blind REST algorithm" \
-  'ordered classification algorithm.{0,100}Discard `\.user\.login` completely.{0,140}performed_via_github_app.{0,140}\.user\.type == "User".{0,100}Else select `AUTOMATION_FLOW`'
+  'ordered classification algorithm.{0,100}Discard `\.user\.login` completely.{0,140}performed_via_github_app.{0,180}AI-use indication.{0,140}\.user\.type == "User".{0,100}Else select `AUTOMATION_FLOW`'
 require "$policy" "bot-like login cannot alter actor type" \
   'A familiar bot-like login cannot change that field'
 require "$policy" "GraphQL Bot classification" \
   'Every other type, including `Bot`, `Mannequin`, null or missing.{0,40}`AUTOMATION_FLOW`'
 require "$policy" "GraphQL User classification" \
   'author\.__typename == "User".{0,30}`HUMAN_STOP`'
+require "$policy" "explicit AI-use classification" \
+  'explicit indication.{0,140}AI-assisted.{0,140}AUTOMATION_FLOW'
+require "$policy" "disclosures are not proof or posting permission" \
+  'not proof of authorship.{0,180}not posting permission'
 require "$policy" "login is never actor evidence" \
   'Login is never classification evidence'
 require "$policy" "REST and GraphQL remain independent" \
@@ -356,6 +363,9 @@ assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"user":{"login":"octocat","type":"User"},"performed_via_github_app":null}' | classify_rest)" \
   "REST User metadata"
 assert_eq "AUTOMATION_FLOW" \
+  "$(printf '%s' '{"user":{"type":"User"},"ai_use_indication":true}' | classify_rest)" \
+  "REST User with AI-use indication"
+assert_eq "AUTOMATION_FLOW" \
   "$(printf '%s' '{}' | classify_rest)" \
   "REST unknown actor"
 assert_eq "AUTOMATION_FLOW" \
@@ -374,6 +384,9 @@ assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"author":{"__typename":"User","login":"helper[bot]"}}' | classify_graphql)" \
   "GraphQL User metadata"
 assert_eq "AUTOMATION_FLOW" \
+  "$(printf '%s' '{"author":{"__typename":"User"},"ai_use_indication":true}' | classify_graphql)" \
+  "GraphQL User with AI-use indication"
+assert_eq "AUTOMATION_FLOW" \
   "$(printf '%s' '{"author":null}' | classify_graphql)" \
   "GraphQL unknown actor"
 assert_eq "AUTOMATION_FLOW" \
@@ -388,6 +401,15 @@ assert_eq "AUTOMATION_FLOW" \
 assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"pr_review_comment","user":{"type":"User"}},{"surface":"graphql","author":{"__typename":"Bot"}}]}' | classify_chain)" \
   "human response taints mixed chain"
+assert_eq "AUTOMATION_FLOW" \
+  "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"graphql","author":{"__typename":"User"},"ai_use_indication":true}]}' | classify_chain)" \
+  "AI-use indication permits complete single-comment chain"
+assert_eq "HUMAN_STOP" \
+  "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"graphql","author":{"__typename":"User"},"ai_use_indication":true},{"surface":"graphql","author":{"__typename":"User"}}]}' | classify_chain)" \
+  "undisclosed human reply taints AI-assisted chain"
+assert_eq "HUMAN_STOP" \
+  "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":false,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"graphql","author":{"__typename":"User"},"ai_use_indication":true}]}' | classify_chain)" \
+  "AI-use indication cannot override incomplete retrieval"
 assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"issue_or_pr_comment","user":{"type":"User"},"performed_via_github_app":{"id":1}},{"surface":"graphql","author":{"__typename":"User"}}]}' | classify_chain)" \
   "GraphQL User taints chain despite REST App attribution"
