@@ -196,21 +196,15 @@ here, and use this package's version intentionally.
 
 ## Safeguards
 
-`human-interaction-safeguard` owns actor and conversation-chain classification
-for existing public GitHub interactions. REST App metadata or an explicit
-AI-use indication selects `AUTOMATION_FLOW`; otherwise REST and GraphQL User
-types are `HUMAN_STOP`, while other or unknown types are `AUTOMATION_FLOW`.
-Every item in a complete conversation chain must
-classify as `AUTOMATION_FLOW` before an automated reply. It does not
-correlate identities or infer actor type from login text.
-`acting-on-behalf` remains the posting and attribution backstop.
+`human-interaction-safeguard` classifies complete chains. REST App metadata,
+Bot actors, and explicit AI-use notices select `AUTOMATION_FLOW`; User,
+unknown, missing, and other actors select `HUMAN_STOP`. Automated replies
+require every chain item to qualify. Login never overrides actor type; actor
+identities are not correlated. `acting-on-behalf` remains the posting backstop.
 
-For a verified human interaction, the agent may investigate, implement, and
-draft a reply privately. Posting a reply requires confirmation for that
-specific reply. `AUTOMATION_FLOW` interactions use normal flows without this
-human confirmation. Reply permission does not authorize resolution, merging,
-or unrelated work. Incomplete
-retrieval cannot be overridden. See the
+For `HUMAN_STOP`, research, implementation, and private drafts may continue.
+Posting one described reply needs confirmation, which never permits resolution
+or merging. Incomplete retrieval cannot be overridden. See the
 [canonical confirmation policy](.apm/skills/human-interaction-safeguard/SKILL.md#single-reply-confirmation).
 
 Approval applies only to the described reply target, topic, and scope. The

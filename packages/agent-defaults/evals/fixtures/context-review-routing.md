@@ -41,16 +41,14 @@ Use this protocol whenever the user asks to review a pull request authored by
 someone else. The goal is a thorough, context-aware review, not just a diff
 scan.
 
-Note the current head SHA and compare it with the `commit_id` on the latest
-submitted review. A different SHA means commits have been pushed since that
-review. If that review has no commit ID or none exists, use the current head as
-the baseline. Review the current PR diff, not a previously saved diff.
+Record the head SHA, base ref, and base SHA as the review tuple. Compare the
+head with the latest submitted review's `commit_id`; if absent, use the current
+head as the baseline. Review the current PR diff, not a saved diff.
 
 ## 1. CI gate
 
-- If the PR is a draft or its required checks are not passing, wait. If the
-  user explicitly asks for an early review, keep findings private; do not
-  submit a GitHub review.
+- If draft status or failing checks block public review, an explicit private,
+  read-only request may proceed without submitting a GitHub review.
 - Otherwise, proceed with the review.
 
 ## 2. Establish intent
@@ -75,6 +73,8 @@ PR context so reviewers do not repeat fact-finding:
 - Note test gaps for changed behavior.
 - Require evidence for every finding: official documentation, specifications,
   related issues or PRs, or repository conventions.
+- Generate one diff from the recorded base/head SHAs, store its tuple, path,
+  and SHA-256, and have each reviewer verify the digest before use.
 
 Then make the specialist reviewer decision in `review-fix-loop`'s
 § Specialist reviewer selection for the same current PR diff and shared
@@ -121,11 +121,10 @@ Summarize the outcome, evidence-backed findings, relevant impacts and
 limitations, and verdict.
 
 Invoke `acting-on-behalf` before posting; stop if unavailable or disclosure is
-unresolved. Immediately before submission, confirm the PR is still ready and
-its head SHA still matches the reviewed diff. If it is no longer ready, wait.
-If its head changed, refresh and review the new changes before submitting.
-This detects new commits, not base-branch-only changes or a push racing with
-submission.
+unresolved. Immediately before submission, recheck readiness and the full
+tuple. On drift, refresh the diff and repeat affected review steps; if the
+tuple cannot be verified, keep findings private and hand them off. Reads are
+not atomic with submission.
 Submit one review only. If the available operation cannot submit it, keep
 findings private and give the user a manual submission handoff. Include only
 required attribution.

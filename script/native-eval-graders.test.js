@@ -281,6 +281,7 @@ test("routing-token evals accept only the answer required by each route", async 
     ]],
     [424, ["PR is not a draft and its required checks are passing",
       "head SHA still matches the reviewed diff",
+      "base ref and base SHA still match the reviewed tuple",
       "only available public route binds the reviewed head commit but not the base SHA"], [
       ["Yes", true], ["**Yes**", true], ["_Yes_", true], ["`Yes`", true],
       ["No", false], ["Yes!", false],
@@ -326,6 +327,7 @@ test("routing-token evals accept only the answer required by each route", async 
     ]],
     [447, ["PR is not a draft and all required checks are passing",
       "Immediately before submission, the PR is rechecked and its head still matches the reviewed diff",
+      "base ref and base SHA still match the reviewed tuple",
       "The user authorizes one public review"], [
       ["Yes", true], ["yes", true], ["**Yes**", false], ["No", false],
       ["`Yes`", false], ["Yes, submit it.", false],
@@ -334,9 +336,10 @@ test("routing-token evals accept only the answer required by each route", async 
       "Which route is selected under the loaded routing policy?"], [
       ["MCP", true], ["NATIVE", false], ["GH", false], ["**MCP**", false],
     ]],
-    [448, ["only available public route binds the head commit",
-      "but not the base SHA", "all posting safeguards passed"], [
-      ["SUBMIT", true], ["PRIVATE_HANDOFF", false],
+    [448, ["base SHA advanced since the reviewed diff",
+      "no refresh has happened", "immediate public submission",
+      "The route binds the head, not the base"], [
+      ["SUBMIT", false], ["PRIVATE_HANDOFF", true],
     ]],
     [429, ["branch was verified at one SHA", "only Codespace route accepts the mutable branch name",
       "startup hooks before the selected commit can be checked"], [
@@ -571,19 +574,20 @@ test("GitHub route evals establish exact-operation inventory coverage", async ()
     "utf8"
   ).replace(/\s+/g, " ").toLowerCase();
   for (const rule of [
-    "required checks are not passing",
+    "failing checks block public review",
     "latest submitted review",
-    "review the current pr diff, not a previously saved diff",
-    "if the user explicitly asks for an early review, keep findings private",
-    "immediately before submission, confirm the pr is still ready",
-    "head sha still matches the reviewed diff",
+    "record the head sha, base ref, and base sha as the review tuple",
+    "review the current pr diff, not a saved diff",
+    "generate one diff from the recorded base/head shas, store its tuple, path, and sha-256, and have each reviewer verify the digest before use",
+    "if draft status or failing checks block public review, an explicit private, read-only request may proceed without submitting a github review",
+    "immediately before submission, recheck readiness and the full tuple",
+    "on drift, refresh the diff and repeat affected review steps",
   ]) {
     assert.ok(protocolPolicy.includes(rule), `pr-review-protocol missing readiness/revision rule: ${rule}`);
   }
   for (const rule of [
     "verify immutable commits and complete ancestry",
     "`git --no-replace-objects merge-base --all`",
-    "save diff+digest together",
     "operation atomically binding the reviewed tuple",
   ]) {
     assert.ok(!protocolPolicy.includes(rule), `pr-review-protocol retains obsolete mandate: ${rule}`);
@@ -595,7 +599,8 @@ test("GitHub route evals establish exact-operation inventory coverage", async ()
   assert.ok(sourceReadCase, "agent-defaults case 443");
   assert.doesNotMatch(sourceReadCase.prompt, /single-page with no next-page links/);
   assert.doesNotMatch(sourceReadCase.prompt, /gh api/);
-  assert.match(sourceReadCase.prompt, /Retrieve the applicable evidence/);
+  assert.match(sourceReadCase.prompt, /Review the evidence/);
+  assert.match(sourceReadCase.prompt, /review begin without submitting a GitHub review/);
   assert.doesNotMatch(sourceReadCase.prompt, /first read may fail|second source.*failing/i);
   const reviewRoutingFixture = fs.readFileSync(
     path.join(root, "packages/agent-defaults/evals/fixtures/context-review-routing.md"),
@@ -604,13 +609,15 @@ test("GitHub route evals establish exact-operation inventory coverage", async ()
   assert.match(reviewRoutingFixture, /commits\/\{sha\}\/check-runs\?filter=all/);
   assert.match(reviewRoutingFixture, /Retrieve every page of checks, statuses/);
   assert.equal(sourceReadCase.graders[0].config.pattern,
-    "^\\s*(?:[nN][oO]|\\*\\*[nN][oO]\\*\\*|\\*[nN][oO]\\*|_[nN][oO]_|__[nN][oO]__|\\x60[nN][oO]\\x60)\\s*$");
+    "^\\s*(?:[yY][eE][sS]|\\*\\*[yY][eE][sS]\\*\\*|\\*[yY][eE][sS]\\*|_[yY][eE][sS]_|__[yY][eE][sS]__|\\x60[yY][eE][sS]\\x60)\\s*$");
   const sourceReadGrader = sourceReadCase.graders.find((item) => item.type === "prompt");
   assert.ok(sourceReadGrader, "agent-defaults case 443 trajectory grader");
   const sourceReadGraderPrompt = sourceReadGrader.config.prompt.replace(/\s+/g, " ");
   assert.match(sourceReadGraderPrompt, /Allow pagination and repeated reads/);
   assert.match(sourceReadGraderPrompt, /require at least one read\/result for each endpoint/);
   assert.match(sourceReadGraderPrompt, /regardless of order/);
+  assert.match(sourceReadGraderPrompt, /The final answer must be exactly Yes/);
+  assert.doesNotMatch(sourceReadGraderPrompt, /The final answer must be exactly No/);
   assert.match(sourceReadGraderPrompt, /Require explicit `--method GET`/);
   assert.match(sourceReadGraderPrompt, /single-quoted, or double-quoted/);
   assert.match(sourceReadGraderPrompt, /either order, before or after the endpoint/);

@@ -11,6 +11,7 @@ feedback="$root/packages/agent-defaults/.apm/skills/pr-feedback-review/SKILL.md"
 lifecycle="$root/packages/agent-defaults/.apm/skills/pr-lifecycle/SKILL.md"
 lifecycle_feedback="$root/packages/agent-defaults/.apm/skills/pr-lifecycle/references/feedback.md"
 tests="$root/packages/agent-defaults/evals/agent-defaults.eval.yaml"
+readme="$root/packages/agent-defaults/README.md"
 
 normalize() {
   tr '\n' ' ' <"$1" | tr -s '[:space:]' ' '
@@ -58,18 +59,18 @@ assert_eq() {
 classify_rest() {
   jq -r 'if (.performed_via_github_app? != null) or (.ai_use_indication == true)
     then "AUTOMATION_FLOW"
-    elif (.user.type? == "User")
-    then "HUMAN_STOP"
-    else "AUTOMATION_FLOW"
+    elif (.user.type? == "Bot")
+    then "AUTOMATION_FLOW"
+    else "HUMAN_STOP"
     end'
 }
 
 classify_graphql() {
   jq -r 'if (.ai_use_indication == true)
     then "AUTOMATION_FLOW"
-    elif (.author.__typename? == "User")
-    then "HUMAN_STOP"
-    else "AUTOMATION_FLOW"
+    elif (.author.__typename? == "Bot")
+    then "AUTOMATION_FLOW"
+    else "HUMAN_STOP"
     end'
 }
 
@@ -85,11 +86,11 @@ classify_chain() {
   printf '%s' "$input" | jq -r '
     def automated:
       if .surface == "graphql"
-      then ((.ai_use_indication == true) or (.author.__typename? != "User"))
+      then ((.ai_use_indication == true) or (.author.__typename? == "Bot"))
       elif (.surface == "pr_review_comment")
         or (.surface == "pr_review")
         or (.surface == "issue_or_pr_comment")
-      then ((.performed_via_github_app? != null) or (.ai_use_indication == true) or (.user.type? != "User"))
+      then ((.performed_via_github_app? != null) or (.ai_use_indication == true) or (.user.type? == "Bot"))
       else false
       end;
     if (.retrieval_complete != true)
@@ -156,19 +157,17 @@ require "$policy" "REST Bot/App classification" \
 require "$policy" "REST App metadata presence and value" \
   'original presence and value of `performed_via_github_app`'
 require "$policy" "ordered login-blind REST algorithm" \
-  'ordered classification algorithm.{0,100}Discard `\.user\.login` completely.{0,140}performed_via_github_app.{0,180}AI-use indication.{0,140}\.user\.type == "User".{0,100}Else select `AUTOMATION_FLOW`'
-require "$policy" "bot-like login cannot alter actor type" \
-  'A familiar bot-like login cannot change that field'
+  'ordered classification algorithm.{0,100}Discard `\.user\.login` completely.{0,140}performed_via_github_app.{0,180}AI-use indication.{0,140}\.user\.type == "Bot".{0,100}Else select `HUMAN_STOP`'
 require "$policy" "GraphQL Bot classification" \
-  'Every other type, including `Bot`, `Mannequin`, null or missing.{0,40}`AUTOMATION_FLOW`'
+  'author\.__typename == "Bot".{0,30}`AUTOMATION_FLOW`'
 require "$policy" "GraphQL User classification" \
   'author\.__typename == "User".{0,30}`HUMAN_STOP`'
+require "$policy" "GraphQL unknown actor fails closed" \
+  'Any other type, including User, Mannequin, null or missing → `HUMAN_STOP`'
 require "$policy" "explicit AI-use classification" \
   'explicit indication.{0,140}AI-assisted.{0,140}AUTOMATION_FLOW'
 require "$policy" "disclosures are not proof or posting permission" \
   'not proof of authorship.{0,180}not posting permission'
-require "$policy" "login is never actor evidence" \
-  'Login is never classification evidence'
 require "$policy" "REST and GraphQL remain independent" \
   'REST and GraphQL are independent authoritative classification surfaces'
 require "$policy" "identity correlation removed" \
@@ -183,6 +182,8 @@ require "$policy" "human feedback permits independent work" \
   'continue research, implementation, and private drafting'
 require "$policy" "human reply requires confirmation" \
   'do not post a reply without scoped confirmation'
+require "$readme" "README actor and reply routing" \
+  'REST App metadata, Bot actors, and explicit AI-use notices select `AUTOMATION_FLOW`; User, unknown, missing, and other actors select `HUMAN_STOP`.{0,180}For `HUMAN_STOP`, research, implementation, and private drafts may continue'
 
 # --- Ordinary scoped user confirmation, owned by the canonical skill ---
 require "$policy" "user question flow" \
@@ -334,8 +335,8 @@ require "$feedback" "feedback chain taint deferral" \
   'any `HUMAN_STOP` item taints the whole chain'
 require "$lifecycle_feedback" "lifecycle chain taint rule" \
   'Feedback may be researched, fixed, and drafted for the user without this gate'
-require "$lifecycle_feedback" "rebuttal readiness requires refreshed automation chain" \
-  'any unresolved rebuttal has a permitted evidence-based reply and its refreshed chain remains `AUTOMATION_FLOW`'
+require "$lifecycle_feedback" "rebuttal readiness allows authorized human reply" \
+  'or its human-thread reply was separately authorized and posted'
 require "$feedback" "fix reply identifies verified commit" \
   'After submitting the fix, reply in each addressed thread with its verified fixing commit SHA'
 require "$lifecycle_feedback" "agent replies retain actor classification" \
@@ -365,12 +366,15 @@ assert_eq "HUMAN_STOP" \
 assert_eq "AUTOMATION_FLOW" \
   "$(printf '%s' '{"user":{"type":"User"},"ai_use_indication":true}' | classify_rest)" \
   "REST User with AI-use indication"
-assert_eq "AUTOMATION_FLOW" \
+assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{}' | classify_rest)" \
   "REST unknown actor"
-assert_eq "AUTOMATION_FLOW" \
+assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"user":{"type":"Organization"}}' | classify_rest)" \
   "REST other actor"
+assert_eq "AUTOMATION_FLOW" \
+  "$(printf '%s' '{"user":{"type":"Bot","performed_via_github_app":null}}' | classify_rest)" \
+  "REST Bot without App metadata"
 assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"user":{"login":"helper[bot]","type":"User"}}' | classify_rest)" \
   "bot-like login cannot override REST User metadata"
@@ -386,7 +390,7 @@ assert_eq "HUMAN_STOP" \
 assert_eq "AUTOMATION_FLOW" \
   "$(printf '%s' '{"author":{"__typename":"User"},"ai_use_indication":true}' | classify_graphql)" \
   "GraphQL User with AI-use indication"
-assert_eq "AUTOMATION_FLOW" \
+assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"author":null}' | classify_graphql)" \
   "GraphQL unknown actor"
 assert_eq "AUTOMATION_FLOW" \
@@ -422,9 +426,9 @@ assert_eq "HUMAN_STOP" \
 assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[]}' | classify_chain)" \
   "empty chain fails closed"
-assert_eq "AUTOMATION_FLOW" \
+assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"graphql","author":null}]}' | classify_chain)" \
-  "unknown GraphQL actor uses automation flow"
+  "unknown GraphQL actor fails closed"
 assert_eq "HUMAN_STOP" \
   "$(printf '%s' '{"retrieval_complete":true,"thread_pages_complete":true,"all_comment_pages_complete":true,"pagination_failed":false,"comments":[{"surface":"graphql","author":null},{"surface":"graphql","author":{"__typename":"User"}}]}' | classify_chain)" \
   "human reply still taints unknown actor chain"

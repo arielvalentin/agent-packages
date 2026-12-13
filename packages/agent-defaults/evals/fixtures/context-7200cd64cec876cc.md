@@ -1013,7 +1013,7 @@ report ready after 10 iterations.
 
 | Condition | Action |
 |-----------|--------|
-| Two consecutive fresh snapshots agree: PR open and non-draft; all required checks pass on the selected SHA; the pre-merge eval check passes or has a user waiver; Copilot review matches that head or is skipped/timed out; no actionable or unresolved clarification remains; any unresolved rebuttal has a permitted evidence-based reply and its refreshed chain remains `AUTOMATION_FLOW`; `mergeStateStatus=CLEAN` or eligible `UNSTABLE`, or `BEHIND` with every applicable strict/up-to-date requirement verified false | Notify user: ready to merge |
+| Two consecutive fresh snapshots agree: PR open/non-draft; required checks pass on the selected SHA; pre-merge eval passes or has a user waiver; Copilot review is current-head, skipped, or timed out; no actionable request or clarification remains; unresolved rebuttals have permitted evidence-based replies and refreshed `AUTOMATION_FLOW` chains, or a separately authorized and posted `HUMAN_STOP` reply; `mergeStateStatus` is `CLEAN`, eligible `UNSTABLE`, or `BEHIND` with all applicable strict/up-to-date requirements verified false | Notify user: ready to merge |
 | Head changed or required-check evidence is stale | Rerun Phase 4/5 for the current head; revalidate earlier findings against the current diff; do not report ready |
 | Required CI is still pending after the bounded wait | Report pending checks and stop; do not report ready |
 | Phase 5 wait for current head is still active and no current-head review has appeared | Continue the bounded wait; do not report ready |

@@ -75,11 +75,8 @@ For each REST item, apply this ordered classification algorithm:
 1. Discard `.user.login` completely; it is not a classification input.
 2. If `.performed_via_github_app` is non-null, select `AUTOMATION_FLOW`.
 3. Else if the comment has the AI-use indication above, select `AUTOMATION_FLOW`.
-4. Else if `.user.type == "User"` exactly, select `HUMAN_STOP`.
-5. Else select `AUTOMATION_FLOW`, including missing or unknown author types.
-
-Agents must not inspect `.user.login` to override or reconsider any step in
-this algorithm.
+4. Else if `.user.type == "Bot"` exactly, select `AUTOMATION_FLOW`.
+5. Else select `HUMAN_STOP`; the actor type is not verified as automation.
 
 For example,
 `{"user":{"login":"dependabot[bot]","type":"User"},"performed_via_github_app":null}`
@@ -152,11 +149,8 @@ thread page before classifying or posting a reply.
 For each completely retrieved GraphQL comment:
 
 - A comment with the AI-use indication above → `AUTOMATION_FLOW`.
-- Otherwise, `author.__typename == "User"` → `HUMAN_STOP`.
-- Every other type, including `Bot`, `Mannequin`, null or missing →
-  `AUTOMATION_FLOW`.
-
-Login is never classification evidence.
+- Otherwise, `author.__typename == "Bot"` → `AUTOMATION_FLOW`.
+- Any other type, including User, Mannequin, null or missing → `HUMAN_STOP`.
 
 REST and GraphQL are independent authoritative classification surfaces.
 Classify each retrieved item from its own actor metadata. Do not correlate
@@ -195,10 +189,11 @@ remain subject to their own permissions.
 | Explicit AI-use indication for the comment | `AUTOMATION_FLOW` |
 | REST `user.type == "User"` without that indication | `HUMAN_STOP` |
 | GraphQL `author.__typename == "User"` without that indication | `HUMAN_STOP` |
-| Unknown, missing, ambiguous, other, or unverified actor type | `AUTOMATION_FLOW` |
+| Unknown, missing, ambiguous, other, or unverified actor type | `HUMAN_STOP` |
 
 REST Bot/App metadata and GraphQL Bot metadata are conclusive: they are not
-unknown and must select `AUTOMATION_FLOW`, never `HUMAN_STOP`.
+unknown and select `AUTOMATION_FLOW`. Missing or other actor types do not
+establish automation and select `HUMAN_STOP`.
 
 ## HUMAN_STOP
 
@@ -219,7 +214,7 @@ reply. Do not offer an override for incomplete retrieval.
 ## Single-reply confirmation
 
 First verify complete retrieval. Incomplete retrieval and failed pagination
-are non-overridable. Only a human or mixed human/automation chain is eligible;
+are non-overridable. Only a completely retrieved `HUMAN_STOP` chain is eligible;
 its classification stays `HUMAN_STOP`.
 
 Describe the reply's target, topic, and scope before accepting approval.

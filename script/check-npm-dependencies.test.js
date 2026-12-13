@@ -669,10 +669,9 @@ test("normalized literal graders preserve source replacement semantics", () => {
     },
     {
       index: 330,
-      expected: "AUTOMATION_FLOW",
-      markers: "*`",
-      normalize: (value) => value.trim().split("`").join("").replaceAll("*", "").toUpperCase(),
-      samples: (mark) => [mark("automation_flow")],
+      expected: "HUMAN_STOP YES",
+      normalize: (value) => value.trim().toUpperCase(),
+      samples: () => ["HUMAN_STOP YES"],
     },
     ...[337, 338].map((index) => ({
       index,
