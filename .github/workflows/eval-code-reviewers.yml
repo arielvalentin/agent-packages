@@ -95,7 +95,7 @@ jobs:
         with:
           command: lint
           working-directory: .
-          vally-version: "0.21.0"
+          vally-version: "0.22.0"
           report-id: code-reviewers
 
   run:
@@ -162,7 +162,7 @@ jobs:
           command: run
           working-directory: .
           suite: ${{ github.event_name == 'pull_request' && 'code-reviewers-smoke' || (inputs.suite == 'full' && 'code-reviewers-full' || 'code-reviewers-smoke') }}
-          vally-version: "0.21.0"
+          vally-version: "0.22.0"
           model: gpt-5.3-codex
           runs: "1"
           workers: "1"
@@ -307,5 +307,5 @@ jobs:
         uses: github/evals-action@6e4c077e92194c7e75663d8d782426841047e887 # v0.2.0
         with:
           command: report
-          vally-version: "0.21.0"
+          vally-version: "0.22.0"
           report-id: code-reviewers

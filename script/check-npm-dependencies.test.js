@@ -23,7 +23,7 @@ function defaultsCase(index) {
 }
 
 test("native evaluation dependencies are pinned and Promptfoo/Ollama are absent", () => {
-  assert.equal(manifest.devDependencies["@microsoft/vally-cli"], "0.21.0");
+  assert.equal(manifest.devDependencies["@microsoft/vally-cli"], "0.22.0");
   assert.equal(typeof manifest.devDependencies["js-yaml"], "string");
   assert.deepEqual(manifest.allowScripts, { "esbuild@0.28.2": true, fsevents: false });
   assert.equal(manifest.devDependencies.promptfoo, undefined);
@@ -204,7 +204,7 @@ test("npm test is offline and Copilot credentials stay in evaluation workflows",
       ["lint", "run", "report"],
       workflowName
     );
-    assert.ok(actionSteps.every((step) => step.with["vally-version"] === "0.21.0"), workflowName);
+    assert.ok(actionSteps.every((step) => step.with["vally-version"] === "0.22.0"), workflowName);
     assert.ok(actionSteps.every((step) => step.with["report-id"] === packageName), workflowName);
     assert.equal(actionSteps[1].with.model, "gpt-5.3-codex");
     assert.equal(actionSteps[1].with.runs, "1");
