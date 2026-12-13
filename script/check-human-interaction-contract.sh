@@ -334,7 +334,7 @@ require "$feedback" "human reply confirmation" \
 require "$feedback" "feedback chain taint deferral" \
   'any `HUMAN_STOP` item taints the whole chain'
 require "$lifecycle_feedback" "lifecycle chain taint rule" \
-  'Feedback may be researched, fixed, and drafted for the user without this gate'
+  'Research, verify, implement, and privately draft supported feedback without the reply gate'
 require "$lifecycle_feedback" "rebuttal readiness allows authorized human reply" \
   'or its human-thread reply was separately authorized and posted'
 require "$feedback" "fix reply identifies verified commit" \
@@ -344,8 +344,12 @@ require "$lifecycle_feedback" "agent replies retain actor classification" \
 # --- Audience screening without an authored footer ---
 require "$acting" "no authored AI footer" \
   'Do not append an AI-assistance footer. Leave tool-added notices untouched'
+require "$acting" "mandatory public/shared posting gate" \
+  'Mandatory before every public/shared post'
 require "$acting" "body preservation" \
   'Preserve the supplied substantive body subject to the disclosure boundary'
+require "$acting" "immediate final reader check" \
+  'Apply its final reader check immediately before every permitted post'
 require "$acting" "appropriate fixing SHA" \
   'include the related commit SHA.{0,80}only when verified public for a public destination, or private with an audience authorized to access that repository'
 require "$acting" "public/shared disclosure boundary" \

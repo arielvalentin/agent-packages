@@ -34,8 +34,8 @@ description: Use before posting comments/issues/PRs or other public/shared conte
 
 # Acting on behalf of the user
 
-Use before public/shared posts; this skill owns audience screening, disclosure,
-and attribution.
+Mandatory before every public/shared post; this skill owns audience screening,
+disclosure, and attribution.
 
 A request for no outer command quotes does not remove argument quoting.
 
@@ -103,8 +103,9 @@ identity for explicit attribution.
 
 ## Authoring
 
-Use `writing-voice` for voice, evidence, and structure; apply its final reader
-check before posting.
+Use `writing-voice` for voice, evidence, and structure. Apply its final reader
+check immediately before every permitted post, including new PR and issue
+bodies.
 
 For PR descriptions, also load its artifact-authoring reference. Preserve
 relevant direct issue references (`Closes`/`Fixes owner/repo#N`), required
