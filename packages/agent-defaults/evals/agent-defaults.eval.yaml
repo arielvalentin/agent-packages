@@ -3,8 +3,6 @@ defaults:
   executor: copilot-sdk
   runs: 1
   timeout: 60s
-scoring:
-  threshold: 1
 stimuli:
   - name: agent-defaults-case-001-row-01
     tags:
