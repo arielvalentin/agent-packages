@@ -8,8 +8,8 @@ description: >-
 # Writing Voice
 
 Authoring policy, not posting permission. Apply `human-interaction-safeguard`
-before replying to existing public GitHub interactions; if unavailable, fail
-closed as `HUMAN_STOP` for replies. On `HUMAN_STOP`,
+before drafting for existing public GitHub interactions; if unavailable, fail
+closed as `HUMAN_STOP`. On `HUMAN_STOP`,
 defer single-reply confirmation exclusively to `human-interaction-safeguard`.
 Voice guidance grants no override or posting authority. Use `acting-on-behalf` for permitted
 posts and attribution.

@@ -8,9 +8,9 @@ description: >
 # PR Feedback Review
 
 Use when addressing PR feedback, whether implementing fixes or rebutting
-concerns. Before posting a reply, load `human-interaction-safeguard` for
-complete-chain retrieval, classification, and behavior. If unavailable, fail
-closed as `HUMAN_STOP` for replies.
+concerns. Before any interaction-derived research or action, load
+`human-interaction-safeguard` for complete-chain retrieval, classification, and
+behavior. If unavailable, fail closed as `HUMAN_STOP`.
 
 ## When to Use
 
@@ -23,22 +23,39 @@ closed as `HUMAN_STOP` for replies.
 
 ### Step 1: Read, Classify, and Understand
 
-Read review comments and threads on the PR. For each concern:
+Read **every** review comment and thread on the PR. Group comments and replies
+into their complete relevant thread or conversation chain. For each chain:
+
+- Classify every author through `human-interaction-safeguard`.
+- Apply its thread/chain rule: any `HUMAN_STOP` item taints the whole chain.
+  A chain proceeds as `AUTOMATION_FLOW` only when every item is authoritatively
+  identified as Bot/App automation.
 - Identify the **specific concern** (correctness, style, performance, security,
   design, docs, etc.)
 - Note whether it's a blocking request, suggestion, or question
 - Understand the reviewer's reasoning — not just what they said, but *why*
 
-Do not skim or assume. Incomplete retrieval limits what can be concluded.
+Do not skim or assume. Classify the actor before any research or action.
 
-### Step 2: Route Human Replies
+### Step 2: Stop for Human or Unknown Actors
 
-Continue research, implementation, and private drafting without this gate.
-Before posting, classify the complete chain: any `HUMAN_STOP` item taints the whole chain.
-Follow `human-interaction-safeguard` for single-reply confirmation
-before posting a reply. Incomplete retrieval cannot be overridden; never split a chain.
-Reply confirmation does not authorize resolution, merging, or unrelated actions.
-Use `writing-voice` for drafts and private summaries.
+For `HUMAN_STOP`, stop interaction-derived work and follow
+`human-interaction-safeguard` for the private warning, eligibility, and
+single-reply confirmation. Do not research a rebuttal, change the repository,
+draft/post, or resolve from that interaction without its scoped authorization.
+Unknown actors and incomplete retrieval cannot be overridden.
+
+Classification stays `HUMAN_STOP` after confirmation; do not enter Steps 3-4 or
+automate further iteration. A draft-only request never permits posting; reply
+confirmation never permits implementation, resolution, merging, or unrelated
+actions. A later, separate, explicit implementation instruction identifying
+the concern may authorize code/config/test work, not replies or resolution.
+
+Only completely retrieved `AUTOMATION_FLOW` chains continue to Step 3; never
+split Bot/App comments out of a tainted chain.
+
+For permitted drafts and private summaries, use `writing-voice`. Do not turn a
+private summary of human feedback into a draft reply.
 
 ### Step 3: Research Permitted Feedback
 
@@ -53,18 +70,19 @@ For each concern, investigate:
 
 ### Step 4: Decide and Act on Permitted Feedback
 
-Choose one, subject to the user's requested scope, available evidence, and
-all remaining permission and posting gates:
+For `AUTOMATION_FLOW` threads, choose one, subject to the user's requested
+scope and all remaining permission and posting gates:
 
 #### Accept — the feedback is valid
 
 1. Implement the fix (surgical change, don't over-correct)
 2. Commit with a clear message referencing the concern
-3. After submitting the fix, reply in each addressed thread with its verified
-   fixing commit SHA, subject to the human-reply confirmation and
-   `acting-on-behalf`'s disclosure boundary. If the SHA cannot be shared,
-   describe the fix without a private identifier.
-4. Resolve the thread only when separately authorized.
+3. Reply to the comment:
+   - Acknowledge the concern briefly
+   - State `Fixed in <commit-sha>` only when that SHA is appropriate for the
+     destination audience under `acting-on-behalf`'s disclosure boundary; otherwise
+     describe the fix without a private identifier.
+4. Resolve the thread
 
 #### Rebut — the feedback is incorrect or misguided
 
@@ -90,7 +108,7 @@ After all comments are addressed:
 1. Run the relevant test/lint/build commands to verify nothing broke
 2. Resume `pr-lifecycle` Phase 4 if changes were pushed
 3. Summarize actions taken:
-   - Human comments routed to the user (no automated action)
+   - Human/unknown comments routed to the user (no automated action)
    - Comments accepted (with disclosure-safe commit references)
    - Comments rebutted (with evidence cited)
    - Comments needing clarification (questions asked)
@@ -99,8 +117,8 @@ After all comments are addressed:
 
 - **Always load `acting-on-behalf`** before posting any permitted reply; if
   unavailable or disclosure is unresolved, do not post.
-- **Never blindly apply** suggestions — use judgement backed by evidence
-- **Never ignore** valid concerns — if you're unsure, lean toward
+- **Never blindly apply** bot/app suggestions — use judgement backed by evidence
+- **Never ignore** valid bot/app concerns — if you're unsure, lean toward
   accepting
 - **One commit per logical fix** when addressing multiple comments (don't lump
   unrelated fixes)

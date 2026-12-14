@@ -3,7 +3,7 @@
 Wait for Copilot review while the PR stays a draft, subject to Phase 5's
 skip rules. Request it only as step 2 permits. Never mark it ready to request,
 trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
-`HUMAN_STOP` requires confirmation before posting a human-thread reply.
+`HUMAN_STOP` ends the lifecycle immediately.
 
 1. **Check and classify.** After [task-branch sync](readiness.md#task-branch-sync), apply the
    [draft-only approval exception](readiness.md#draft-only-approval-exception)

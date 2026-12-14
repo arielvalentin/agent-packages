@@ -368,6 +368,6 @@ unavailable, stop unless § Skill fallbacks supplies that exact fallback.
 - `git-publishing-safety` — publication authorization, commit signing and
   history, and the shared Conventional title-length limit.
 - `writing-voice` — shared authoring and final reader check.
-- `pr-feedback-review` — feedback handling after actor classification.
+- `pr-feedback-review` — bot/app feedback handling after actor classification.
 - `review-fix-loop` — for gate iteration.
 - `commit-message-storyteller` — for commit messages during fixes.
