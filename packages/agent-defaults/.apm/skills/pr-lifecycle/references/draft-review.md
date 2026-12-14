@@ -3,7 +3,8 @@
 Wait for Copilot review while the PR stays a draft, subject to Phase 5's
 skip rules. Request it only as step 2 permits. Never mark it ready to request,
 trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
-`HUMAN_STOP` ends the lifecycle immediately.
+Apply the [human hand-back gate](feedback.md#human-hand-back) before continuing
+past a `HUMAN_STOP` interaction.
 
 1. **Check and classify.** After [task-branch sync](readiness.md#task-branch-sync), apply the
    [draft-only approval exception](readiness.md#draft-only-approval-exception)
@@ -33,7 +34,8 @@ trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
    events or continuation state. If any earlier request could have been for
    Copilot but its actor cannot be verified, treat the history as unverifiable.
    A request to create, shepherd, or get review on this PR authorizes one
-   initial request. A mark-ready-only request, status-only monitoring, or a
+   initial request. A merge-only request does not authorize one.
+   A mark-ready-only request, status-only monitoring, or a
    standalone wait does not authorize one. Treat
    a new request after a prior Copilot request or earlier-head review, or with
    unverifiable request history, as a re-request. Follow
@@ -74,12 +76,18 @@ trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
    clarification, or required permitted reply. Then transition only when
    authorized by the user or repository guidance under
    [Existing PR write authority](../SKILL.md#existing-pr-write-authority).
-   An explicit request to mark the identified draft ready authorizes only
-   that transition, not merging or bypassing gates. Without authority,
+   An explicit request to merge the identified draft also authorizes this
+   prerequisite transition, not a bypass of either gate. An explicit request
+   to mark the identified draft ready authorizes only that transition, not
+   merging or bypassing gates. Without authority,
    report the draft review outcome and draft blocker, then stop. Read the
    [existing-draft transition snapshots](readiness.md#existing-draft-transition-snapshots)
-   before taking them; they are not Phase 7 readiness snapshots. After marking
-   ready, discard all earlier readiness evidence and restart Phases 4–6.
+   before taking them; they are not Phase 7 readiness snapshots. If they
+   cannot bind the write to the verified tuple, leave the PR as a draft,
+   report, and stop. After marking ready, verify the transition and discard
+   all earlier readiness evidence.
+   Stop for a mark-ready-only request. For an authorized continuation,
+   restart Phases 4–6 and require Phase 7 before any merge.
    Only a fresh non-draft Phase 5 review read can count a draft-era Copilot
    review whose `commit_id` still matches the head. It needs no new request.
    A draft timeout does not carry over.

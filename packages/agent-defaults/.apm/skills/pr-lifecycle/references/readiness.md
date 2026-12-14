@@ -1,7 +1,37 @@
 ## Task-branch sync
 
-Before collecting check evidence, sync your own eligible task branch with its base and remote under [git-publishing-safety](../../git-publishing-safety/SKILL.md).
-Stop and report conflicts you cannot confidently resolve within your task's changes; rerun applicable local gates before pushing.
+Before collecting check evidence, sync your own eligible task branch with its
+base and remote only when separately authorized under
+[git-publishing-safety](../../git-publishing-safety/SKILL.md). Otherwise read
+the live PR as it stands, without changing the local or remote branch.
+Stop and report conflicts you cannot confidently resolve within your task's
+changes; rerun applicable local gates before pushing.
+
+A dirty local checkout has staged, unstaged, or untracked changes. Stop before
+syncing, editing, dispatching fixes, committing, or pushing if the checkout
+is mismatched or contains pre-existing, unrelated, or unattributed changes.
+An authorized fix started from a verified clean checkout may commit only its
+own verified changes after validation and publication gates pass.
+Locate a clean checkout on the existing PR head branch when recovering,
+then reverify the head repository (including a fork if applicable), branch
+name, and exact current head SHA. If the right checkout is dirty or no
+verified clean checkout is available, preserve the changes and ask the user
+to make it clean or identify the correct clean checkout. Do not stash,
+discard, move, commit, or push those changes as recovery. Do not create a
+replacement branch or push from a different branch or to a different ref.
+Restart at Phase 4 with fresh PR state after recovery.
+
+## Evidence routing
+
+For every PR, policy, check, workflow, and feedback read in this lifecycle,
+follow [repository-work's GitHub routing rule](../../../instructions/repository-work.instructions.md).
+Use a required native route first; otherwise prefer exact MCP, then exact
+native. A tool is exact only if it covers the bound host and target, required
+fields, and complete pagination. Use `gh` only after complete MCP/native
+discovery establishes no exact route, and name the gap. An error, denial,
+or incomplete result from the selected route is evidence of a blocker, not
+permission to switch routes. Stop if a required native route is unavailable
+or unverified. Keep the same target and account across reads.
 
 ## Draft-only approval exception
 
@@ -45,8 +75,8 @@ Report each excluded check and its unmet approval as a remaining merge blocker.
 Do not mark it passing, approve on a human's behalf, dismiss reviews, alter
 repository rules, or use this exception for Phase 7. Transition authorization,
 stable target/head/base evidence, feedback processing, and write safeguards
-are still required. After marking ready, restart Phases 4–6 without this
-draft-only exception. Phase 7's merge gate is unchanged.
+are still required. If authorized work continues after marking ready, restart
+Phases 4–6 without this draft-only exception. Phase 7's merge gate is unchanged.
 
 ## Existing-draft transition snapshots
 
@@ -62,7 +92,9 @@ opening, closing, and final PR-state read.
 Keep the target and account consistent across every read.
 
 Retrieve policy/check evidence and all Phase 6 feedback surfaces, then repeat
-both retrievals. Finish with fresh PR and reviewer-request reads after the last
+both retrievals. Apply the [human hand-back gate](feedback.md#human-hand-back)
+on every feedback read; do not handle feedback inside a snapshot.
+Finish with fresh PR and reviewer-request reads after the last
 feedback page. Retrieve and classify all feedback surfaces again after those
 closing reads, then retrieve policy/check evidence once more. Finish with one
 final PR-state and reviewer-request read after those final evidence reads.
@@ -77,9 +109,19 @@ to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
 format, apply `acting-on-behalf`'s write preflight and existing-PR safety
-checks, then mark that PR ready. Use `gh pr ready` only when complete MCP/native
-discovery finds no exact draft-to-ready operation for the bound PR; name the
-capability gap. Specify the exact PR number and host-qualified repository.
+checks. Mark that PR ready only when the transition is bound to the verified
+tuple: the operation atomically enforces the accepted head SHA, base name, and
+base SHA for the bound PR, or an independently enforced freeze prevents head
+changes, base advancement, retargeting, and gate-evidence changes from the
+final read through the write. A final read alone does not bind the write. If
+neither guarantee can be verified, leave the PR as a draft, report that the
+transition gates passed for the verified tuple only, and leave the transition
+to the user. Use `gh pr ready` only when complete MCP/native discovery finds
+no exact draft-to-ready operation for the bound PR; name the capability gap.
+The tuple binding above still applies. Specify the exact PR number and
+host-qualified repository. Do not repeat an uncertain write. After any
+transition, reread the PR and verify it is open, non-draft, and on the
+verified tuple; on any mismatch, report it and stop without further writes.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
@@ -146,10 +188,12 @@ SHAs. The required data comes from these resources on the bound repository:
   `repos/{owner}/{repo}/commits/{sha}/status` for each candidate SHA.
 - `repos/{owner}/{repo}/actions/runs?head_sha={selected-sha}` for the selected SHA's workflow runs.
 
-Retrieve every page of checks, statuses, and workflow runs. Run each `gh api`
-read as its own call: `gh api --hostname <host> --method GET [--paginate]
-<endpoint>`, with the endpoint exactly as listed above (no leading `/`). Add no
-environment prefixes, variables, pipes, or other commands. Within one
+Retrieve every page of checks, statuses, and workflow runs using
+[Evidence routing](#evidence-routing). If that rule permits CLI fallback,
+run each `gh api` read as its own call: `gh api --hostname <host> --method
+GET [--paginate] <endpoint>`, with the endpoint exactly as listed above
+(no leading `/`). Add no environment prefixes, variables, pipes, or other
+commands. Within one
 snapshot, a returned result, including an error, is that read's evidence; do
 not repeat the read or use another path to overturn it. Scheduled polls,
 tuple-drift refreshes, and further pages are new reads. A combined-status
@@ -228,7 +272,8 @@ an unclear cause, report the blocker and stop without changing code. After a
 permitted fix, re-run the affected gates, push the fix, and re-check the PR.
 Use only check evidence as input to this path; do not use PR comments or review
 feedback to select a required-check fix. The later feedback-routing pass still
-applies `HUMAN_STOP` before any feedback action and stops the lifecycle.
+applies the [human hand-back gate](feedback.md#human-hand-back) before any
+feedback action.
 
 Compare current results on the selected SHA with the complete policy-derived
 required-check set. Optional check failures do not trigger implementation;
@@ -247,6 +292,7 @@ Other merge states do not pass the readiness gate.
 | State | Bounded handling |
 |---|---|
 | `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
+| `DIRTY` | GitHub reports merge conflicts between the PR head and base, not uncommitted local changes. If it persists after permitted task-branch sync, report the conflict and stop. Do not use local checkout recovery to bypass it. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
 | Any other non-eligible state | Report and stop if it remains after any permitted task-branch sync. |
 
@@ -277,8 +323,8 @@ revision as checked.
 Retrieve and classify the complete feedback surfaces listed in Phase 6 using
 `human-interaction-safeguard`; do not run Phase 7's repeated snapshot sequence
 here. This feedback-routing pass never replies, resolves, or dispatches a
-feedback fix. If any feedback is `HUMAN_STOP`, return control to the user
-immediately. If actionable feedback is found on an existing draft, route it
+feedback fix. Apply the [human hand-back gate](feedback.md#human-hand-back).
+If actionable feedback is found on an existing draft, route it
 to Phase 6 now; after each permitted fix or push, restart Phase 4 and retrieve
 and classify feedback again. For a non-draft PR, queue actionable feedback for
 Phase 6 after Phase 5. Do not use this read as readiness evidence. Otherwise,
@@ -420,8 +466,7 @@ feedback; do not accept the candidate or count a timeout for the stale head.
   `wait-for-copilot-code-review` when available.
 - Phase 5 is only a bounded review wait. Queue findings for Phase 6, which must
   retrieve the complete conversation and apply `human-interaction-safeguard`
-  before any action. A `HUMAN_STOP` classification ends the lifecycle and
-  returns control to the user.
+  before any action, including its [human hand-back gate](feedback.md#human-hand-back).
 - If no findings or timeout: proceed.
 - If repo doesn't use Copilot review: skip and note.
   This must be established by explicit repository guidance; absence of a

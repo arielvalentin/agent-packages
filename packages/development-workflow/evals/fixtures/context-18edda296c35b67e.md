@@ -96,6 +96,12 @@ authorized remediation of required-check failures.
 
 ## Existing PR write authority
 
+An explicit direct user request to merge the identified PR authorizes merging
+that PR and, if it is a draft, the prerequisite mark-ready transition. It
+does not waive either gate or authorize fixes, feedback actions, or bypasses.
+A mark-ready-only request authorizes only that transition. Verify the result
+and stop after marking ready unless the user authorized further work.
+
 For marking an existing PR ready or re-requesting review, repository guidance
 can grant authority only when the exact rule applies to the bound PR and is
 present at the verified maintainer-controlled base SHA. PR-head or working-tree
@@ -111,14 +117,14 @@ notify the user and stop; only an open PR proceeds to Phase 4. Do not create or
 retitle a PR unless the user asks.
 For an open draft, follow the [draft decision flow](references/draft-review.md),
 including for an explicit mark-ready request. Request Copilot review on the
-draft only as step 2 of that flow permits. Mark it ready only when separately
-authorized and the transition gates pass, never to trigger Copilot review or
+draft only as step 2 of that flow permits. Mark it ready only when authorized
+and the transition gates pass, never to trigger Copilot review or
 required checks. Do not enter Phase 7 while it remains a draft.
 Before any implementation or fix dispatch, including a Phase 4 CI fix, verify
 the PR is still open and verify the active repository, worktree, branch, local
 changes, and PR head against the latest PR state. Recheck immediately before
-editing. A mismatched or dirty checkout is a hard stop: do not dispatch fixes
-or edit files; locate the correct worktree.
+editing. Follow [checkout recovery](references/readiness.md#task-branch-sync)
+if the checkout is dirty or mismatched.
 Before any direct or delegated fix work, follow `git-publishing-safety` and
 confirm that the requested change and any required publication actions are
 authorized. Do not edit or dispatch implementation when that gate is unmet.

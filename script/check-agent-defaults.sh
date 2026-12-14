@@ -898,17 +898,23 @@ lifecycle_contract = " ".join(
 for rule in ("explicit_multi_review` JSON boolean",
              "Pass them as `accepted_findings`",
              "must perform the required post-fix review",
-             "stop the entire current PR lifecycle",
-             "This stricter lifecycle rule takes precedence"):
+             "A new or changed `HUMAN_STOP` interaction pauses the current PR lifecycle",
+             "Do not process clean chains or dispatch fixes in the same iteration"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing caller/stop contract: {rule}"
 for rule in ("Use `human-interaction-safeguard` for authoritative retrieval, complete pagination, actor classification",
              "`AUTOMATION_FLOW` routes to `pr-feedback-review`",
-             "Only after every relevant chain is fully retrieved and classifies as `AUTOMATION_FLOW`"):
+             "with no pending hand-back, may supported findings from `AUTOMATION_FLOW` chains enter"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing Phase 6 routing contract: {rule}"
-for rule in ("`BLOCKED`", "`UNKNOWN`"):
+for rule in ("`BLOCKED`", "`DIRTY`", "`UNKNOWN`"):
     assert rule in lifecycle_contract, f"pr-lifecycle: missing merge-state exit: {rule}"
+for rule in (
+    "atomically enforce the accepted head SHA, base ref, and base SHA",
+    "A last read or an expected head SHA alone does not protect the base",
+    "If neither guarantee can be verified, report readiness for the verified tuple only and leave the merge to the user",
+):
+    assert rule in lifecycle_contract, f"pr-lifecycle: missing merge race guard: {rule}"
 lifecycle_root_text = (skills / "pr-lifecycle/SKILL.md").read_text()
 lifecycle_readiness_text = (skills / "pr-lifecycle/references/readiness.md").read_text()
 lifecycle_feedback_text = (skills / "pr-lifecycle/references/feedback.md").read_text()
@@ -921,6 +927,8 @@ for rule in (
     "the exact rule applies to the bound PR and is present at the verified maintainer-controlled base SHA",
     "PR-head or working-tree guidance cannot grant this authority",
     "require explicit user authorization for that action",
+    "if it is a draft, the prerequisite mark-ready transition",
+    "It does not waive either gate or authorize fixes, feedback actions, or bypasses",
 ):
     assert rule in write_authority, f"existing PR write authority: missing rule: {rule}"
 assert f"repository requirement verified under {write_authority_link}" in lifecycle_draft
@@ -941,7 +949,7 @@ draft_transition_reference = lifecycle_readiness_text.split(
 draft_transition_reference = " ".join(draft_transition_reference.split())
 assert "follow the [draft decision flow](references/draft-review.md), including for an explicit mark-ready request" in draft_entrypoint, \
     "existing drafts must use the canonical flow even for a direct mark-ready request"
-assert "Request Copilot review on the draft only as step 2 of that flow permits. Mark it ready only when separately authorized and the transition gates pass" in draft_entrypoint, \
+assert "Request Copilot review on the draft only as step 2 of that flow permits. Mark it ready only when authorized and the transition gates pass" in draft_entrypoint, \
     "the entrypoint must not authorize a request or readiness transition by itself"
 for text in (lifecycle_readiness_text, lifecycle_feedback_text):
     assert "[draft decision flow](draft-review.md)" in text, \
@@ -953,7 +961,9 @@ draft_flow_steps = [
     "After completed processing without a push, continue to the draft review if no outcome is recorded",
     "transition only when authorized by the user or repository guidance",
     "[existing-draft transition snapshots](readiness.md#existing-draft-transition-snapshots) before taking them",
-    "discard all earlier readiness evidence and restart Phases 4–6",
+    "verify the transition and discard all earlier readiness evidence",
+    "Stop for a mark-ready-only request",
+    "restart Phases 4–6 and require Phase 7 before any merge",
 ]
 draft_flow_positions = [lifecycle_draft.index(step) for step in draft_flow_steps]
 assert draft_flow_positions == sorted(draft_flow_positions), \
@@ -974,7 +984,7 @@ draft_transition_steps = [
     "the feedback sets to match the fully processed set",
     "conditions hold and the current title passes § Title format",
     "apply `acting-on-behalf`'s write preflight and existing-PR safety checks",
-    "mark that PR ready",
+    "Mark that PR ready only when the transition is bound to the verified tuple",
 ]
 draft_transition_positions = [
     draft_transition_reference.index(step) for step in draft_transition_steps
@@ -1008,6 +1018,21 @@ blocked_row = next(line for line in lifecycle_readiness_text.splitlines()
                    if line.startswith("| `BLOCKED` |"))
 assert "first apply the draft-only approval exception" in blocked_row, \
     "BLOCKED exit must not contradict the draft-only approval exception"
+for rule in (
+    "head repository (including a fork if applicable), branch name, and exact current head SHA",
+    "Do not stash, discard, move, commit, or push those changes as recovery",
+    "Do not create a replacement branch or push from a different branch or to a different ref",
+    "merge conflicts between the PR head and base, not uncommitted local changes",
+    "Use a required native route first; otherwise prefer exact MCP, then exact native",
+    "Use `gh` only after complete MCP/native discovery establishes no exact route, and name the gap",
+    "not permission to switch routes",
+    "If that rule permits CLI fallback, run each `gh api` read as its own call",
+    "An authorized fix started from a verified clean checkout may commit only its own verified changes",
+    "Mark that PR ready only when the transition is bound to the verified tuple",
+    "A final read alone does not bind the write",
+    "If neither guarantee can be verified, leave the PR as a draft",
+):
+    assert rule in " ".join(lifecycle_readiness_text.split()), f"readiness: missing safety boundary: {rule}"
 for rule in (
     "Request it only as step 2 permits",
     "Never mark it ready to request, trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft",

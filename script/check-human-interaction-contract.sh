@@ -333,12 +333,20 @@ require "$feedback" "feedback chain taint deferral" \
   'any `HUMAN_STOP` item taints the whole chain'
 require "$lifecycle_feedback" "lifecycle chain taint rule" \
   'Any human, unknown, missing, or unverified actor taints the entire chain as `HUMAN_STOP`'
-require "$lifecycle_feedback" "rebuttal readiness requires refreshed automation chain" \
-  'any unresolved rebuttal has a permitted evidence-based reply and its refreshed chain remains `AUTOMATION_FLOW`'
+require "$lifecycle_feedback" "rebuttal readiness requires fresh classification" \
+  'and the refreshed chain still classifies as `AUTOMATION_FLOW`'
 require "$lifecycle_feedback" "User-typed agent reply hands off before readiness" \
-  'An agent.s reply classified as `User` taints the chain as `HUMAN_STOP`; the next feedback snapshot must return control to the user before declaring readiness'
-require "$lifecycle_feedback" "Bot/App reply preserves metadata-based classification" \
-  'A verified Bot/App reply need not taint the chain, but every item must still classify as `AUTOMATION_FLOW`'
+  'An agent.s reply classified as `User` taints the chain as `HUMAN_STOP` and requires human hand-back before readiness'
+require "$lifecycle_feedback" "public approval and reply receipt do not resume lifecycle" \
+  'Neither a public approval, thread resolution, nor the permission or receipt for one reply is by itself a hand-back'
+require "$lifecycle_feedback" "hand-back re-reads and classifies" \
+  'Restart at Phase 4 read-only\. Refresh the PR, policy, checks, and every feedback surface, with complete pagination and fresh classification'
+require "$lifecycle_feedback" "hand-back blocks writes until validated" \
+  'Take no write, including task-branch sync, a required-check fix, a push, a review request, or a reply, until this hand-back check passes'
+require "$lifecycle_feedback" "hand-back cannot override unknown metadata or incomplete retrieval" \
+  'unknown actor metadata, or incomplete retrieval blocks continuation'
+require "$lifecycle_feedback" "hand-back preserves write and classification boundaries" \
+  'does not change `HUMAN_STOP` classification or authorize any interaction-derived fix, reply, or resolution'
 # --- Audience screening without an authored footer ---
 require "$acting" "no authored AI footer" \
   'Do not append an AI-assistance footer. Leave tool-added notices untouched'
