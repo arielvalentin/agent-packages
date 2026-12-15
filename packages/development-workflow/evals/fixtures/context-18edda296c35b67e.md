@@ -140,9 +140,10 @@ the user asks for one status check or bounded waiting. They do not start the
 full PR loop or authorize changes.
 Use the bounded read-only `watch-ci` helper for CI-only waits and
 `wait-for-copilot-code-review` for Copilot-only waits when available for the
-resolved target. Otherwise, make one read-only status check: read the PR
-check status for CI, or inspect Phase 5 review
-requests/reviews once for Copilot. Do not poll, dispatch fixes, or start the
+resolved target. Otherwise, make one read-only status check without repeat
+polling: read the PR check status for CI. For Copilot, the check is one
+review query: inspect Phase 5 review requests/reviews once, and treat those
+reads together as that single query. Do not poll, dispatch fixes, or start the
 full loop in this path.
 
 ---
