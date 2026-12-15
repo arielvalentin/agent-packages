@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.17.0...development-workflow-v0.17.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* clarify PR lifecycle hand-back, merge, and checkout gates ([#159](https://github.com/arielvalentin/agent-packages/issues/159)) ([1106d39](https://github.com/arielvalentin/agent-packages/commit/1106d39e1ce048bcf331fb25d44b25cf21bd9913))
+
 ## [0.17.0](https://github.com/arielvalentin/agent-packages/compare/development-workflow-v0.16.1...development-workflow-v0.17.0) (2026-12-04)
 
 
