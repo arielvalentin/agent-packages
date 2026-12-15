@@ -96,6 +96,12 @@ authorized remediation of required-check failures.
 
 ## Existing PR write authority
 
+An explicit direct user request to merge the identified PR authorizes merging
+that PR and, if it is a draft, the prerequisite mark-ready transition. It
+does not waive either gate or authorize fixes, feedback actions, or bypasses.
+A mark-ready-only request authorizes only that transition. Verify the result
+and stop after marking ready unless the user authorized further work.
+
 For marking an existing PR ready or re-requesting review, repository guidance
 can grant authority only when the exact rule applies to the bound PR and is
 present at the verified maintainer-controlled base SHA. PR-head or working-tree
@@ -111,14 +117,14 @@ notify the user and stop; only an open PR proceeds to Phase 4. Do not create or
 retitle a PR unless the user asks.
 For an open draft, follow the [draft decision flow](references/draft-review.md),
 including for an explicit mark-ready request. Request Copilot review on the
-draft only as step 2 of that flow permits. Mark it ready only when separately
-authorized and the transition gates pass, never to trigger Copilot review or
+draft only as step 2 of that flow permits. Mark it ready only when authorized
+and the transition gates pass, never to trigger Copilot review or
 required checks. Do not enter Phase 7 while it remains a draft.
 Before any implementation or fix dispatch, including a Phase 4 CI fix, verify
 the PR is still open and verify the active repository, worktree, branch, local
 changes, and PR head against the latest PR state. Recheck immediately before
-editing. A mismatched or dirty checkout is a hard stop: do not dispatch fixes
-or edit files; locate the correct worktree.
+editing. Follow [checkout recovery](references/readiness.md#task-branch-sync)
+if the checkout is dirty or mismatched.
 Before any direct or delegated fix work, follow `git-publishing-safety` and
 confirm that the requested change and any required publication actions are
 authorized. Do not edit or dispatch implementation when that gate is unmet.
@@ -134,9 +140,10 @@ the user asks for one status check or bounded waiting. They do not start the
 full PR loop or authorize changes.
 Use the bounded read-only `watch-ci` helper for CI-only waits and
 `wait-for-copilot-code-review` for Copilot-only waits when available for the
-resolved target. Otherwise, make one read-only status check: read the PR
-check status for CI, or inspect Phase 5 review
-requests/reviews once for Copilot. Do not poll, dispatch fixes, or start the
+resolved target. Otherwise, make one read-only status check without repeat
+polling: read the PR check status for CI. For Copilot, the check is one
+review query: inspect Phase 5 review requests/reviews once, and treat those
+reads together as that single query. Do not poll, dispatch fixes, or start the
 full loop in this path.
 
 ---
@@ -292,6 +299,32 @@ unavailable, stop unless § Skill fallbacks supplies that exact fallback.
 Before collecting check evidence, sync your own eligible task branch with its base and remote under [git-publishing-safety](../../git-publishing-safety/SKILL.md).
 Stop and report conflicts you cannot confidently resolve within your task's changes; rerun applicable local gates before pushing.
 
+A dirty local checkout has staged, unstaged, or untracked changes. Stop before
+syncing, editing, dispatching fixes, committing, or pushing if the checkout
+is mismatched or contains pre-existing, unrelated, or unattributed changes.
+An authorized fix started from a verified clean checkout may commit only its
+own verified changes after validation and publication gates pass.
+Locate a clean checkout on the existing PR head branch when recovering,
+then reverify the head repository (including a fork if applicable), branch
+name, and exact current head SHA. If the right checkout is dirty or no
+verified clean checkout is available, preserve the changes and ask the user
+to make it clean or identify the correct clean checkout. Do not stash,
+discard, move, commit, or push those changes as recovery. Do not create a
+replacement branch or push from a different branch or to a different ref.
+Restart at Phase 4 with fresh PR state after recovery.
+
+## Evidence routing
+
+For every PR, policy, check, workflow, and feedback read in this lifecycle,
+follow [repository-work's GitHub routing rule](../../../instructions/repository-work.instructions.md).
+Use a required native route first; otherwise prefer exact MCP, then exact
+native. A tool is exact only if it covers the bound host and target, required
+fields, and complete pagination. Use `gh` only after complete MCP/native
+discovery establishes no exact route, and name the gap. An error, denial,
+or incomplete result from the selected route is evidence of a blocker, not
+permission to switch routes. Stop if a required native route is unavailable
+or unverified. Keep the same target and account across reads.
+
 ## Draft-only approval exception
 
 Ready for review is not ready to merge. For an existing draft, evaluate this
@@ -334,8 +367,8 @@ Report each excluded check and its unmet approval as a remaining merge blocker.
 Do not mark it passing, approve on a human's behalf, dismiss reviews, alter
 repository rules, or use this exception for Phase 7. Transition authorization,
 stable target/head/base evidence, feedback processing, and write safeguards
-are still required. After marking ready, restart Phases 4–6 without this
-draft-only exception. Phase 7's merge gate is unchanged.
+are still required. If authorized work continues after marking ready, restart
+Phases 4–6 without this draft-only exception. Phase 7's merge gate is unchanged.
 
 ## Existing-draft transition snapshots
 
@@ -351,7 +384,9 @@ opening, closing, and final PR-state read.
 Keep the target and account consistent across every read.
 
 Retrieve policy/check evidence and all Phase 6 feedback surfaces, then repeat
-both retrievals. Finish with fresh PR and reviewer-request reads after the last
+both retrievals. Apply the [human hand-back gate](feedback.md#human-hand-back)
+on every feedback read; do not handle feedback inside a snapshot.
+Finish with fresh PR and reviewer-request reads after the last
 feedback page. Retrieve and classify all feedback surfaces again after those
 closing reads, then retrieve policy/check evidence once more. Finish with one
 final PR-state and reviewer-request read after those final evidence reads.
@@ -366,9 +401,19 @@ to remain unchanged, and the feedback sets to match the fully processed set
 with no new actionable finding, unresolved clarification, or required
 permitted reply. If these conditions hold and the current title passes § Title
 format, apply `acting-on-behalf`'s write preflight and existing-PR safety
-checks, then mark that PR ready. Use `gh pr ready` only when complete MCP/native
-discovery finds no exact draft-to-ready operation for the bound PR; name the
-capability gap. Specify the exact PR number and host-qualified repository.
+checks. Mark that PR ready only when the transition is bound to the verified
+tuple: the operation atomically enforces the accepted head SHA, base name, and
+base SHA for the bound PR, or an independently enforced freeze prevents head
+changes, base advancement, retargeting, and gate-evidence changes from the
+final read through the write. A final read alone does not bind the write. If
+neither guarantee can be verified, leave the PR as a draft, report that the
+transition gates passed for the verified tuple only, and leave the transition
+to the user. Use `gh pr ready` only when complete MCP/native discovery finds
+no exact draft-to-ready operation for the bound PR; name the capability gap.
+The tuple binding above still applies. Specify the exact PR number and
+host-qualified repository. Do not repeat an uncertain write. After any
+transition, reread the PR and verify it is open, non-draft, and on the
+verified tuple; on any mismatch, report it and stop without further writes.
 
 These are the draft-transition snapshots, not Phase 7's readiness snapshots.
 
@@ -435,10 +480,12 @@ SHAs. The required data comes from these resources on the bound repository:
   `repos/{owner}/{repo}/commits/{sha}/status` for each candidate SHA.
 - `repos/{owner}/{repo}/actions/runs?head_sha={selected-sha}` for the selected SHA's workflow runs.
 
-Retrieve every page of checks, statuses, and workflow runs. Run each `gh api`
-read as its own call: `gh api --hostname <host> --method GET [--paginate]
-<endpoint>`, with the endpoint exactly as listed above (no leading `/`). Add no
-environment prefixes, variables, pipes, or other commands. Within one
+Retrieve every page of checks, statuses, and workflow runs using
+[Evidence routing](#evidence-routing). If that rule permits CLI fallback,
+run each `gh api` read as its own call: `gh api --hostname <host> --method
+GET [--paginate] <endpoint>`, with the endpoint exactly as listed above
+(no leading `/`). Add no environment prefixes, variables, pipes, or other
+commands. Within one
 snapshot, a returned result, including an error, is that read's evidence; do
 not repeat the read or use another path to overturn it. Scheduled polls,
 tuple-drift refreshes, and further pages are new reads. A combined-status
@@ -517,7 +564,8 @@ an unclear cause, report the blocker and stop without changing code. After a
 permitted fix, re-run the affected gates, push the fix, and re-check the PR.
 Use only check evidence as input to this path; do not use PR comments or review
 feedback to select a required-check fix. The later feedback-routing pass still
-applies `HUMAN_STOP` before any feedback action and stops the lifecycle.
+applies the [human hand-back gate](feedback.md#human-hand-back) before any
+feedback action.
 
 Compare current results on the selected SHA with the complete policy-derived
 required-check set. Optional check failures do not trigger implementation;
@@ -536,6 +584,7 @@ Other merge states do not pass the readiness gate.
 | State | Bounded handling |
 |---|---|
 | `BLOCKED` | For an existing draft, first apply the draft-only approval exception; this permits only ready for review, never ready to merge. Otherwise, inspect the current PR state, review requirements, and required-check evidence once. If the sole unmet requirement is an already-requested Copilot review that Phase 5 can process, or, for a draft, a required Copilot review that the [draft decision flow](draft-review.md) may initially request, continue through the normal Phase 4 feedback-routing gate and Phase 5's bounded wait; do not report ready while the state remains blocked. For a human-only approval, another unmet requirement, or an unknown cause, report the blocker and stop. Never dismiss reviews, bypass rules, or treat a green CI rollup as sufficient. |
+| `DIRTY` | GitHub reports merge conflicts between the PR head and base, not uncommitted local changes. Use task-branch sync for your own eligible branch: resolve conflicts confined to your task's changes, and stop on any you cannot confidently resolve there. If it persists after that sync, report the conflict and stop. Do not use local checkout recovery to bypass it. |
 | `UNKNOWN`, missing, or unrecognized state | Take one fresh PR-state read and verify the head/base tuple is unchanged. If the state is still unknown, missing, or unrecognized, report unavailable merge-state evidence and stop. It never establishes readiness. |
 | Any other non-eligible state | Report and stop if it remains after any permitted task-branch sync. |
 
@@ -566,8 +615,8 @@ revision as checked.
 Retrieve and classify the complete feedback surfaces listed in Phase 6 using
 `human-interaction-safeguard`; do not run Phase 7's repeated snapshot sequence
 here. This feedback-routing pass never replies, resolves, or dispatches a
-feedback fix. If any feedback is `HUMAN_STOP`, return control to the user
-immediately. If actionable feedback is found on an existing draft, route it
+feedback fix. Apply the [human hand-back gate](feedback.md#human-hand-back).
+If actionable feedback is found on an existing draft, route it
 to Phase 6 now; after each permitted fix or push, restart Phase 4 and retrieve
 and classify feedback again. For a non-draft PR, queue actionable feedback for
 Phase 6 after Phase 5. Do not use this read as readiness evidence. Otherwise,
@@ -709,8 +758,7 @@ feedback; do not accept the candidate or count a timeout for the stale head.
   `wait-for-copilot-code-review` when available.
 - Phase 5 is only a bounded review wait. Queue findings for Phase 6, which must
   retrieve the complete conversation and apply `human-interaction-safeguard`
-  before any action. A `HUMAN_STOP` classification ends the lifecycle and
-  returns control to the user.
+  before any action, including its [human hand-back gate](feedback.md#human-hand-back).
 - If no findings or timeout: proceed.
 - If repo doesn't use Copilot review: skip and note.
   This must be established by explicit repository guidance; absence of a
@@ -723,22 +771,21 @@ Use `human-interaction-safeguard` for authoritative retrieval, complete
 pagination, actor classification, and all `HUMAN_STOP` behavior. Incomplete
 retrieval remains `HUMAN_STOP`; do not classify by login or split a chain.
 
-A `HUMAN_STOP` must stop the entire current PR lifecycle and return control to
-the user, even if other chains are clean bot/app chains. This stricter
-lifecycle rule takes precedence over `pr-feedback-review`'s per-chain
-handling. Do not process clean chains or dispatch fixes in the same iteration.
+A new or changed `HUMAN_STOP` interaction pauses the current PR lifecycle and
+returns control to the user, even if other chains are clean bot/app chains.
+Do not process clean chains or dispatch fixes in the same iteration.
 `AUTOMATION_FLOW` routes to `pr-feedback-review`.
 
 Any human, unknown, missing, or unverified actor taints the entire chain as
-`HUMAN_STOP` and stops lifecycle automation. A later, separate, explicit
+`HUMAN_STOP`. A later, separate, explicit
 implementation instruction may authorize code/config/test work only; it does
 not authorize a reply or resolution. A reply still requires the canonical
 single-reply confirmation for one described reply, and that confirmation does
 not authorize implementation, resolution, or merge.
 
-Only after every relevant chain is fully retrieved and classifies as
-`AUTOMATION_FLOW`, and at least one supported finding exists, may findings
-enter `review-fix-loop`. Pass them as `accepted_findings` with the reviewer
+Only after every relevant chain is fully retrieved and classified, with no
+pending hand-back, may supported findings from `AUTOMATION_FLOW` chains enter
+`review-fix-loop` through the bot/app path. Pass them as `accepted_findings` with the reviewer
 (`adversarial-review`), exact diff scope, task/acceptance context, and the
 unchanged caller-derived `explicit_multi_review` boolean. The loop must not
 repeat its initial intake review for these findings, but it must perform the
@@ -746,8 +793,8 @@ required post-fix review. A Phase 5 review alone never authorizes a change.
 
 Before changing files, verify the PR is still open and recheck the active
 repository, worktree, branch, local changes, and PR head against the latest PR
-state. A mismatched or dirty checkout is a hard stop: do not edit until the
-correct worktree is located.
+state. Follow [checkout recovery](readiness.md#task-branch-sync) if the
+checkout is dirty or mismatched.
 
 Keep review-driven fixes limited to supported, actionable findings. Do not add
 drive-by refactors or unrelated improvements. If a valid fix needs broader
@@ -767,6 +814,41 @@ For a permitted reviewer request, bind the exact PR and reviewer.
 Re-run Phase 4 after any push. For a draft, follow the
 [draft decision flow](draft-review.md) for all feedback exits in place of
 generic loop routing.
+
+### Human hand-back
+
+When pausing, record the exact host, repository, PR number, head/base SHAs
+and base name, and the complete classified interaction state (surface, IDs,
+actors, bodies, review state, and thread resolution as applicable). Follow
+`human-interaction-safeguard` for the warning and any scoped reply.
+
+After the user handles the interaction, or after a permitted reply is
+verified posted and its resulting chain classifies as `HUMAN_STOP`, the user
+may explicitly tell the agent to resume the existing lifecycle and identify
+the interaction as handled or as requiring no agent follow-up. A verified
+`User` approval with no actionable feedback can be handed back as review
+evidence only. Neither a public approval, thread resolution, nor the
+permission or receipt for one reply is by itself a hand-back.
+
+Restart at Phase 4 read-only. Refresh the PR, policy, checks, and every
+feedback surface, with complete pagination and fresh classification. Take no
+write, including task-branch sync, a required-check fix, a push, a review
+request, or a reply, until this hand-back check passes. Match the
+user's hand-back to the current PR tuple and the exact interaction state,
+including the observed approval, posted reply, or user handling. Do not
+accept drift beyond the identified handling. Record the refreshed state as
+handled only if it matches and no actionable finding, pending reply, or
+unresolved clarification remains in it. An unresolved thread alone is not
+a blocker after this hand-back, but an independent rule requiring thread
+resolution still applies. Recheck that state on every later feedback read.
+A new or changed interaction, changed PR tuple, lost hand-back evidence,
+unknown actor metadata, or incomplete retrieval blocks continuation.
+Never accept a hand-back for unverifiable evidence.
+
+Hand-back resumes only the already authorized lifecycle. It does not change
+`HUMAN_STOP` classification or authorize any interaction-derived fix, reply,
+or resolution. Keep those actions behind their own scoped authorization.
+It does not grant mark-ready or merge authority or replace readiness gates.
 
 ## Phase 7 — Loop exit conditions
 
@@ -896,8 +978,9 @@ evidence reads. Compare the closing and final PR/reviewer reads with the
 opening values, the final feedback with the earlier feedback sets, and the
 final policy/check evidence with the earlier policy/check evidence; any
 observed change invalidates the snapshot. Use
-`human-interaction-safeguard` on every feedback read: `HUMAN_STOP` discards the
-snapshot and returns control; actionable feedback discards it for Phase 6.
+`human-interaction-safeguard` and the [human hand-back gate](#human-hand-back)
+on every feedback read. An unhandled or changed `HUMAN_STOP` interaction
+discards the snapshot and returns control; actionable feedback discards it for Phase 6.
 Never reply, resolve, or fix feedback inside a snapshot. Fail closed on any
 incomplete page.
 
@@ -922,17 +1005,16 @@ the earlier outcome.
 Do not report ready while an actionable finding or unresolved clarification
 remains. A rebutted thread is handled for readiness after its permitted,
 evidence-based reply is posted through `pr-feedback-review` and
-`acting-on-behalf`, only if the refreshed chain still classifies as
+`acting-on-behalf` and the refreshed chain still classifies as
 `AUTOMATION_FLOW`. An agent's reply classified as `User` taints the chain as
-`HUMAN_STOP`; the next feedback snapshot must return control to the user before
-declaring readiness. Agent authorship does not exempt the reply from actor
-classification. A verified Bot/App reply need not taint the chain, but every
-item must still classify as `AUTOMATION_FLOW`. Only then is unresolved thread
-status alone not a blocker. Stop rather than report ready after 10 iterations.
+`HUMAN_STOP` and requires human hand-back before readiness. Agent authorship
+does not exempt the reply from actor classification. Only a handled thread
+may remain unresolved, and only when no independent resolution rule blocks
+readiness. Stop rather than report ready after 10 iterations.
 
 | Condition | Action |
 |-----------|--------|
-| Two consecutive fresh snapshots agree: PR open and non-draft; all required checks pass on the selected SHA; the pre-merge eval check passes or has a user waiver; Copilot review matches that head or is skipped/timed out; no actionable or unresolved clarification remains; any unresolved rebuttal has a permitted evidence-based reply and its refreshed chain remains `AUTOMATION_FLOW`; `mergeStateStatus=CLEAN` or eligible `UNSTABLE`, or `BEHIND` with every applicable strict/up-to-date requirement verified false | Notify user: ready to merge |
+| Two consecutive fresh snapshots agree: PR open and non-draft; all required checks pass on the selected SHA; the pre-merge eval check passes or has a user waiver; Copilot review matches that head or is skipped/timed out; feedback is handled under the rules above; `mergeStateStatus=CLEAN` or eligible `UNSTABLE`, or `BEHIND` with every applicable strict/up-to-date requirement verified false | Report ready to merge, or proceed to the merge write gate below if explicitly authorized |
 | Head changed or required-check evidence is stale | Rerun Phase 4/5 for the current head; revalidate earlier findings against the current diff; do not report ready |
 | Required CI is still pending after the bounded wait | Report pending checks and stop; do not report ready |
 | Phase 5 wait for current head is still active and no current-head review has appeared | Continue the bounded wait; do not report ready |
@@ -942,6 +1024,20 @@ status alone not a blocker. Stop rather than report ready after 10 iterations.
 | 10 iterations reached | Stop, report unresolved items |
 
 Yield control between iterations.
+
+Merge only with explicit user authorization for the bound PR after fresh
+non-draft Phase 7 snapshots pass. Apply `acting-on-behalf`'s write preflight
+and existing-PR safety checks, and recheck the open non-draft PR and accepted
+head/base tuple immediately before the write. Require the merge operation
+to atomically enforce the accepted head SHA, base ref, and base SHA for the
+bound PR. Alternatively, require an independently enforced freeze that
+prevents head changes, base advancement, and retargeting from the final
+snapshot through the write. A last read or an expected head SHA alone does
+not protect the base. If neither guarantee can be verified, report readiness
+for the verified tuple only and leave the merge to the user. Follow the
+shared GitHub routing rule; do not bypass protections, enable auto-merge
+as a substitute, or repeat an uncertain write. Verify the merge result
+before reporting it or entering Phase 8.
 
 
 ## Phase 8 — Post-merge cleanup
@@ -965,7 +1061,8 @@ After the PR is **merged**:
 Wait for Copilot review while the PR stays a draft, subject to Phase 5's
 skip rules. Request it only as step 2 permits. Never mark it ready to request,
 trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
-`HUMAN_STOP` ends the lifecycle immediately.
+Apply the [human hand-back gate](feedback.md#human-hand-back) before continuing
+past a `HUMAN_STOP` interaction.
 
 1. **Check and classify.** After [task-branch sync](readiness.md#task-branch-sync), apply the
    [draft-only approval exception](readiness.md#draft-only-approval-exception)
@@ -995,7 +1092,8 @@ trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
    events or continuation state. If any earlier request could have been for
    Copilot but its actor cannot be verified, treat the history as unverifiable.
    A request to create, shepherd, or get review on this PR authorizes one
-   initial request. A mark-ready-only request, status-only monitoring, or a
+   initial request. A merge-only request does not authorize one.
+   A mark-ready-only request, status-only monitoring, or a
    standalone wait does not authorize one. Treat
    a new request after a prior Copilot request or earlier-head review, or with
    unverifiable request history, as a re-request. Follow
@@ -1036,12 +1134,18 @@ trigger, or speed up Copilot review, or enter Phase 7 while it remains a draft.
    clarification, or required permitted reply. Then transition only when
    authorized by the user or repository guidance under
    [Existing PR write authority](../SKILL.md#existing-pr-write-authority).
-   An explicit request to mark the identified draft ready authorizes only
-   that transition, not merging or bypassing gates. Without authority,
+   An explicit request to merge the identified draft also authorizes this
+   prerequisite transition, not a bypass of either gate. An explicit request
+   to mark the identified draft ready authorizes only that transition, not
+   merging or bypassing gates. Without authority,
    report the draft review outcome and draft blocker, then stop. Read the
    [existing-draft transition snapshots](readiness.md#existing-draft-transition-snapshots)
-   before taking them; they are not Phase 7 readiness snapshots. After marking
-   ready, discard all earlier readiness evidence and restart Phases 4–6.
+   before taking them; they are not Phase 7 readiness snapshots. If they
+   cannot bind the write to the verified tuple, leave the PR as a draft,
+   report, and stop. After marking ready, verify the transition and discard
+   all earlier readiness evidence.
+   Stop for a mark-ready-only request. For an authorized continuation,
+   restart Phases 4–6 and require Phase 7 before any merge.
    Only a fresh non-draft Phase 5 review read can count a draft-era Copilot
    review whose `commit_id` still matches the head. It needs no new request.
    A draft timeout does not carry over.

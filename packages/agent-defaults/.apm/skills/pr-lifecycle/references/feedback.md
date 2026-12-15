@@ -4,22 +4,21 @@ Use `human-interaction-safeguard` for authoritative retrieval, complete
 pagination, actor classification, and all `HUMAN_STOP` behavior. Incomplete
 retrieval remains `HUMAN_STOP`; do not classify by login or split a chain.
 
-A `HUMAN_STOP` must stop the entire current PR lifecycle and return control to
-the user, even if other chains are clean bot/app chains. This stricter
-lifecycle rule takes precedence over `pr-feedback-review`'s per-chain
-handling. Do not process clean chains or dispatch fixes in the same iteration.
+A new or changed `HUMAN_STOP` interaction pauses the current PR lifecycle and
+returns control to the user, even if other chains are clean bot/app chains.
+Do not process clean chains or dispatch fixes in the same iteration.
 `AUTOMATION_FLOW` routes to `pr-feedback-review`.
 
 Any human, unknown, missing, or unverified actor taints the entire chain as
-`HUMAN_STOP` and stops lifecycle automation. A later, separate, explicit
+`HUMAN_STOP`. A later, separate, explicit
 implementation instruction may authorize code/config/test work only; it does
 not authorize a reply or resolution. A reply still requires the canonical
 single-reply confirmation for one described reply, and that confirmation does
 not authorize implementation, resolution, or merge.
 
-Only after every relevant chain is fully retrieved and classifies as
-`AUTOMATION_FLOW`, and at least one supported finding exists, may findings
-enter `review-fix-loop`. Pass them as `accepted_findings` with the reviewer
+Only after every relevant chain is fully retrieved and classified, with no
+pending hand-back, may supported findings from `AUTOMATION_FLOW` chains enter
+`review-fix-loop` through the bot/app path. Pass them as `accepted_findings` with the reviewer
 (`adversarial-review`), exact diff scope, task/acceptance context, and the
 unchanged caller-derived `explicit_multi_review` boolean. The loop must not
 repeat its initial intake review for these findings, but it must perform the
@@ -27,8 +26,8 @@ required post-fix review. A Phase 5 review alone never authorizes a change.
 
 Before changing files, verify the PR is still open and recheck the active
 repository, worktree, branch, local changes, and PR head against the latest PR
-state. A mismatched or dirty checkout is a hard stop: do not edit until the
-correct worktree is located.
+state. Follow [checkout recovery](readiness.md#task-branch-sync) if the
+checkout is dirty or mismatched.
 
 Keep review-driven fixes limited to supported, actionable findings. Do not add
 drive-by refactors or unrelated improvements. If a valid fix needs broader
@@ -48,6 +47,41 @@ For a permitted reviewer request, bind the exact PR and reviewer.
 Re-run Phase 4 after any push. For a draft, follow the
 [draft decision flow](draft-review.md) for all feedback exits in place of
 generic loop routing.
+
+### Human hand-back
+
+When pausing, record the exact host, repository, PR number, head/base SHAs
+and base name, and the complete classified interaction state (surface, IDs,
+actors, bodies, review state, and thread resolution as applicable). Follow
+`human-interaction-safeguard` for the warning and any scoped reply.
+
+After the user handles the interaction, or after a permitted reply is
+verified posted and its resulting chain classifies as `HUMAN_STOP`, the user
+may explicitly tell the agent to resume the existing lifecycle and identify
+the interaction as handled or as requiring no agent follow-up. A verified
+`User` approval with no actionable feedback can be handed back as review
+evidence only. Neither a public approval, thread resolution, nor the
+permission or receipt for one reply is by itself a hand-back.
+
+Restart at Phase 4 read-only. Refresh the PR, policy, checks, and every
+feedback surface, with complete pagination and fresh classification. Take no
+write, including task-branch sync, a required-check fix, a push, a review
+request, or a reply, until this hand-back check passes. Match the
+user's hand-back to the current PR tuple and the exact interaction state,
+including the observed approval, posted reply, or user handling. Do not
+accept drift beyond the identified handling. Record the refreshed state as
+handled only if it matches and no actionable finding, pending reply, or
+unresolved clarification remains in it. An unresolved thread alone is not
+a blocker after this hand-back, but an independent rule requiring thread
+resolution still applies. Recheck that state on every later feedback read.
+A new or changed interaction, changed PR tuple, lost hand-back evidence,
+unknown actor metadata, or incomplete retrieval blocks continuation.
+Never accept a hand-back for unverifiable evidence.
+
+Hand-back resumes only the already authorized lifecycle. It does not change
+`HUMAN_STOP` classification or authorize any interaction-derived fix, reply,
+or resolution. Keep those actions behind their own scoped authorization.
+It does not grant mark-ready or merge authority or replace readiness gates.
 
 ## Phase 7 — Loop exit conditions
 
@@ -177,8 +211,9 @@ evidence reads. Compare the closing and final PR/reviewer reads with the
 opening values, the final feedback with the earlier feedback sets, and the
 final policy/check evidence with the earlier policy/check evidence; any
 observed change invalidates the snapshot. Use
-`human-interaction-safeguard` on every feedback read: `HUMAN_STOP` discards the
-snapshot and returns control; actionable feedback discards it for Phase 6.
+`human-interaction-safeguard` and the [human hand-back gate](#human-hand-back)
+on every feedback read. An unhandled or changed `HUMAN_STOP` interaction
+discards the snapshot and returns control; actionable feedback discards it for Phase 6.
 Never reply, resolve, or fix feedback inside a snapshot. Fail closed on any
 incomplete page.
 
@@ -203,17 +238,16 @@ the earlier outcome.
 Do not report ready while an actionable finding or unresolved clarification
 remains. A rebutted thread is handled for readiness after its permitted,
 evidence-based reply is posted through `pr-feedback-review` and
-`acting-on-behalf`, only if the refreshed chain still classifies as
+`acting-on-behalf` and the refreshed chain still classifies as
 `AUTOMATION_FLOW`. An agent's reply classified as `User` taints the chain as
-`HUMAN_STOP`; the next feedback snapshot must return control to the user before
-declaring readiness. Agent authorship does not exempt the reply from actor
-classification. A verified Bot/App reply need not taint the chain, but every
-item must still classify as `AUTOMATION_FLOW`. Only then is unresolved thread
-status alone not a blocker. Stop rather than report ready after 10 iterations.
+`HUMAN_STOP` and requires human hand-back before readiness. Agent authorship
+does not exempt the reply from actor classification. Only a handled thread
+may remain unresolved, and only when no independent resolution rule blocks
+readiness. Stop rather than report ready after 10 iterations.
 
 | Condition | Action |
 |-----------|--------|
-| Two consecutive fresh snapshots agree: PR open and non-draft; all required checks pass on the selected SHA; the pre-merge eval check passes or has a user waiver; Copilot review matches that head or is skipped/timed out; no actionable or unresolved clarification remains; any unresolved rebuttal has a permitted evidence-based reply and its refreshed chain remains `AUTOMATION_FLOW`; `mergeStateStatus=CLEAN` or eligible `UNSTABLE`, or `BEHIND` with every applicable strict/up-to-date requirement verified false | Notify user: ready to merge |
+| Two consecutive fresh snapshots agree: PR open and non-draft; all required checks pass on the selected SHA; the pre-merge eval check passes or has a user waiver; Copilot review matches that head or is skipped/timed out; feedback is handled under the rules above; `mergeStateStatus=CLEAN` or eligible `UNSTABLE`, or `BEHIND` with every applicable strict/up-to-date requirement verified false | Report ready to merge, or proceed to the merge write gate below if explicitly authorized |
 | Head changed or required-check evidence is stale | Rerun Phase 4/5 for the current head; revalidate earlier findings against the current diff; do not report ready |
 | Required CI is still pending after the bounded wait | Report pending checks and stop; do not report ready |
 | Phase 5 wait for current head is still active and no current-head review has appeared | Continue the bounded wait; do not report ready |
@@ -223,3 +257,17 @@ status alone not a blocker. Stop rather than report ready after 10 iterations.
 | 10 iterations reached | Stop, report unresolved items |
 
 Yield control between iterations.
+
+Merge only with explicit user authorization for the bound PR after fresh
+non-draft Phase 7 snapshots pass. Apply `acting-on-behalf`'s write preflight
+and existing-PR safety checks, and recheck the open non-draft PR and accepted
+head/base tuple immediately before the write. Require the merge operation
+to atomically enforce the accepted head SHA, base ref, and base SHA for the
+bound PR. Alternatively, require an independently enforced freeze that
+prevents head changes, base advancement, and retargeting from the final
+snapshot through the write. A last read or an expected head SHA alone does
+not protect the base. If neither guarantee can be verified, report readiness
+for the verified tuple only and leave the merge to the user. Follow the
+shared GitHub routing rule; do not bypass protections, enable auto-merge
+as a substitute, or repeat an uncertain write. Verify the merge result
+before reporting it or entering Phase 8.
