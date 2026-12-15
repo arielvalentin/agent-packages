@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.2](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.14.1...agent-defaults-v0.14.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* clarify PR lifecycle hand-back, merge, and checkout gates ([#159](https://github.com/arielvalentin/agent-packages/issues/159)) ([1106d39](https://github.com/arielvalentin/agent-packages/commit/1106d39e1ce048bcf331fb25d44b25cf21bd9913))
+
 ## [0.14.1](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.14.0...agent-defaults-v0.14.1) (2026-12-11)
 
 
