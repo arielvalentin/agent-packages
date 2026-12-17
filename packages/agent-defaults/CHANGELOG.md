@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.3](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.14.2...agent-defaults-v0.14.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* simplify GitHub interaction safeguards ([#161](https://github.com/arielvalentin/agent-packages/issues/161)) ([69bad34](https://github.com/arielvalentin/agent-packages/commit/69bad34286c5adc3cb062449b2ebc538e70d2165))
+
 ## [0.14.2](https://github.com/arielvalentin/agent-packages/compare/agent-defaults-v0.14.1...agent-defaults-v0.14.2) (2026-12-15)
 
 
