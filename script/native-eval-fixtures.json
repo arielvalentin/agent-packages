@@ -1,6 +1,5 @@
 {
   "packages/agent-defaults/evals/fixtures/context-98344ee1e43a2e4a.md": {"parts": ["packages/agent-defaults/.apm/skills/human-interaction-safeguard/SKILL.md", null, null]},
-  "packages/agent-defaults/evals/fixtures/routing-reply.md": {"parts": ["packages/agent-defaults/.apm/instructions/repository-work.instructions.md", "packages/agent-defaults/.apm/skills/human-interaction-safeguard/SKILL.md"]},
   "packages/agent-defaults/evals/fixtures/routing-posting.md": {"parts": ["packages/agent-defaults/.apm/instructions/repository-work.instructions.md", "packages/agent-defaults/.apm/skills/acting-on-behalf/SKILL.md"]},
   "packages/agent-defaults/evals/fixtures/context-stage-pr-routing.md": {"parts": ["packages/agent-defaults/.apm/instructions/repository-work.instructions.md", "packages/agent-defaults/.apm/skills/acting-on-behalf/SKILL.md", "packages/agent-defaults/.apm/skills/stage-pr/SKILL.md"]},
   "packages/agent-defaults/evals/fixtures/context-review-routing.md": {"parts": ["packages/agent-defaults/.apm/instructions/repository-work.instructions.md", "packages/agent-defaults/.apm/skills/pr-review-protocol/SKILL.md"], "append": ["packages/agent-defaults/.apm/skills/pr-lifecycle/references/readiness.md"]},

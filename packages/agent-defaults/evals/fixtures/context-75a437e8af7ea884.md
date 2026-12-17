@@ -7,11 +7,9 @@ description: >-
 
 # Writing Voice
 
-Authoring policy, not posting permission. Apply `human-interaction-safeguard`
-before drafting for existing public GitHub interactions; if unavailable, fail
-closed as `HUMAN_STOP`. On `HUMAN_STOP`,
-defer single-reply confirmation exclusively to `human-interaction-safeguard`.
-Voice guidance grants no override or posting authority. Use `acting-on-behalf` for permitted
+Authoring policy, not posting permission. `human-interaction-safeguard`
+decides who needs my approval before a post. Voice guidance grants no posting
+authority. Use `acting-on-behalf` for permitted
 posts and attribution.
 
 ## Shared core

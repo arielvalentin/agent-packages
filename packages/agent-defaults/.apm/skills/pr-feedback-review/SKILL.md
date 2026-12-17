@@ -8,9 +8,9 @@ description: >
 # PR Feedback Review
 
 Use when addressing PR feedback, whether implementing fixes or rebutting
-concerns. Before any interaction-derived research or action, load
-`human-interaction-safeguard` for complete-chain retrieval, classification, and
-behavior. If unavailable, fail closed as `HUMAN_STOP`.
+concerns. Load `human-interaction-safeguard` to decide whether each thread is
+from automation, another human, or me. If it is unavailable, treat every thread
+as from another human.
 
 ## When to Use
 
@@ -26,36 +26,21 @@ behavior. If unavailable, fail closed as `HUMAN_STOP`.
 Read **every** review comment and thread on the PR. Group comments and replies
 into their complete relevant thread or conversation chain. For each chain:
 
-- Classify every author through `human-interaction-safeguard`.
-- Apply its thread/chain rule: any `HUMAN_STOP` item taints the whole chain.
-  A chain proceeds as `AUTOMATION_FLOW` only when every item is authoritatively
-  identified as Bot/App automation.
+- Classify the thread with `human-interaction-safeguard`. A thread with
+  another human in it counts as human.
 - Identify the **specific concern** (correctness, style, performance, security,
   design, docs, etc.)
 - Note whether it's a blocking request, suggestion, or question
 - Understand the reviewer's reasoning — not just what they said, but *why*
 
-Do not skim or assume. Classify the actor before any research or action.
+Do not skim or assume.
 
-### Step 2: Stop for Human or Unknown Actors
+### Step 2: Route Threads With Another Human
 
-For `HUMAN_STOP`, stop interaction-derived work and follow
-`human-interaction-safeguard` for the private warning, eligibility, and
-single-reply confirmation. Do not research a rebuttal, change the repository,
-draft/post, or resolve from that interaction without its scoped authorization.
-Unknown actors and incomplete retrieval cannot be overridden.
-
-Classification stays `HUMAN_STOP` after confirmation; do not enter Steps 3-4 or
-automate further iteration. A draft-only request never permits posting; reply
-confirmation never permits implementation, resolution, merging, or unrelated
-actions. A later, separate, explicit implementation instruction identifying
-the concern may authorize code/config/test work, not replies or resolution.
-
-Only completely retrieved `AUTOMATION_FLOW` chains continue to Step 3; never
-split Bot/App comments out of a tainted chain.
-
-For permitted drafts and private summaries, use `writing-voice`. Do not turn a
-private summary of human feedback into a draft reply.
+For a thread with another human in it, summarize the concern for me and get my
+approval before changing code or resolving it. If a reply would help, show me a
+short draft in my voice (`writing-voice`) and post only after I approve it.
+Automation threads and my own threads continue to Step 3.
 
 ### Step 3: Research Permitted Feedback
 
@@ -70,7 +55,7 @@ For each concern, investigate:
 
 ### Step 4: Decide and Act on Permitted Feedback
 
-For `AUTOMATION_FLOW` threads, choose one, subject to the user's requested
+For automation threads, my own threads, and human threads I approved, choose one, subject to the user's requested
 scope and all remaining permission and posting gates:
 
 #### Accept — the feedback is valid
@@ -108,7 +93,7 @@ After all comments are addressed:
 1. Run the relevant test/lint/build commands to verify nothing broke
 2. Resume `pr-lifecycle` Phase 4 if changes were pushed
 3. Summarize actions taken:
-   - Human/unknown comments routed to the user (no automated action)
+   - Human comments routed to me, and what I approved
    - Comments accepted (with disclosure-safe commit references)
    - Comments rebutted (with evidence cited)
    - Comments needing clarification (questions asked)

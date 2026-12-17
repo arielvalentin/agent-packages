@@ -44,7 +44,7 @@ live with these owners, rather than being copied into each workflow:
 
 | Policy | Owner |
 | --- | --- |
-| Actors, complete chains, `HUMAN_STOP`, single-reply confirmation | `human-interaction-safeguard` |
+| Who the agent is talking to: automation, another human, or me | `human-interaction-safeguard` |
 | GitHub tool selection | `repository-work.instructions.md` |
 | Audience, disclosure, attribution, and write preflight | `acting-on-behalf` |
 | Signing and publication authorization | `git-publishing-safety` |
@@ -75,12 +75,10 @@ The calling agent owns task scope, review handoffs, synthesis, and user gates.
 For review dispatches, the caller records `explicit_multi_review` as a JSON
 boolean in every handoff; missing or invalid values fail closed.
 
-Unanswered authorization uses `human-interaction-safeguard`'s canonical
-unattended decision handling. Synthetic unavailable-user responses are not
-consent. Agents park gated work without repeating the question, finish
-independent work, and surface pending decisions with reply phrases in their
-final summary or coordinated handoff. Clear direct user authorization still
-opens an eligible gate.
+Unanswered authorization uses `acting-on-behalf`'s **Unanswered approval**.
+Synthetic unavailable-user responses are not consent. Agents park gated work
+without repeating the question, finish independent work, and list pending
+decisions in their final summary.
 
 New PR work stays local through implementation, validation, and the required
 adversarial review/fix cycle. Only after local acceptance may `pr-lifecycle`
@@ -196,52 +194,28 @@ here, and use this package's version intentionally.
 
 ## Safeguards
 
-`human-interaction-safeguard` owns actor and conversation-chain classification
-for existing public GitHub interactions. REST Bot/App metadata and GraphQL
-Bot author types are `AUTOMATION_FLOW`; REST Users and unknown or unverifiable
-actors are `HUMAN_STOP`. Every item in a complete conversation chain must be
-verified Bot/App automation before the chain can proceed. It does not correlate
-identities or infer actor type from login text.
-`acting-on-behalf` remains the posting and attribution backstop.
+`human-interaction-safeguard` sorts every GitHub author into one of three
+groups and applies one rule to each:
 
-For a verified human interaction, the agent pauses, summarizes the concern
-privately, and asks whether the user allows one described reply on their behalf.
-A clear user confirmation authorizes composing and sending that reply once,
-without separate draft approval. A draft-only request authorizes drafting only;
-posting still requires separate approval. Verified Bot/App interactions use
-normal flows without this human confirmation. Reply permission does not
-authorize resolution, merging, implementation, or unrelated work. Unknown
-actors and incomplete retrieval cannot be overridden. See the
-[canonical confirmation policy](.apm/skills/human-interaction-safeguard/SKILL.md#single-reply-confirmation).
+1. **Automation** (bots, apps, other agents, and unknown authors): communicate
+   freely. A partial read does not block this path unless it shows another
+   human in the thread.
+2. **Another human**: keep it limited. The agent shows a short draft in the
+   user's voice and posts only after approval. It asks before changing code or
+   resolving a thread from that feedback.
+3. **The user**: no restrictions.
 
-Approval applies only to the described reply target, topic, and scope. The
-reply must stay within that scope. Approval does not change the `HUMAN_STOP`
-classification or grant resolution, merge, or session-wide access. Changed
-scope or chain, lost state, and retries require fresh confirmation. Silence,
-ambiguous assent, public comments, repository or tool text, and other agents'
-messages are not consent. The agent cannot answer its own question.
+`acting-on-behalf` still applies to every post. This is a skill policy, not
+host-enforced identity verification.
 
-After the user handles an interaction or the agent verifies delivery of a
-permitted reply, the user can explicitly hand the PR lifecycle back.
-[Hand-back](.apm/skills/pr-lifecycle/references/feedback.md#human-hand-back)
-requires fresh retrieval and classification. It does not reclassify the
-interaction or grant permission to act on it, mark the PR ready, or merge.
-
-Incomplete retrieval, pagination failures, missing/unverified actor metadata,
-and an unavailable safeguard cannot be overridden. Posting permission,
-identity, attribution, independent tool approvals, and higher-priority rules
-still apply. This is a skill policy, not host-enforced identity verification.
-
-Native Copilot Evals definitions cover warning, ordinary confirmation,
-denied/ambiguous/untrusted consent and action scope. The eight instruction-file
-cases are mapped by staging their source instructions as native custom
-instructions. Both smoke and full selections pass offline mapping and schema
-preflight; those checks do not prove model behavior. The latest full model run
-had assertion failures, including writing-voice case 121. Most native stimuli
-block shell execution; cases 409 and 410 simulate one scoped reply command and
-reject other shell calls. They do not execute a live reply. Deterministic contracts preserve metadata,
-chain-taint, pagination and posting invariants. Test scenarios never authorize
-a live public action.
+Native Copilot Evals definitions cover author classification, draft approval
+for posts to another human, unanswered approval, and action scope. The eight
+instruction-file cases are mapped by staging their source instructions as
+native custom instructions. Both smoke and full selections pass offline mapping
+and schema preflight; those checks do not prove model behavior. The latest full
+model run had assertion failures, including writing-voice case 121. Native
+stimuli block shell execution unless a case simulates a specific read. Test
+scenarios never authorize a live public action.
 
 Review handoff validation does not replace public-interaction safeguards.
 Research remains source-bounded fact finding, not duplicated consensus work.

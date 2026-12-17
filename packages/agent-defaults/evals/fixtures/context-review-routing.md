@@ -151,12 +151,9 @@ Do not claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review
 
-Apply `human-interaction-safeguard` before drafting or posting a public review;
-if unavailable, fail closed as `HUMAN_STOP`. On `HUMAN_STOP`, give only a private
-findings summary unless its canonical single-reply confirmation permits more.
-Defer warning, eligibility, and confirmation to that skill. Draft-only permission
-does not permit posting; reply permission never permits implementation,
-resolution, or merging.
+Apply `human-interaction-safeguard` before posting. A review of another
+human's PR needs my approval of the draft first. Approval to post the review
+does not permit implementation, resolution, or merging.
 Use `writing-voice` for the permitted review or private summary. Compile
 steps 3-7 with the following relevant content, not forced section headings:
 
@@ -254,8 +251,8 @@ other or unknown cause retains the existing blocker handling.
 Recompute classification on every Phase 4 rerun and in every transition
 snapshot; never carry it across a head/base change. Keep policy, check
 results, classification evidence, and feedback in both transition snapshots;
-any change invalidates the transition. Human-authored feedback still follows
-`human-interaction-safeguard`; this exception never bypasses `HUMAN_STOP`.
+any change invalidates the transition. Feedback from another human still follows
+`human-interaction-safeguard`; this exception never bypasses it.
 
 Report each excluded check and its unmet approval as a remaining merge blocker.
 Do not mark it passing, approve on a human's behalf, dismiss reviews, alter
