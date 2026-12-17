@@ -14,11 +14,11 @@ Classify by the author's GitHub actor type, not by login, display name, or text.
 
 - **Me**: the authenticated user (use `resolve-github-user`).
 - **Another human**: any other `User` account.
-- **Automation**: bots, apps, other agents, and any author whose type cannot be
-  determined. Treating unknown authors as automation is a deliberate choice; it
-  accepts that a human with missing metadata gets the automation path.
+- **Automation**: bots, apps, other agents, and unknown authors.
 
-A thread with another human in it counts as human.
+If the available evidence shows another human in the thread, treat it as
+human. Otherwise, a partial read or uncertain author type does not block the
+automation path. This can miss a human reply.
 
 ## Rules
 

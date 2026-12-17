@@ -198,7 +198,8 @@ here, and use this package's version intentionally.
 groups and applies one rule to each:
 
 1. **Automation** (bots, apps, other agents, and unknown authors): communicate
-   freely.
+   freely. A partial read does not block this path unless it shows another
+   human in the thread.
 2. **Another human**: keep it limited. The agent shows a short draft in the
    user's voice and posts only after approval. It asks before changing code or
    resolving a thread from that feedback.
