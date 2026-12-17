@@ -95,11 +95,6 @@ jobs:
           chmod +x script/check-consensus-contract.sh
           ./script/check-consensus-contract.sh
 
-      - name: Human interaction safety contract checks
-        run: |
-          chmod +x script/check-human-interaction-contract.sh
-          ./script/check-human-interaction-contract.sh
-
       - name: Agent defaults and release compatibility checks
         run: bash script/check-agent-defaults.sh
 

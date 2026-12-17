@@ -116,7 +116,6 @@ publication authorization and shared title-length limits.
 
 Use `writing-voice` when reporting a blocked or failed publication action.
 
-For unanswered or unavailable authorization, follow
-`human-interaction-safeguard`'s **Unattended decision handling**. It applies to
-the remaining publication and history-rewrite gates without broadening
-authorization.
+For unanswered or unavailable authorization, follow `acting-on-behalf`'s
+**Unanswered approval**. It applies to the remaining publication and
+history-rewrite gates without broadening authorization.

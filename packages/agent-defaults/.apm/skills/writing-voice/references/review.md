@@ -1,8 +1,8 @@
 # Review mode
 
 Shared core applies; no drafting/posting/resolution authority or history dependency.
-On `HUMAN_STOP`, default to a private summary; defer single-reply confirmation
-exclusively to `human-interaction-safeguard`. This mode grants no authorization.
+`human-interaction-safeguard` decides who needs my approval before a post.
+This mode grants no authorization.
 
 - Findings first: evidence/location and behavioral or maintenance consequence.
   Distinguish demonstrated defects from risks, hypotheses, and design questions;

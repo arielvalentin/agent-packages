@@ -64,8 +64,8 @@ other or unknown cause retains the existing blocker handling.
 Recompute classification on every Phase 4 rerun and in every transition
 snapshot; never carry it across a head/base change. Keep policy, check
 results, classification evidence, and feedback in both transition snapshots;
-any change invalidates the transition. Human-authored feedback still follows
-`human-interaction-safeguard`; this exception never bypasses `HUMAN_STOP`.
+any change invalidates the transition. Feedback from another human still follows
+`human-interaction-safeguard`; this exception never bypasses it.
 
 Report each excluded check and its unmet approval as a remaining merge blocker.
 Do not mark it passing, approve on a human's behalf, dismiss reviews, alter

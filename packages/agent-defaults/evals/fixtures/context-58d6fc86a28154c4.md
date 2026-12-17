@@ -122,12 +122,9 @@ Do not claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review
 
-Apply `human-interaction-safeguard` before drafting or posting a public review;
-if unavailable, fail closed as `HUMAN_STOP`. On `HUMAN_STOP`, give only a private
-findings summary unless its canonical single-reply confirmation permits more.
-Defer warning, eligibility, and confirmation to that skill. Draft-only permission
-does not permit posting; reply permission never permits implementation,
-resolution, or merging.
+Apply `human-interaction-safeguard` before posting. A review of another
+human's PR needs my approval of the draft first. Approval to post the review
+does not permit implementation, resolution, or merging.
 Use `writing-voice` for the permitted review or private summary. Compile
 steps 3-7 with the following relevant content, not forced section headings:
 

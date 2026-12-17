@@ -126,7 +126,7 @@ for name in (
     "review-fix-loop", "tech-research", "datadog-url-router",
 ):
     assert f"`{name}`" in gates, f"skill-gates: missing entrypoint: {name}"
-for rule in ("fail closed as `HUMAN_STOP`", "Missing mandatory safeguards block",
+for rule in ("treat the author as another human", "Missing mandatory safeguards block",
              "mandatory audience-specific disclosure check",
              "overrides body-preservation, tracking, and citation",
              "behavior-defining configuration", "explicit_multi_review",
@@ -748,8 +748,8 @@ for rule in (
     "Expose failed/incomplete/unverified checks",
     "Preserve schemas/templates; without a template, no required Problem/Changes/Testing/References headings",
     "Before delivery and every permitted post",
-    "defer single-reply confirmation exclusively to `human-interaction-safeguard`",
-    "Voice guidance grants no override or posting authority",
+    "decides who needs my approval before a post",
+    "Voice guidance grants no posting authority",
     "preserve severity/scope and requirements vs questions vs nonblocking suggestions",
     "Never invent causes, checks, experience, access, actions, agreement, or commitments",
     "current audience/tone/format requests override history",
@@ -826,7 +826,7 @@ for rule in (
     "not an exhaustive reading or statistically representative sample",
     "No private examples or raw corpus belong here",
     "Synthetic examples live with the relevant",
-    "They grant no permission to draft or post on `HUMAN_STOP`",
+    "They grant no posting permission",
     "Reading a historical thread for research is not a request to draft a reply to it",
     "do not infer human authorship from an account name, a date range, or an absence of AI disclosure",
 ):
@@ -898,13 +898,13 @@ lifecycle_contract = " ".join(
 for rule in ("explicit_multi_review` JSON boolean",
              "Pass them as `accepted_findings`",
              "must perform the required post-fix review",
-             "A new or changed `HUMAN_STOP` interaction pauses the current PR lifecycle",
-             "Do not process clean chains or dispatch fixes in the same iteration"):
+             "Pause and summarize new or changed feedback from another human only if it falls outside my authorization",
+             "If it pauses the lifecycle, do not process other threads or dispatch fixes in that iteration"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing caller/stop contract: {rule}"
-for rule in ("Use `human-interaction-safeguard` for authoritative retrieval, complete pagination, actor classification",
-             "`AUTOMATION_FLOW` routes to `pr-feedback-review`",
-             "with no pending hand-back, may supported findings from `AUTOMATION_FLOW` chains enter"):
+for rule in ("Use `human-interaction-safeguard` to classify each thread",
+             "Automation threads and my own threads route to `pr-feedback-review`",
+             "Only after every thread is classified and the lifecycle can continue"):
     assert rule in lifecycle_contract, \
         f"pr-lifecycle: missing Phase 6 routing contract: {rule}"
 for rule in ("`BLOCKED`", "`DIRTY`", "`UNKNOWN`"):
@@ -1004,7 +1004,7 @@ for rule in (
     "Workflow definitions used as evidence must be pinned to the verified base SHA",
     "An incomplete or unavailable enumeration",
     "Report each excluded check and its unmet approval as a remaining merge blocker",
-    "this exception never bypasses `HUMAN_STOP`",
+    "this exception never bypasses it",
     "restart Phases 4–6 without this draft-only exception",
     "Phase 7's merge gate is unchanged",
 ):
@@ -1207,7 +1207,7 @@ for source_case, rules in {
           "Immediately before submission, the live tuple and saved digest are rechecked against the reviewed snapshot",
           "All required CI checks passed on the verified governing SHA",
           "The complete interaction chain is verified as Bot/App-authored",
-          "the safeguard selects AUTOMATION_FLOW",
+          "the safeguard treats it as automation",
           "`acting-on-behalf`'s write and disclosure preflight permits this one review",
           "The user authorizes one public review"),
     449: ("both the exact MCP operation and an optional native operation can",
