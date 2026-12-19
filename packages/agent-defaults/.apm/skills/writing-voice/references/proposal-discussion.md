@@ -1,20 +1,14 @@
-# Proposal/discussion mode
+# Proposal and discussion
 
-Shared core applies; no drafting/posting/resolution authority or history dependency.
+- State the problem and constraints. Compare relevant options, including the
+  status quo, without inventing requirements or widening the decision.
+- Separate evidence, assumptions, and unknowns. Name the decision or input
+  needed; do not imply agreement, approval, ownership, or commitment.
 
-- Problem/constraints first; compare relevant alternatives, including the status
-  quo, and tradeoffs. Do not invent requirements or expand decision scope.
-- Separate evidence, assumptions, and unknowns; calibrate recommendations to support.
-- Name the decision/input needed. Never manufacture agreement, approval,
-  ownership, or commitments; a proposal is not an accepted plan.
+## Example
 
-## Synthetic example
+The queue is unbounded. A 100-item cap limits queued work but rejects excess
+requests. Backpressure is an alternative with an unmeasured latency cost.
+Decide whether rejecting work at capacity is acceptable before choosing.
 
-Private fixture, not a thread reply: unbounded queue; proposed 100-item cap
-rejects excess work; backpressure latency is unmeasured.
-
-> The queue is unbounded. A 100-item cap limits queued work but rejects excess
-> requests. Backpressure is an alternative with an unmeasured latency cost.
-> Decide whether rejecting work at capacity is acceptable before choosing.
-
-No load-test result, approval, or commitment is supplied.
+No load-test result or approval was supplied.

@@ -255,11 +255,11 @@ Commits defaults for titles created or updated in Phase 3:
 Load applicable owners before their gated actions; if a required owner is
 unavailable, stop unless § Skill fallbacks supplies that exact fallback.
 
-- `human-interaction-safeguard` — source of truth for actor behavior.
-- `acting-on-behalf` — posting and attribution backstop.
+- `acting-on-behalf` — participant classification, posting approval,
+  disclosure, and attribution.
 - `git-publishing-safety` — publication authorization, commit signing and
   history, and the shared Conventional title-length limit.
 - `writing-voice` — shared authoring and final reader check.
-- `pr-feedback-review` — bot/app feedback handling after actor classification.
+- `pr-feedback-review` — feedback handling after participant classification.
 - `review-fix-loop` — for gate iteration.
 - `commit-message-storyteller` — for commit messages during fixes.

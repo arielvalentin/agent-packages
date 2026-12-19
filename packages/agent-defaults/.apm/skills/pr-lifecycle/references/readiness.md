@@ -64,8 +64,8 @@ other or unknown cause retains the existing blocker handling.
 Recompute classification on every Phase 4 rerun and in every transition
 snapshot; never carry it across a head/base change. Keep policy, check
 results, classification evidence, and feedback in both transition snapshots;
-any change invalidates the transition. Feedback from another human still follows
-`human-interaction-safeguard`; this exception never bypasses it.
+any change invalidates the transition. This exception never bypasses the
+[human hand-back gate](feedback.md#human-hand-back).
 
 Report each excluded check and its unmet approval as a remaining merge blocker.
 Do not mark it passing, approve on a human's behalf, dismiss reviews, alter
@@ -317,7 +317,7 @@ head/base SHAs, and base name before policy/check retrieval. Phase 5 compares
 its final PR read with these exact values; do not treat a later observed
 revision as checked.
 Retrieve and classify the complete feedback surfaces listed in Phase 6 using
-`human-interaction-safeguard`; do not run Phase 7's repeated snapshot sequence
+`acting-on-behalf`; do not run Phase 7's repeated snapshot sequence
 here. This feedback-routing pass never replies, resolves, or dispatches a
 feedback fix. Apply the [human hand-back gate](feedback.md#human-hand-back).
 If actionable feedback is found on an existing draft, route it
@@ -461,8 +461,8 @@ feedback; do not accept the candidate or count a timeout for the stale head.
 - For a bounded, read-only wait for a single Copilot review, use
   `wait-for-copilot-code-review` when available.
 - Phase 5 is only a bounded review wait. Queue findings for Phase 6, which must
-  retrieve the complete conversation and apply `human-interaction-safeguard`
-  before any action, including its [human hand-back gate](feedback.md#human-hand-back).
+  retrieve the complete conversation and apply `acting-on-behalf` and the
+  [human hand-back gate](feedback.md#human-hand-back) before any action.
 - If no findings or timeout: proceed.
 - If repo doesn't use Copilot review: skip and note.
   This must be established by explicit repository guidance; absence of a

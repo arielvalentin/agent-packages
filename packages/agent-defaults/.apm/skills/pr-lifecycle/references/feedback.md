@@ -1,20 +1,19 @@
 ## Phase 6 — Process review feedback
 
-Use `human-interaction-safeguard` to classify each thread as automation,
-another human, or me.
+Use `acting-on-behalf` to classify each thread.
 
 Apply the [human hand-back rule](#human-hand-back) before processing feedback.
 If it pauses the lifecycle, do not process other threads or dispatch fixes in
-that iteration. Automation threads and my own threads route to
-`pr-feedback-review`.
+that iteration. Route permitted feedback to `pr-feedback-review`.
 
-Only after every thread is classified and the lifecycle can continue may
-supported findings from automation threads, my own threads, or human threads I
-approved enter `review-fix-loop`. Pass them as `accepted_findings` with the reviewer
-(`adversarial-review`), exact diff scope, task/acceptance context, and the
-unchanged caller-derived `explicit_multi_review` boolean. The loop must not
-repeat its initial intake review for these findings, but it must perform the
-required post-fix review. A Phase 5 review alone never authorizes a change.
+Once every thread is classified and the lifecycle can continue, send only
+supported findings to `review-fix-loop`. For feedback from another human,
+I must approve implementation first. Pass findings as `accepted_findings`
+with the reviewer (`adversarial-review`), exact diff scope, task context,
+acceptance criteria, and the unchanged caller-derived `explicit_multi_review`
+boolean. The loop must not repeat its initial intake review for these findings,
+but it must perform the required post-fix review. A Phase 5 review alone never
+authorizes a change.
 
 Before changing files, verify the PR is still open and recheck the active
 repository, worktree, branch, local changes, and PR head against the latest PR
@@ -29,10 +28,9 @@ After pushing fixes, do not automatically notify or re-request a reviewer.
 Only do so when explicitly authorized by the user or required by repository
 guidance. A repository requirement to re-request must meet
 [Existing PR write authority](../SKILL.md#existing-pr-write-authority).
-Apply `human-interaction-safeguard` and
-`acting-on-behalf`. If notification is not authorized, skip it and continue the
-authorized lifecycle by rerunning Phase 4. Stop only when another gate requires
-user input or an action lacks authorization.
+Apply `acting-on-behalf`. If notification is not authorized, skip it and
+continue the authorized lifecycle by rerunning Phase 4. Stop only when another
+gate requires user input or an action lacks authorization.
 
 For a permitted reviewer request, bind the exact PR and reviewer.
 
@@ -175,7 +173,7 @@ evidence reads. Compare the closing and final PR/reviewer reads with the
 opening values, the final feedback with the earlier feedback sets, and the
 final policy/check evidence with the earlier policy/check evidence; any
 observed change invalidates the snapshot. Use
-`human-interaction-safeguard` and the [human hand-back rule](#human-hand-back)
+`acting-on-behalf` and the [human hand-back rule](#human-hand-back)
 on every feedback read. If that rule pauses the lifecycle, discard the
 snapshot and return control. Actionable feedback discards it for Phase 6.
 Never reply, resolve, or fix feedback inside a snapshot. Fail closed on any

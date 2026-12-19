@@ -26,7 +26,6 @@ Skills:
 - `consensus-panel`
 - `git-publishing-safety`
 - `handoff-envelope`
-- `human-interaction-safeguard`
 - `pr-feedback-review`
 - `pr-lifecycle`
 - `pr-review-protocol`
@@ -44,9 +43,9 @@ live with these owners, rather than being copied into each workflow:
 
 | Policy | Owner |
 | --- | --- |
-| Who the agent is talking to: automation, another human, or me | `human-interaction-safeguard` |
 | GitHub tool selection | `repository-work.instructions.md` |
-| Audience, disclosure, attribution, and write preflight | `acting-on-behalf` |
+| Participants, posting approval, audience, disclosure, and attribution | `acting-on-behalf` |
+| Acting on review feedback and resolving threads | `pr-feedback-review` |
 | Signing and publication authorization | `git-publishing-safety` |
 | PR phases and readiness | `pr-lifecycle` |
 | Review classification, dispatch, verdicts | `consensus-panel` |
@@ -161,14 +160,10 @@ the user's voice, link issues without retelling them, and preserve complete
 repository templates. They omit routine passing validation noise, not failures,
 risks, required answers, material evidence, or new reviewer-performed steps.
 
-Load its [public-source calibration notes](.apm/skills/writing-voice/references/voice-patterns.md)
-only when calibrating the voice or consulting historical evidence.
-They ground the voice in concrete problem statements, focused questions, explicit
-tradeoffs, and a distinction between requirements and nonblocking suggestions.
-Synthetic examples live with the mode/artifact guidance, not in every mode's
-historical-evidence dependency.
-The notes document coverage and provenance limits; historical style never
-overrides current preferences or authorizes first-person claims or posting.
+Load its [voice calibration](.apm/skills/writing-voice/references/voice-patterns.md)
+only when useful. It summarizes concrete explanations, focused questions,
+explicit tradeoffs, and the distinction between requirements and optional
+suggestions. Current preferences take precedence.
 
 The unconditional skill entrypoints point to `writing-voice` rather than
 duplicate its rules. Update `agent-defaults`
@@ -194,19 +189,12 @@ here, and use this package's version intentionally.
 
 ## Safeguards
 
-`human-interaction-safeguard` sorts every GitHub author into one of three
-groups and applies one rule to each:
-
-1. **Automation** (bots, apps, other agents, and unknown authors): communicate
-   freely. A partial read does not block this path unless it shows another
-   human in the thread.
-2. **Another human**: keep it limited. The agent shows a short draft in the
-   user's voice and posts only after approval. It asks before changing code or
-   resolving a thread from that feedback.
-3. **The user**: no restrictions.
-
-`acting-on-behalf` still applies to every post. This is a skill policy, not
-host-enforced identity verification.
+[Acting on behalf](.apm/skills/acting-on-behalf/SKILL.md#interacting-with-people)
+requires draft approval when the agent sees another human in a GitHub conversation.
+Unknown authors follow the automation path. A partial read alone doesn't trigger
+approval, so the agent may miss a human reply.
+Approval to reply does not authorize a code change or thread resolution. Those
+decisions belong to [PR feedback review](.apm/skills/pr-feedback-review/SKILL.md).
 
 Native Copilot Evals definitions cover author classification, draft approval
 for posts to another human, unanswered approval, and action scope. The eight

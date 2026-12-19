@@ -122,9 +122,9 @@ Do not claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review
 
-Apply `human-interaction-safeguard` before posting. A review of another
-human's PR needs my approval of the draft first. Approval to post the review
-does not permit implementation, resolution, or merging.
+Use `acting-on-behalf` to check who the review addresses and obtain any
+required draft approval. Approval to post the review does not permit
+implementation, resolution, or merging.
 Use `writing-voice` for the permitted review or private summary. Compile
 steps 3-7 with the following relevant content, not forced section headings:
 

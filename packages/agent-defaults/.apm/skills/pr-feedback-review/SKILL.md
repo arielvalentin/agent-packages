@@ -8,9 +8,7 @@ description: >
 # PR Feedback Review
 
 Use when addressing PR feedback, whether implementing fixes or rebutting
-concerns. Load `human-interaction-safeguard` to decide whether each thread is
-from automation, another human, or me. If it is unavailable, treat every thread
-as from another human.
+concerns.
 
 ## When to Use
 
@@ -26,8 +24,7 @@ as from another human.
 Read **every** review comment and thread on the PR. Group comments and replies
 into their complete relevant thread or conversation chain. For each chain:
 
-- Classify the thread with `human-interaction-safeguard`. A thread with
-  another human in it counts as human.
+- Classify the thread with `acting-on-behalf`. If unavailable, stop.
 - Identify the **specific concern** (correctness, style, performance, security,
   design, docs, etc.)
 - Note whether it's a blocking request, suggestion, or question
@@ -35,12 +32,12 @@ into their complete relevant thread or conversation chain. For each chain:
 
 Do not skim or assume.
 
-### Step 2: Route Threads With Another Human
+### Step 2: Route Feedback
 
-For a thread with another human in it, summarize the concern for me and get my
-approval before changing code or resolving it. If a reply would help, show me a
-short draft in my voice (`writing-voice`) and post only after I approve it.
-Automation threads and my own threads continue to Step 3.
+- **Another human:** Summarize the concern for me using `writing-voice`.
+  Changing code and resolving the thread each need my approval. Continue to
+  Step 3 only for the actions I approve.
+- **Me or automation only:** Continue to Step 3.
 
 ### Step 3: Research Permitted Feedback
 
@@ -55,8 +52,8 @@ For each concern, investigate:
 
 ### Step 4: Decide and Act on Permitted Feedback
 
-For automation threads, my own threads, and human threads I approved, choose one, subject to the user's requested
-scope and all remaining permission and posting gates:
+Choose one of the following paths. Take only the actions authorized for this
+thread, subject to the posting rules below:
 
 #### Accept — the feedback is valid
 
@@ -64,10 +61,11 @@ scope and all remaining permission and posting gates:
 2. Commit with a clear message referencing the concern
 3. Reply to the comment:
    - Acknowledge the concern briefly
-   - State `Fixed in <commit-sha>` only when that SHA is appropriate for the
-     destination audience under `acting-on-behalf`'s disclosure boundary; otherwise
-     describe the fix without a private identifier.
-4. Resolve the thread
+   - State `Fixed in <commit-sha>` only when the related commit SHA is verified
+     public for a public destination, or private with an audience authorized to
+     access that repository. Otherwise describe the fix without a private
+     identifier.
+4. Resolve the thread only if authorized.
 
 #### Rebut — the feedback is incorrect or misguided
 

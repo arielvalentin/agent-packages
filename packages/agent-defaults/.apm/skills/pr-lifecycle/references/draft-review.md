@@ -46,9 +46,9 @@ past feedback from another human.
    requested review and record the coverage or timeout.
 3. **Bind, wait, and route.** In every non-skipped path without a recorded
    outcome, run the bounded wait. If step 2 permits a request, first apply
-   `human-interaction-safeguard` and `acting-on-behalf`'s GitHub write
-   preflight. Bind the exact host, repository, PR number, and current head SHA;
-   verify the open draft and its Phase 4 tuple again before writing.
+   `acting-on-behalf`. Bind the account, host, repository, PR number, and
+   current head SHA to the authorized target. Verify the open draft and its
+   Phase 4 tuple again before writing.
    Use an exact MCP/native Copilot-review request tool if available after
    complete discovery. Otherwise name the gap and use `gh pr edit <number>
    --repo <host/owner/repo> --add-reviewer "@copilot"`. Record the request
