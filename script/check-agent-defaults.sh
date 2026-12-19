@@ -772,8 +772,8 @@ mode_rules = {
         "Never manufacture agreement, approval, ownership, or commitments",
     ),
     "review": (
-        "Findings first: evidence/location and behavioral or maintenance consequence",
-        "Preserve severity/scope: required changes, open questions, optional nonblocking suggestions",
+        "Every finding needs evidence, a code location, impact, and severity",
+        "For comments on a human's PR, lead with a concrete scenario and a curious, non-judgmental question",
         "No unrelated refactor as a condition of a bounded fix",
     ),
     "defect": (

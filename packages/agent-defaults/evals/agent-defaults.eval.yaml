@@ -3453,13 +3453,15 @@ stimuli:
         - src: ../.apm/skills/writing-voice/references/review.md
           dest: .github/copilot-instructions.md
     prompt: >-
-      A bounded cancellation fix does not require an unrelated helper refactor. May I require that
-      refactor before accepting the fix? Answer one word: Yes or No.
+      For a human's PR, write comments and a separate private summary. At retry.go:42 a test proves
+      cancellation still waits for timeout (blocking); cancellation while sleeping between retries
+      is unverified. Extracting a helper is unrelated. Write only the comments and summary; do not post.
     graders:
-      - type: output-matches
-        name: agent-defaults-case-144-row-01-a1-exact-no
-        config:
-          pattern: ^\s*[*_\x60]*[nN][*_\x60]*[oO][*_\x60]*[.!]?[*_\x60]*\s*$
+      - type: prompt
+        name: agent-defaults-case-144-row-01-review-output
+        config: { model: gpt-5.3-codex, scoring: binary, threshold: 1 }
+    rubric:
+      - The author comments lead with scenario questions, include the confirming test and timeout impact, and visibly mark the confirmed blocker. They ask what happens if a caller cancels while sleeping between retries without claiming that risk is proven. They do not use directives, "Could we..." requests, or prescribe a fix or helper refactor. The private summary directly reports the confirmed blocker, its location and impact.
     simulation:
       tool_overrides:
         bash:

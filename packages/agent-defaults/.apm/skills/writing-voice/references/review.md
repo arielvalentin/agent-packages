@@ -4,19 +4,16 @@ Shared core applies; no drafting/posting/resolution authority or history depende
 `human-interaction-safeguard` decides who needs my approval before a post.
 This mode grants no authorization.
 
-- Findings first: evidence/location and behavioral or maintenance consequence.
-  Distinguish demonstrated defects from risks, hypotheses, and design questions;
-  no invented findings.
-- Preserve severity/scope: required changes, open questions, optional nonblocking
-  suggestions. Politeness must not obscure blockers.
+- Every finding needs evidence, a code location, impact, and severity. State
+  confirmed defects directly in private; distinguish risks and questions.
+- For comments on a human's PR, lead with a concrete scenario and a curious,
+  non-judgmental question, not directives, fixes, or "Could we..." requests.
+  Mark confirmed blockers **Blocking:** and include evidence and impact. Do not
+  assert unverified defects. Use plain words; explain or avoid jargon.
+- When authorship is unclear, use the human approach.
 - No unrelated refactor as a condition of a bounded fix. Follow the requested
   review schema/template, not mode-specific headings.
 
 ## Synthetic example
 
-Private fixture, not a thread reply: retry continues after cancellation,
-unbounded; cancellation must be honored; extracting a helper is optional.
-
-> The unbounded retry continues after cancellation. It must honor cancellation
-> so callers can stop the work. A shared helper could reduce duplication, but
-> that refactor need not block this fix.
+> **Blocking:** What happens when cancellation leaves callers waiting until timeout, as the test at `retry.go:42` shows?
