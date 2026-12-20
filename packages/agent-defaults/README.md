@@ -25,16 +25,34 @@ Skills:
 - `adversarial-review`
 - `consensus-panel`
 - `git-publishing-safety`
-- `handoff-envelope`
 - `pr-feedback-review`
 - `pr-lifecycle`
 - `pr-review-protocol`
 - `resolve-github-user`
 - `repository-access`
 - `review-fix-loop`
-- `stage-pr`
 - `tech-research`
 - `writing-voice`
+
+## Deprecated skills
+
+[`handoff-envelope`](../../docs/deprecated/handoff-envelope.md) is deprecated
+and no longer installed. Upgrade `development-workflow` and `code-reviewers`
+alongside `agent-defaults` if their agents still load it.
+
+Pass the goal, acceptance criteria, constraints, and any relevant artifacts
+directly in the task prompt. Return results inline unless a file is needed.
+Use the requested path or a runtime-provided session directory outside the
+working tree. If you cannot save the file, return the result inline and say why.
+Delegated reviewers still require the caller's `explicit_multi_review`
+boolean. Follow [`consensus-panel`](.apm/skills/consensus-panel/SKILL.md)
+for reviewer roles, prompts, and JSON verdicts. If a supplied input is
+missing or unreadable, name it and stop without a verdict.
+
+[`stage-pr`](../../docs/deprecated/stage-pr.md) is deprecated and no longer
+installed. This package no longer provides PR previews. Remove calls to the
+skill from your instructions. Upgrading `agent-defaults` does not remove a
+separately installed copy.
 
 ## Policy ownership
 
@@ -183,9 +201,6 @@ pre-PR observability review are retired. Work directly or use the conditional
 implementer delegation described in the repository-work instructions. Continue
 to follow applicable authorization, clarification, repository approval, and
 observability requirements.
-
-Remove a separate `stage-pr` dependency if it duplicates the skill supplied
-here, and use this package's version intentionally.
 
 ## Safeguards
 

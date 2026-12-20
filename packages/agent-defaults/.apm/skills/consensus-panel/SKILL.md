@@ -24,7 +24,8 @@ consensus.
 
 ## Step 1 — Classify the scope (always first)
 
-The calling agent owns orchestration; no coordinator agent is required.
+Only the calling agent selects and dispatches reviewers. No coordinator
+agent is required.
 Before loading review skills, the caller records `true` only for an explicit
 request for consensus, panels, or multiple independent reviewers; otherwise
 `false`.
@@ -94,6 +95,19 @@ threshold is fast-path exempt.
 Everything else is a **substantive code change** and takes the adaptive 2+1
 panel.
 
+Include the scope, goal, acceptance criteria, relevant context, unchanged
+`explicit_multi_review` boolean, `consensus_role`, and the JSON verdict schema
+below in every reviewer prompt, including retries, replacements, and
+tiebreakers. For PR reviews, use the intent and criteria from the PR body
+and any linked issues.
+
+Tell the reviewer it is already dispatched and must:
+
+- Review directly without selecting models or dispatching other reviewers.
+- Read all supplied inputs first. If any is missing or unreadable, name it
+  and stop without a verdict. Do not substitute other content.
+- Return only the JSON verdict for a completed review.
+
 ## Step 2a — Single-reviewer fast path (fast-path exempt scopes)
 
 Dispatch **exactly one** reviewer. Do not run a panel, do not select a second
@@ -103,14 +117,12 @@ model, and do not synthesize across models.
   mechanical tiny edits); a high-capability model when the tiny change is
   semantically subtle — a boundary or off-by-one condition, a regex, a format
   string, or an arithmetic/units change. Never a fast/light model.
-- **Envelope** — set `consensus_role: single`. Omit `model_index` and
-  `panel_wave`. Like `panel-member`, this value tells a panel-aware specialist
-  it is already dispatched, so it reviews directly instead of selecting or
-  dispatching reviewers of its own.
+- **Reviewer prompt** — set `consensus_role: single`. Omit `model_index` and
+  `panel_wave`.
 - **Output** — the reviewer returns the same JSON verdict schema below, so
   downstream gates are unchanged.
-- **Report** — still write the report artifact, recording
-  `panel: single-reviewer fast path` and which exemption applied.
+- **Report** — record `panel: single-reviewer fast path` and which exemption
+  applied in the shared report.
 
 When `explicit_multi_review` is `false`, this exemption **takes precedence**
 over any general "every specialist review runs a panel" rule in caller
@@ -141,15 +153,14 @@ Select panelists from models available in the current runtime/session:
 Every review/fix cycle starts a fresh initial wave of 2; escalate only from
 that cycle's responses. A previous cycle's escalation does not carry over.
 
+Set `consensus_role: panel-member` for every panelist, including the tiebreaker.
+
 ### Wave 1 — always exactly 2, in parallel
 
 Fire exactly 2 parallel `task` calls to the **same specialist agent**, each with
 a different selected `model` override. Never dispatch a third reviewer in this
-wave. Set `consensus_role: panel-member`, `model_index: 1` and `2`, and
-`panel_wave: initial` in every handoff envelope so panel-aware specialists do
-not recursively dispatch their own reviewers. Include the JSON verdict schema
-below in every panelist prompt so the panelist can return structured output even
-if it doesn't load this skill.
+wave. Set `model_index` to `1` and `2` respectively and `panel_wave` to
+`initial` in both prompts.
 
 ### Wave 2 — exactly 1, only on escalation
 
@@ -260,8 +271,10 @@ escalation never depends on a severity the panelist failed to state.
    (trigger 5), a three-way `high`/`medium`/`low` split, and any partial set
    after failures.
 4. Surface a disagreement matrix whenever the panel diverges.
-5. Write the report to `${ARTIFACTS_DIR}/04-review-consensus.md`
-   (see `handoff-envelope` skill for path resolution).
+5. Write the report to the requested path, otherwise use `04-review-consensus.md`
+   in a runtime-provided session directory outside the working tree. If neither
+   is available or the write fails, return the report inline and say why it
+   was not saved. Return a path only after a successful write.
 
 ## Report contents
 
@@ -283,6 +296,8 @@ the required schema or omitting findings, evidence, or caveats.
 
 ## Failure modes
 
+- A stop for a missing or unreadable input is a failed response, not a
+  verdict. Apply the retry rule below without changing the review scope.
 - Reviewer payload fails extraction or schema validation → retry once with the
   schema and extraction rule re-injected. Apply the same extraction and checks
   to the retry. If still invalid, record that verdict as `mixed`, count the
@@ -300,8 +315,5 @@ the required schema or omitting findings, evidence, or caveats.
 
 ## Backward compatibility
 
-`model_index` keeps its `1|2|3` values: `1` and `2` are the initial wave, `3` is
-the conditional tiebreaker. `panel_wave` is additive — an envelope that omits it
-is read as `initial` for `model_index` 1–2 and `tiebreak` for 3. The
-single-reviewer fast path reuses the existing `consensus_role: single` value and
-adds no new envelope field.
+If a caller omits `panel_wave`, infer `initial` for `model_index` 1 or 2
+and `tiebreak` for 3. A `single` reviewer needs neither field.

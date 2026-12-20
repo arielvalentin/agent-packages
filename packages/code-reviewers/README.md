@@ -20,8 +20,8 @@ only when the diff meets its selection criteria or the user asks for it.
 
 ## Required companion skills
 
-Install `agent-defaults` alongside this package for `handoff-envelope`,
-`consensus-panel`, `writing-voice`, and supporting safety/review skills:
+Install `agent-defaults` alongside this package for `consensus-panel`,
+`writing-voice`, and supporting safety/review skills:
 
 ```yaml
 dependencies:
@@ -34,10 +34,10 @@ Replace both placeholders with compatible published package tags. Select an
 `agent-defaults` release containing `writing-voice`, not `agent-defaults-v0.1.0`;
 see [releases](https://github.com/arielvalentin/agent-packages/releases).
 
-Invoke reviewers directly with a diff, files, or code to review, or delegate
-with a validated review handoff. No coordinator agent or implementation-summary
-artifact is required for direct invocation. Reviewers preserve the shared JSON
-verdict contract and do not run live profiles.
+Invoke reviewers directly with a diff, files, or code to review. When
+delegating, supply the review scope, context, and the caller's unchanged
+`explicit_multi_review` boolean. Reviewers return the shared JSON verdict
+and do not run live profiles.
 
 ## Datadog routing
 

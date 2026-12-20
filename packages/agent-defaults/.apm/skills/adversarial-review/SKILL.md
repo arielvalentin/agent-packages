@@ -29,9 +29,11 @@ this plan", "second opinion on this diff", "stress-test this design",
 
 ### Dispatched mode
 
-If the handoff envelope sets `consensus_role` to `panel-member` **or**
-`single`, perform one hostile review directly and return the requested
-structured verdict. Do not select models, dispatch subagents, or synthesize
+If the caller sets `consensus_role` to `panel-member` **or**
+`single`, read all supplied inputs first. If any is missing or unreadable,
+name it and stop without a verdict. Do not substitute other content.
+Otherwise, perform one hostile review directly and return only the requested
+JSON verdict. Do not select models, dispatch subagents, or synthesize
 other reviewers; the caller's `consensus-panel` owns those responsibilities.
 `single` is the fast path for non-code and tiny changes — fanning out to a
 second model there would defeat the exemption.
@@ -42,8 +44,8 @@ The remaining protocol is for standalone use only.
 
 For standalone use, invoke `consensus-panel` first. It is the single source of
 truth for scope classification, GPT-first reviewer selection, dispatch count,
-the canonical JSON verdict schema, synthesis, the
-`${ARTIFACTS_DIR}/04-review-consensus.md` report, and failure handling.
+the canonical JSON verdict schema, synthesis, the shared report
+(`04-review-consensus.md` when saved), and failure handling.
 
 Do not restate or invent those rules here. In particular, do not replace them
 with a local Markdown verdict, a local severity list, or an
@@ -67,7 +69,8 @@ Review the following for:
 6. Missing error handling and failure modes
 7. Whether the change actually solves the stated problem
 
-Return only the exact JSON verdict schema required by `consensus-panel`.
+For a completed review, return only the exact JSON verdict schema required by
+`consensus-panel`.
 Populate that schema from the review above. Do not emit prose, Markdown
 headings, a local summary report, or `informational` findings. Put caveats in
 the schema fields that `consensus-panel` defines.

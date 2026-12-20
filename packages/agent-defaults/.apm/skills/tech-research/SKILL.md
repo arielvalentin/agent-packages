@@ -104,14 +104,17 @@ are for judgment-heavy reviews, not fact collection.
 |-------------|-------------|
 | Short factual answer with no durable artifact | Return inline |
 | Design input, documentation, or report | Return the synthesis to the calling agent |
-| Large or reusable findings of any kind | Persist as a research artifact and return its path to the calling agent |
+| Large or reusable findings | Save the synthesis when possible and return its path to the caller |
 
-Do not dispatch a specialist to act on the output. The calling agent decides
-whether any next step needs one. When the calling agent chooses to hand
-research to another agent, write the synthesized findings as an artifact, pass
-it through `handoff-envelope.inputs.artifact_paths`, and instruct the recipient
-not to re-query covered backends unless the calling agent explicitly requests
-additional evidence.
+Use the requested path or, if none was given, a runtime-provided session
+directory outside the working tree. Return a path only after a successful
+write. If neither destination is available or the write fails, return the
+synthesis inline and explain why it was not saved.
+
+Do not dispatch a specialist to act on the findings. If the caller delegates
+follow-up work, it passes the synthesis or its saved path in the task prompt.
+Tell the recipient to use those findings and not to re-query covered backends
+unless the caller explicitly requests additional evidence.
 
 ## Final output
 

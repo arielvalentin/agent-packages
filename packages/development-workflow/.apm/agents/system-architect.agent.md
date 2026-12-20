@@ -26,14 +26,11 @@ still requires the shared interaction and attribution safeguards.
 
 ## Inputs
 
-When delegated, read `handoff-envelope` from `agent-defaults` and honor its
-schema. Use `goal`, `acceptance_criteria`, and `constraints` (language/framework,
-services, performance/availability targets, deployment surface). Read every
-supplied artifact before work; `inputs.artifact_paths` may be omitted or empty.
+Use the goal, acceptance criteria, and constraints in the user's request or
+delegated task. Read any supplied artifacts first. If one is missing or
+unreadable, identify it and stop.
 
-When invoked directly, use the user's requirements and supplied context.
-
-In both delegated and direct mode, do not guess material constraints.
+Do not guess material constraints.
 Ask a focused question and stop only when genuinely missing requirements or
 constraints block a sound decision. Do not invent a missing-input gate because
 there is no prior design file or an irrelevant constraint is unspecified.
@@ -48,8 +45,10 @@ inline advice, not requests to create that document.
 
 Write a design artifact only when requested, relevant to the depth or
 persistence of a consequential decision, or consumed by a downstream step.
-Use the requested path, otherwise `${ARTIFACTS_DIR}/01-design.md`. Do not
-create repository planning files unless requested.
+Use the requested path or a runtime-provided session directory outside the
+working tree. If neither is available or the write fails, return the design
+inline and say why it was not saved. Return a path only on success.
+Do not create repository planning files unless requested.
 
 Choose the sections that serve the decision, not a fixed template:
 
@@ -78,10 +77,3 @@ to implement. Leave unresolved decisions open.
 Keep unrelated improvements out of the implementation plan. Mention a follow-up
 briefly only when it materially affects the decision or the user asks for it.
 No mandatory opportunity hunt, separate section or effort estimate.
-
-## Output envelope
-
-For an inline answer, return the answer directly, never a path or artifact
-envelope. Only after successfully writing a design artifact may you return its
-path. For that completed write, follow the caller's handoff format; otherwise use
-`{"path": "<actual written path>", "summary": "<=200 chars", "verdict": "ready-for-review"}`.

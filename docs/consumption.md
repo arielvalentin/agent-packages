@@ -49,16 +49,14 @@ original tag, but current `main` no longer ships the package. Existing
 consumers pinned to a published coordinator tag can continue using that
 historical release. For current package sources, migrate to `agent-defaults`.
 Prefer direct agent execution and remove mandatory coordinator routing from
-consumer instructions. The shared skills are not deprecated.
+consumer instructions.
 
-Replace the coordinator dependency with `agent-defaults`. It is the canonical,
-defaults-and-skills package. `development-workflow` uses
-`handoff-envelope` and `pr-lifecycle`, and `code-reviewers` uses
-`handoff-envelope` and `consensus-panel`. All supporting shared skills are
-included in `agent-defaults`; see its [migration guidance](../packages/agent-defaults/README.md#migration-from-coordinator).
-Preserve existing public-interaction gates and caller-owned review handoffs.
-Remove duplicate standalone dependencies such as `stage-pr` when intentionally
-choosing the defaults package's skill version.
+Follow the [migration guidance](../packages/agent-defaults/README.md#migration-from-coordinator)
+to replace the coordinator with `agent-defaults`. It provides
+`pr-lifecycle` for `development-workflow` and `consensus-panel` for
+`code-reviewers`. When upgrading, check the [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills)
+and update companion packages together. Preserve existing public-interaction
+gates and caller-owned review fields.
 
 ## Install command
 

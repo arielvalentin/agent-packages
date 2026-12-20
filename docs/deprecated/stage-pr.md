@@ -1,17 +1,10 @@
----
-name: stage-pr
-description: >
-  Spin up a preview environment for a PR so the user can manually validate
-  behavior in a browser or terminal.
----
+# Stage PR (deprecated)
 
-# Stage PR
+`stage-pr` is no longer distributed. `agent-defaults` no longer provides PR
+previews. See the [migration guidance](../../packages/agent-defaults/README.md#deprecated-skills).
 
-## When to use
-
-Trigger phrases: "stage this PR", "spin up a preview", "launch a codespace
-for this PR", "preview this PR", "give me a URL to test this", "I need to
-validate this fix".
+The following workflow is a historical reference for older package versions.
+It does not apply to new tasks or authorize creating or sharing a preview.
 
 ## Workflow
 

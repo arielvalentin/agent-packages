@@ -1,17 +1,10 @@
----
-name: handoff-envelope
-description: >
-  Parse the handoff envelope from the calling agent and write outputs —
-  small results inline, large artifacts to the session directory. Use for
-  every structured agent-to-agent handoff.
----
+# Handoff envelope (deprecated)
 
-# Handoff Envelope
+`handoff-envelope` is no longer distributed. Use the agent's native task
+prompt and result instead. See the [migration guidance](../../packages/agent-defaults/README.md#deprecated-skills).
 
-## When to use
-
-Load at the start of any subagent turn where the prompt begins with a
-`handoff_envelope` JSON block, and at the end when writing results.
+The following contract is a historical reference for older package versions
+that used a `handoff_envelope` JSON block. It does not apply to new tasks.
 
 ## Envelope schema
 

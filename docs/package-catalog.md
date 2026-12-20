@@ -8,11 +8,13 @@ The package manifests do not declare companion-package relationships. Add each
 required package to the consuming repository's APM dependency list. Use an
 `agent-defaults` release that contains the shared skills required by its
 companions; `agent-defaults-v0.1.0` does not include `writing-voice`.
+If an older agent requires a [deprecated skill](../packages/agent-defaults/README.md#deprecated-skills),
+upgrade that agent before or alongside `agent-defaults`.
 
 | Package | Companion | Requirement and behavior |
 | --- | --- | --- |
-| `development-workflow` | `agent-defaults` | Required for the shared handoff, lifecycle, writing, and safety/review skills used by its agents. |
-| `code-reviewers` | `agent-defaults` | Required for the shared handoff, `consensus-panel`, writing, and safety/review skills used by its agents. |
+| `development-workflow` | `agent-defaults` | Required for `pr-lifecycle`, writing, and safety/review skills. |
+| `code-reviewers` | `agent-defaults` | Required for `consensus-panel`, writing, and safety/review skills. |
 | `agent-defaults` | `code-reviewers` | Optional. `code-reviewers` supplies `datadog-url-router`; without it, the Datadog gate stops access and reports that the skill is unavailable. |
 
 ## personal-agents
@@ -41,7 +43,7 @@ companions; `agent-defaults-v0.1.0` does not include `writing-voice`.
 - Path: `packages/development-workflow`
 - Manifest: `packages/development-workflow/apm.yml`
 - Purpose: optional architecture advice and implementation for code/config/script changes
-- Companion: `agent-defaults` supplies required handoff and lifecycle skills
+- Companion: `agent-defaults` supplies `pr-lifecycle` and shared review rules
 - Primitives:
   - Agents:
     - `system-architect`
@@ -52,7 +54,7 @@ companions; `agent-defaults-v0.1.0` does not include `writing-voice`.
 - Path: `packages/code-reviewers`
 - Manifest: `packages/code-reviewers/apm.yml`
 - Purpose: combined performance and style code-review workflow
-- Companion: `agent-defaults` supplies required handoff and JSON verdict skills
+- Companion: `agent-defaults` supplies the `consensus-panel` JSON verdict schema
 - Primitives:
   - Agents:
     - `perf-reviewer`

@@ -25,8 +25,8 @@ there is no prior artifact.
 
 ## Required companion skills
 
-Install `agent-defaults` alongside this package for `handoff-envelope`,
-`pr-lifecycle`, `writing-voice`, and supporting safety/review skills:
+Install `agent-defaults` alongside this package for `pr-lifecycle`,
+`writing-voice`, and supporting safety/review skills:
 
 ```yaml
 dependencies:
@@ -39,9 +39,10 @@ Replace both placeholders with compatible published package tags. Select an
 `agent-defaults` release containing `writing-voice`, not `agent-defaults-v0.1.0`;
 see [releases](https://github.com/arielvalentin/agent-packages/releases).
 
-Invoke the agents directly with user requirements or delegate with a handoff
-envelope. No coordinator agent is required. When called directly, scope
-questions and user gates return to the user.
+Invoke the agents directly or delegate with the goal, acceptance criteria,
+constraints, and any relevant artifacts in the task prompt. No coordinator
+agent is required. When called directly, scope questions and user gates
+return to the user.
 
 The implementer follows `pr-lifecycle` for PR creation timing, title validation,
 and templates instead of duplicating its policy. Repository-required title

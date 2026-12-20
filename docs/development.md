@@ -159,8 +159,8 @@ named cases may use them. All five must exist, each pinned to its approved
 suite, and each stages only the review-fix-loop skill as its instructions.
 Each case may stage exactly its approved APM reviewer
 profiles at `.github/agents/` under their own file names. Each must also stage
-exactly the reviewer profiles' companion skills, `consensus-panel`,
-`handoff-envelope` and `writing-voice`, through `agent_environment.skills`.
+exactly the companion skills listed in `script/validate-native-evals.js`
+through `agent_environment.skills`.
 No other `agent_environment` keys are allowed: `commands` and `git` are
 rejected. Each must also stage
 `script/native-dispatch-grader.js` through the stimulus `grading_environment`

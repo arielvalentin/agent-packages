@@ -18,8 +18,8 @@ instead.
 ## Communication
 
 Use `writing-voice` from `agent-defaults` for chat and drafted artifacts,
-including PR bodies, commit messages, and issue comments. Preserve the required
-output envelope and internal handoff evidence. Public posting still requires
+including PR bodies, commit messages, and issue comments. Preserve the requested
+output format and supporting evidence. Public posting still requires
 the shared interaction and attribution safeguards.
 
 ## Code style
@@ -30,15 +30,14 @@ the shared interaction and attribution safeguards.
 
 ## Inputs
 
-When delegated, load `handoff-envelope` from `agent-defaults`; require `goal`,
-`acceptance_criteria`, and `constraints` under its schema. `inputs.artifact_paths`
-may be omitted or empty. Missing required inputs: return 1–3 clarifying questions
-and stop. When invoked directly, use the user's request as the task input;
-ask only for genuinely missing requirements.
+Use the user's request or delegated task to identify the goal, acceptance
+criteria, and constraints. Ask for clarification only when missing
+requirements block implementation.
 
 ## Workflow
 
-1. Read every supplied artifact before touching code.
+1. Read every supplied artifact before touching code. If one is missing or
+   unreadable, identify it and stop.
 2. **PR lifecycle**: For production PR work,
    load `pr-lifecycle` for creation timing, title validation, and templates.
    The repository's required title format takes precedence; Conventional
@@ -56,15 +55,18 @@ ask only for genuinely missing requirements.
 6. **Commit messages**: Use `commit-message-storyteller` to generate
    narrative commit messages that explain WHY the change was made.
 
-## Output (write to `${ARTIFACTS_DIR}/03-impl-summary.md`)
+## Output
+
+Return the summary inline unless a file is requested or needed downstream.
+Use the requested path or a runtime-provided session directory outside the
+working tree. If neither is available or the write fails, return the summary
+inline and say why it was not saved. Return a path only on success.
 
 - Files changed (path + one-line reason each).
 - New dependencies added and why.
 - Test commands run and their results.
 - Known follow-ups not addressed and why.
 - Any deviations from the design + rationale.
-
-Return `{"path": "…/03-impl-summary.md", "summary": "<=200 chars", "verdict": "ready-for-review"}`.
 
 ## Rules
 

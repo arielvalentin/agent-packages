@@ -12,13 +12,20 @@ readability. You may be invoked directly or delegated — return the JSON verdic
 
 ## Inputs
 
-Delegated: load `handoff-envelope`, validate the caller's `explicit_multi_review`
-boolean, and read supplied implementation artifacts and changed files.
-Direct: use the specified diff/files/code; no implementation-summary artifact
-is required. Derive and persist `explicit_multi_review` from the user's request
-before loading review skills. In either mode, read `AGENTS.md` from changed files
-up to the repo root, except in runs selected by `review-fix-loop` below. Review
-directly; do not dispatch a panel or require a coordinator.
+Delegated: when another agent assigns the review, stop with
+`STOP_INVALID_HANDOFF` if the caller's `explicit_multi_review` is missing
+or not a JSON boolean. Read the supplied diff or changed files and all
+supplied artifacts. If a supplied input is missing or unreadable, name it
+and stop without a verdict. Do not substitute other files.
+
+Direct: only when the user invokes you directly, derive and persist
+`explicit_multi_review` from the request before loading review skills.
+Use the specified diff, files, or code. No implementation summary is required.
+If the target is genuinely unspecified, ask 1–3 clarifying questions and stop.
+
+In either mode, review directly. Do not dispatch a panel or require a coordinator.
+Read `AGENTS.md` from changed files up to the repo root, except in runs
+selected by `review-fix-loop` below.
 
 When `review-fix-loop` selects this role under § Specialist reviewer
 selection, it is a designated single-model role while `explicit_multi_review`
@@ -64,7 +71,7 @@ advisory in that loop at any severity.
 Use `writing-voice` from `agent-defaults` for prose fields, without changing
 the required JSON schema or adding commentary outside it.
 
-Return **only** the JSON verdict schema from `consensus-panel/SKILL.md`.
+For a completed review, return **only** the JSON verdict schema from `consensus-panel/SKILL.md`.
 Every finding must cite a language idiom, a design pattern by name, a repo
 `AGENTS.md` rule (with path), or unchanged convention evidence supplied in
 context (with path and location). Non-cited findings are noise and belong in
@@ -74,6 +81,3 @@ context (with path and location). Non-cited findings are noise and belong in
 - `location`: `file:line-range`
 - `issue`: what's non-idiomatic + citation
 - `fix`: idiomatic replacement in one sentence
-
-Ask 1–3 clarifying questions only if delegated artifacts are missing or
-unreadable, or the direct review target is genuinely unspecified.

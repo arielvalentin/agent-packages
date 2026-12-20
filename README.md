@@ -31,7 +31,7 @@ Add one or more packages to a consumer project:
 
 The coordinator package's final published tag remains available, but current
 `main` no longer ships that package. Prefer direct agent execution and install
-`agent-defaults` for shared skills; those skills are not deprecated.
+`agent-defaults` for [shared skills](packages/agent-defaults/README.md#includes).
 
 ```yaml
 dependencies:

@@ -248,7 +248,9 @@ Commits defaults for titles created or updated in Phase 3:
 | Missing tool | Fallback |
 |-------------|----------|
 | `watch-ci` | For standalone CI status, make one read-only check as described above. In Phase 4, use the bounded SHA-specific polling procedure in `references/readiness.md`; a PR-wide summary is not the required-check gate |
-| `stage-pr` | Report staging unavailable |
+
+This workflow does not provide PR previews. If asked, report staging
+unavailable. Do not create or reuse a preview or run PR code as a fallback.
 
 ## Pre-requisites
 
