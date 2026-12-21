@@ -1,9 +1,11 @@
----
-name: pr-feedback-review
-description: Use when evaluating, addressing, or responding to PR feedback.
----
+# PR feedback review (deprecated)
 
-# PR Feedback Review
+`pr-feedback-review` is no longer distributed. Use the
+[PR lifecycle feedback reference](../../packages/agent-defaults/.apm/skills/pr-lifecycle/references/feedback.md)
+instead. See the [migration guidance](../../packages/agent-defaults/README.md#deprecated-skills).
+
+The following instructions are a historical reference for older package
+versions. They do not apply to new tasks.
 
 ## Understand the feedback
 

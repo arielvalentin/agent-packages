@@ -5,19 +5,8 @@ This package installs no coordinator agent and requires no coordinator routing.
 
 ## Includes
 
-Unconditional instructions in `.apm/instructions/`:
-
-- `repository-work.instructions.md`: repository precedence, evidence, GitHub
-  tool selection, and a conditional default implementation owner when
-  `development-workflow` is installed.
-- `skill-gates.instructions.md`: canonical entrypoints and mandatory interaction,
-  posting, and bounded review gates.
-
-Both use `description` frontmatter with no `applyTo` and are intended as
-always-on defaults, not file-pattern rules or a substitute for repository
-guidance. This source metadata and APM's no-`applyTo` classification do not
-guarantee that every client includes the files. Repository conventions
-prevail; safety and permission gates remain mandatory.
+[Repository work](.apm/instructions/repository-work.instructions.md) covers
+repository conventions and how to back claims with evidence.
 
 Skills:
 
@@ -25,7 +14,6 @@ Skills:
 - `adversarial-review`
 - `consensus-panel`
 - `git-publishing-safety`
-- `pr-feedback-review`
 - `pr-lifecycle`
 - `pr-review-protocol`
 - `resolve-github-user`
@@ -54,26 +42,39 @@ installed. This package no longer provides PR previews. Remove calls to the
 skill from your instructions. Upgrading `agent-defaults` does not remove a
 separately installed copy.
 
+[`pr-feedback-review`](../../docs/deprecated/pr-feedback-review.md) is
+deprecated and no longer installed. Replace calls to it with `pr-lifecycle`.
+For a single comment or thread, use [Phase 6](.apm/skills/pr-lifecycle/references/feedback.md)
+without starting CI monitoring or merging the PR.
+
 ## Policy ownership
 
-Consumers keep before-action guards and missing-owner handling. Decision rules
-live with these owners, rather than being copied into each workflow:
+These skills own the shared rules:
 
 | Policy | Owner |
 | --- | --- |
-| GitHub tool selection | `repository-work.instructions.md` |
 | Participants, posting approval, audience, disclosure, and attribution | `acting-on-behalf` |
-| Acting on review feedback and resolving threads | `pr-feedback-review` |
 | Signing and publication authorization | `git-publishing-safety` |
-| PR phases and readiness | `pr-lifecycle` |
+| PR creation, titles, CI, review feedback, thread resolution and merge readiness | `pr-lifecycle` |
 | Review classification, dispatch, verdicts | `consensus-panel` |
 | Fix retries and escalation | `review-fix-loop` |
 | Authoring and final reader check | `writing-voice` |
 
-`pr-lifecycle` owns PR creation rules. If it is unavailable,
-`acting-on-behalf` blocks PR creation, updates, and ready transitions instead
-of restating them. Lifecycle phase references remain conditional; review-fix-loop
-keeps its parameter contract and one example without repeating review-mode rules.
+`pr-lifecycle` reads the applicable `CONTRIBUTING` guides, uses the
+repository's PR template and keeps the title and description current as
+commits change. The description explains the problem, why it matters and
+how the changes address it instead of listing edits line by line. All PR
+writing goes through `acting-on-behalf`, which loads `writing-voice`.
+
+If a skill or reference can't be read, the lifecycle tells the user and
+continues. Only actions that depend on unverified checks or approvals wait.
+
+Asking the agent to manage a PR end to end authorizes it to mark the PR
+ready and merge once repository rules are met and review blockers are
+resolved. Address high-priority concerns before merging unless the reviewer
+or maintainer agrees to defer them. Nonblocking suggestions can go into an
+immediate follow-up PR. Creating a PR or marking it ready alone doesn't
+authorize merging it.
 
 ## Install and use
 
@@ -85,17 +86,14 @@ dependencies:
 
 Replace the placeholder with a [published package tag](https://github.com/arielvalentin/agent-packages/releases)
 that includes `writing-voice`; `agent-defaults-v0.1.0` predates this skill.
-Run `apm install --target copilot`. Invoke the appropriate agent directly and load skills when
-their triggers apply. Keep an existing implementation assignment; otherwise
-follow the installed execution package's default implementation owner.
+Run `apm install --target copilot`. Invoke the appropriate agent directly and
+load skills when their triggers apply.
 The calling agent owns task scope, review handoffs, synthesis, and user gates.
 For review dispatches, the caller records `explicit_multi_review` as a JSON
 boolean in every handoff; missing or invalid values fail closed.
 
-Unanswered authorization uses `acting-on-behalf`'s **Unanswered approval**.
-Synthetic unavailable-user responses are not consent. Agents park gated work
-without repeating the question, finish independent work, and list pending
-decisions in their final summary.
+An unanswered request isn't permission. Defer that action, finish independent
+work and report what's pending.
 
 New PR work stays local through implementation, validation, and the required
 adversarial review/fix cycle. Only after local acceptance may `pr-lifecycle`
@@ -118,8 +116,8 @@ matrix](../../docs/package-catalog.md#package-compatibility).
 ## Unconditional Copilot deployment
 
 Source metadata is `description` only; there is deliberately no `applyTo`.
-With APM 0.32.0, project install deploys the two individual files under
-`.github/instructions/`. APM reports that omitted `applyTo` applies globally;
+Project install deploys the instruction under `.github/instructions/`.
+APM reports that omitted `applyTo` applies globally;
 that classification is not a cross-client loading guarantee. In VS Code's
 Local harness, description-only instructions can be selected on demand, and
 `applyTo` has no default pattern. Copilot CLI documentation describes the
@@ -133,15 +131,15 @@ apm install --global --target copilot
 apm compile --global
 ```
 
-Global install combines both instruction bodies into the APM-managed
+Global install includes the instruction in the APM-managed
 `~/.copilot/copilot-instructions.md`. Global compile separately writes
-`~/.copilot/AGENTS.md`; it does not deploy the two source filenames into
+`~/.copilot/AGENTS.md`; it does not deploy the source file into
 `~/.copilot/instructions/`. The native `copilot-instructions.md` is the
 unconditional Copilot entrypoint. Merely installing skills or compiling a root
 file does not prove that the native entrypoint loaded.
 
-Verify both headings, `Repository work` and `Skill gates`, in the deployed
-native file, then use `copilot instruction list --json` (or `/instructions` in
+Verify the `Repository work` heading in the deployed native file, then use
+`copilot instruction list --json` (or `/instructions` in
 an interactive session) to confirm the user-scope Home entrypoint is enabled.
 Start a new or resumed session after changing instructions.
 
@@ -183,9 +181,8 @@ only when useful. It summarizes concrete explanations, focused questions,
 explicit tradeoffs, and the distinction between requirements and optional
 suggestions. Current preferences take precedence.
 
-The unconditional skill entrypoints point to `writing-voice` rather than
-duplicate its rules. Update `agent-defaults`
-alongside development/review agents that reference this skill.
+Update `agent-defaults` alongside development/review agents that reference
+this skill.
 
 ## Migration from coordinator
 
@@ -197,10 +194,9 @@ package. This is the canonical source for shared-skill changes.
 
 The coordinator's mandatory delegation, fixed one-to-three clarification
 questions, design and implementation approval checkpoints, and blanket
-pre-PR observability review are retired. Work directly or use the conditional
-implementer delegation described in the repository-work instructions. Continue
-to follow applicable authorization, clarification, repository approval, and
-observability requirements.
+pre-PR observability review are retired. Continue to follow applicable
+authorization, clarification, repository approval, and observability
+requirements.
 
 ## Safeguards
 
@@ -209,16 +205,16 @@ requires draft approval when the agent sees another human in a GitHub conversati
 Unknown authors follow the automation path. A partial read alone doesn't trigger
 approval, so the agent may miss a human reply.
 Approval to reply does not authorize a code change or thread resolution. Those
-decisions belong to [PR feedback review](.apm/skills/pr-feedback-review/SKILL.md).
+decisions belong to [PR lifecycle](.apm/skills/pr-lifecycle/references/feedback.md#act-on-feedback).
 
 Native Copilot Evals definitions cover author classification, draft approval
 for posts to another human, unanswered approval, and action scope. The eight
 instruction-file cases are mapped by staging their source instructions as
-native custom instructions. Both smoke and full selections pass offline mapping
-and schema preflight; those checks do not prove model behavior. The latest full
-model run had assertion failures, including writing-voice case 121. Native
-stimuli block shell execution unless a case simulates a specific read. Test
-scenarios never authorize a live public action.
+native custom instructions. Some staged instructions and combined fixtures
+still reference retired skills. Offline checks do not prove model behavior.
+The latest full model run had assertion failures, including writing-voice
+case 121. Native stimuli block shell execution unless a case simulates a
+specific read. Test scenarios never authorize a live public action.
 
 Review handoff validation does not replace public-interaction safeguards.
 Research remains source-bounded fact finding, not duplicated consensus work.

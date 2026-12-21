@@ -236,7 +236,7 @@ for rule in (
     "when a required context is pinned to `app_id` or `integration_id`, the check-run `app.id` must match",
     "a same-named check from another producer does not satisfy the requirement",
     "only completed conclusions `success`, `neutral`, and `skipped` pass",
-    "this skill owns `manage-pr` handoffs and all existing-pr feedback, ci, and merge-readiness phases",
+    "this skill owns all existing-pr feedback, ci, and merge-readiness phases",
 ):
     assert rule in pr_lifecycle_policy, \
         f"pr-lifecycle: missing Actions event eligibility rule: {rule}"

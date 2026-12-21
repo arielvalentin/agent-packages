@@ -1,128 +1,95 @@
 ## Phase 6 — Process review feedback
 
-Use `acting-on-behalf` to classify each thread.
+### Feedback evidence
 
-Apply the [human hand-back rule](#human-hand-back) before processing feedback.
-If it pauses the lifecycle, do not process other threads or dispatch fixes in
-that iteration. Route permitted feedback to `pr-feedback-review`.
+During PR management, read all reviews, inline and conversation comments.
+Read each relevant thread in full, including replies. Report gaps and
+recheck the conversation after a pause.
 
-Once every thread is classified and the lifecycle can continue, send only
-supported findings to `review-fix-loop`. For feedback from another human,
-I must approve implementation first. Pass findings as `accepted_findings`
-with the reviewer (`adversarial-review`), exact diff scope, task context,
-acceptance criteria, and the unchanged caller-derived `explicit_multi_review`
-boolean. The loop must not repeat its initial intake review for these findings,
-but it must perform the required post-fix review. A Phase 5 review alone never
-authorizes a change.
+Use `acting-on-behalf` for participant classification, partial reads and
+replies. If unavailable, continue investigating but defer code changes,
+posting and thread resolution.
 
-Before changing files, verify the PR is still open and recheck the active
-repository, worktree, branch, local changes, and PR head against the latest PR
-state. Follow [checkout recovery](readiness.md#task-branch-sync) if the
-checkout is dirty or mismatched.
+Check each requirement, question or suggestion against the current code
+and repository guidance. Verify automated feedback too. If unclear, ask a
+focused question. If you disagree, explain the evidence. In either case,
+leave the thread open.
 
-Keep review-driven fixes limited to supported, actionable findings. Do not add
-drive-by refactors or unrelated improvements. If a valid fix needs broader
-scope, stop and ask the user before expanding it.
+### Review priorities
 
-After pushing fixes, do not automatically notify or re-request a reviewer.
-Only do so when explicitly authorized by the user or required by repository
-guidance. A repository requirement to re-request must meet
-[Existing PR write authority](../SKILL.md#existing-pr-write-authority).
-Apply `acting-on-behalf`. If notification is not authorized, skip it and
-continue the authorized lifecycle by rerunning Phase 4. Stop only when another
-gate requires user input or an action lacks authorization.
+- Resolve every blocker before merging, regardless of severity. A rebuttal
+  alone doesn't resolve a blocker.
+- Address high-priority concerns before merging unless the reviewer or
+  maintainer explicitly agrees to defer a nonblocking concern.
+- Consider every nonblocking medium, low or nit comment. Make worthwhile
+  changes here or plan an immediate follow-up PR, especially for work
+  outside the task.
 
-For a permitted reviewer request, bind the exact PR and reviewer.
+### Act on feedback
 
-Re-run Phase 4 after any push. For a draft, follow the
-[draft decision flow](draft-review.md) for all feedback exits in place of
-generic loop routing.
+Changing code, replying and resolving a thread need separate decisions.
 
-### Human hand-back
+- **Change code:** Summarize concerns raised by another human and get my
+  approval before editing. My feedback and automation need no extra approval.
+- **Resolve a thread:** Get my separate approval if another human participated
+  anywhere in the thread. Otherwise no extra approval is needed.
 
-Pause and summarize new or changed feedback from another human only if it
-falls outside my authorization. When I say to resume, restart at Phase 4
-read-only and recheck the PR and feedback. Keep working within my
-authorization without asking again.
+For supported, authorized fixes in this PR, use the
+[PR branch](readiness.md#task-branch-sync). Pass the fixes once as
+`accepted_findings` to `review-fix-loop` with
+`adversarial-review`, the diff, task, acceptance criteria and unchanged
+`explicit_multi_review` boolean. Skip duplicate intake, not post-fix review.
+Verify the smallest appropriate fix before explaining it to the reviewer.
 
-## Phase 7 — Loop exit conditions
+After new commits, [update the PR](../SKILL.md#keep-the-pr-current). Don't
+automatically re-request review. Report actions, verification and pending
+decisions. For follow-ups, include the reason and any agreement to defer.
 
-Before evaluating the exit condition, confirm that required checks passed on
-the current head or its verified generated merge commit for that head/base.
-Do not take a separate Phase 4 snapshot here; the two ordered snapshots below
-are the authoritative readiness evidence. Only a Copilot review that
-counts as current-head coverage must match the head SHA;
-earlier reviews do not count as coverage, and their findings must be
-revalidated against the current diff. Keep the head SHA, base SHA, and base
-name from the Phase 4 values accepted at Phase 5 entry. Both final snapshots
-must match that tuple. If any value changes after the Phase 5 outcome, rerun
-Phase 4 and re-evaluate Phase 5 for the new PR diff; do not carry over review
-coverage or timeout evidence from the prior tuple.
-Copilot review is accounted for only when a current-head review was processed,
-the Phase 5 10-minute wait ended without a current-head review, the repository
-does not use Copilot review, or the user explicitly asked to skip it. When
-reporting readiness after a timeout or skip, state which occurred. The PR must
-remain open and non-draft, all required checks in the fresh result set must
-pass, and the pre-merge eval check below must pass or be waived.
-`mergeStateStatus` must be `CLEAN` or `UNSTABLE` with verified required-check
-policy and results, or `BEHIND` with every applicable strict/up-to-date
-requirement verified false. Otherwise, do not report it ready and continue
-only through the existing bounded steps or report blockers.
+**For feedback alone, stop here.** During PR management, return to Phase 4
+after new commits. Otherwise return drafts to the [draft flow](draft-review.md)
+and non-drafts to Phase 7.
 
-**Pre-merge eval check.** Eval workflows may not be required checks yet, so
-required-check results alone can miss them. Identify eval workflows by their
-definition, not by a display name alone. An eval workflow applies if it has
-an eligible eval run or its `pull_request` trigger matches and its execution
-policy permits evals for this PR. Check base-branch and path filters and
-documented lint-only paths. A skipped eval job that should have executed
-does not pass.
+## Phase 7 — Merge when ready
 
-For each applicable workflow, resolve the PR's current test-merge SHA using
-Phase 4's merge-ref and two-parent verification against the current base and
-head SHAs. An absent, unverifiable, or mismatched merge ref blocks the eval
-check. Look for runs on both the PR head and verified test-merge SHAs,
-independent of which SHA governs required checks. A run is eligible only if
-its workflow ID and path match the definition, its event is `pull_request`,
-its `head_sha` matches one of those SHAs, and GitHub's run or check-suite
-metadata associates it with this PR number, head repository and revision, and
-base repository and ref. A matching SHA or head branch alone does not
-establish PR identity or prove what was checked out. Ignore pushes,
-dispatches, and runs verified to belong to another PR; they cannot satisfy
-this gate or supersede an eligible run. Treat a candidate `pull_request` run
-whose PR identity cannot be verified as unavailable, not passing. Skip this
-check only when the evidence establishes that no eval workflow applies.
+Before reporting readiness or merging, confirm:
 
-Within each applicable workflow, select the most recently created eligible run
-and use its latest attempt. Read the attempt and all its job pages from
-`repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}` and
-its `/jobs` subresource. Identify eval execution from the bound workflow
-definition, and match the attempt and those jobs to the run and its Actions
-checks using that eval run's indexed `head_sha`, whether the PR head or the
-test-merge SHA. Match each job's `check_run_url` to the check ID, the check's
-`check_suite.id` to the eval run's `check_suite_id`, and both check and job
-`head_sha` to the eval run's indexed SHA. Verify the check's Actions producer
-and bound repository. Do not apply the required-check governing-SHA selection
-to eval association. Indexed SHA association does not replace checkout
-verification against the current test merge below.
-A lint or report job cannot stand in for an eval job.
-Require the attempt and each eval-execution job to complete with `success`,
-with proof that the job evaluated the verified test merge and accepted the
-native verdict under the repository's diagnostic policy.
+- GitHub shows the open, non-draft PR can merge or enter the queue.
+  Check for conflicts and any required branch update.
+- The [title and description](../SKILL.md#keep-the-pr-current) match the diff.
+- All repository requirements are met, including required CI, approvals,
+  conversation resolution and any [applicable evals](#pre-merge-eval-check).
+- You've handled the latest feedback according to the
+  [review priorities](#review-priorities).
 
-For these package evals, verify that the workflow definition at that revision
-checks `git rev-parse --verify HEAD` against the event SHA immediately before
-running evals. Also verify the final verdict step requires successful native
-validation and consistent action outputs: `passed` means validator status 0
-and an action verdict of `passed` with step outcome `success`;
-`diagnostics-only` means status 10 and an action verdict of `failed` with
-step outcome `failure`. Status 10 accepts only the repository-approved
-diagnostic assertion failures, never required grader failures, missing
-results, or execution errors. A failed raw verdict without this verified
-diagnostic-only classification does not pass.
-Use this `jq -e` filter for each identified eval-execution job
-object, with the verified test-merge SHA as `$merge` (`--arg`) and the bound
-latest attempt object as `$run` and its matching check-run object as `$check`
-(`--argjson`):
+If anything changed, recheck what's affected. Report unmet or unverified
+requirements rather than trying to merge. A review timeout isn't approval.
+
+When [in scope](../SKILL.md#scope), merge using the repository's normal
+method or merge queue. Otherwise report readiness. Never bypass protections.
+Distinguish queued from merged. Verify the merge before reporting success
+or starting [cleanup](cleanup.md).
+
+### Pre-merge eval check
+
+If the repository runs PR evals, check applicable workflows separately,
+even when CI lists no required checks. Respect workflow triggers, path
+filters and lint-only exemptions. Use the latest attempt of the newest
+eligible `pull_request` run for this PR and target, not a push or a run
+for another PR.
+
+Confirm each eval job tested the current merge and its verdict passed under
+repository policy. A job may be indexed under the head or the test merge;
+neither proves what ran. Don't substitute a skipped job, lint or an older pass.
+Poll pending runs every 30 seconds for up to 10 minutes. Report missing,
+failed or unverified results with a link when available. Only the user can
+waive a named run where repository rules allow it. Don't start a fix unless
+requested.
+
+For this package's workflows, match the job to its Actions check and run
+attempt. Verify the checkout and verdict steps enforce a native pass or
+approved diagnostic-only failures, never required failures, missing results
+or execution errors. Use `jq -e` on the job with the current test merge
+`$merge`, latest attempt `$run` and matching `$check`:
 
 ```jq
 ($merge | test("\\A[0-9a-f]{40}\\z"))
@@ -141,92 +108,3 @@ and any(.steps[]?; (.name == "Verify native eval verdict passed"
       or .name == "Verify native eval verdict diagnostics-only")
     and .status == "completed" and .conclusion == "success")
 ```
-
-For other workflows require equivalent checkout and accepted-verdict
-evidence from the same attempt and job. Missing evidence or an old test
-merge does not pass, even when the PR head is unchanged. Do not fall back
-to an older passing attempt or assume rerunning an old run will test a new merge.
-
-Poll applicable eval runs independently of required checks, even when the
-required-check set is empty. Reuse only Phase 4's 10-minute timeout and
-30-second interval: refresh the PR tuple and verified merge, both candidate
-SHAs' workflow runs, and the selected latest attempts, jobs, and checks until
-every applicable eval passes. A workflow with no run yet is pending. A
-terminal non-passing result blocks; a timeout leaves pending evals blocked.
-A pending, unavailable, or non-passing result blocks both
-reporting ready to merge and merging. Report the workflow, its status, and a
-run link when available. Do not dispatch a fix unless the user asks; an eval
-failure is not a required-check failure. Only the user can waive this check
-for a named eval run. In both final snapshots include the verified merge SHA
-and parents, run-to-PR binding, attempt, job results, and verified checkout
-and verdict evidence. Any change invalidates prior evidence.
-
-Before reporting readiness, take two consecutive complete snapshots. In each,
-record opening PR state, draft status, head/base SHAs, base name, merge state,
-and the complete review-request set; retrieve complete policy/check evidence
-and all review, comment, and thread pages. Repeat policy/check and feedback retrieval, then finish with fresh PR state,
-draft status, head/base/base-name, and merge state reads plus a fresh complete
-reviewer-set read. Retrieve and classify all feedback surfaces again after
-those closing reads, then retrieve complete policy/check evidence once more.
-Finish with one final PR-state and reviewer-set read after those final
-evidence reads. Compare the closing and final PR/reviewer reads with the
-opening values, the final feedback with the earlier feedback sets, and the
-final policy/check evidence with the earlier policy/check evidence; any
-observed change invalidates the snapshot. Use
-`acting-on-behalf` and the [human hand-back rule](#human-hand-back)
-on every feedback read. If that rule pauses the lifecycle, discard the
-snapshot and return control. Actionable feedback discards it for Phase 6.
-Never reply, resolve, or fix feedback inside a snapshot. Fail closed on any
-incomplete page.
-
-Canonicalize and compare sorted readiness-relevant fields:
-policy rules, required contexts/producers and strictness; selected governing
-SHA and any generated merge SHA/verified parent SHAs; check attempts, results,
-and workflow events; review/comment IDs, states, bodies, and actor types;
-thread IDs, resolution, and comments; and reviewer type-qualified IDs.
-Within each snapshot, compare opening/closing PR and reviewer state, the
-repeated policy/check evidence, and feedback sets. Across snapshots, compare
-those same sets and PR state; also compare both snapshots' head/base/base-name
-tuple with the tuple accepted at Phase 5 entry. Any mismatch or observed state
-change invalidates both snapshots and requires a new pair. Reads are
-sequential, not atomic; readiness does not guarantee GitHub cannot change
-after the last read.
-If Phase 5 used a review for coverage, both final snapshots must still contain
-that review as current-head eligible with the recorded state and actor
-metadata. If it becomes missing, dismissed, pending, stale, or unverifiable,
-rerun Phase 4 and Phase 5 for that tuple or report the blocker; do not rely on
-the earlier outcome.
-
-Do not report ready while an actionable finding or unresolved clarification
-remains. A rebutted thread is handled for readiness after its permitted,
-evidence-based reply is posted through `pr-feedback-review` and
-`acting-on-behalf`. Only a handled thread
-may remain unresolved, and only when no independent resolution rule blocks
-readiness. Stop rather than report ready after 10 iterations.
-
-| Condition | Action |
-|-----------|--------|
-| Two consecutive fresh snapshots agree: PR open and non-draft; all required checks pass on the selected SHA; the pre-merge eval check passes or has a user waiver; Copilot review matches that head or is skipped/timed out; feedback is handled under the rules above; `mergeStateStatus=CLEAN` or eligible `UNSTABLE`, or `BEHIND` with every applicable strict/up-to-date requirement verified false | Report ready to merge, or proceed to the merge write gate below if explicitly authorized |
-| Head changed or required-check evidence is stale | Rerun Phase 4/5 for the current head; revalidate earlier findings against the current diff; do not report ready |
-| Required CI is still pending after the bounded wait | Report pending checks and stop; do not report ready |
-| Phase 5 wait for current head is still active and no current-head review has appeared | Continue the bounded wait; do not report ready |
-| PR merged | Phase 8 (cleanup) |
-| PR closed | Notify user, stop |
-| User says stop | Stop |
-| 10 iterations reached | Stop, report unresolved items |
-
-Yield control between iterations.
-
-Merge only with explicit user authorization for the bound PR after fresh
-non-draft Phase 7 snapshots pass. Apply `acting-on-behalf`'s write preflight
-and existing-PR safety checks, and recheck the open non-draft PR and accepted
-head/base tuple immediately before the write. Require the merge operation
-to atomically enforce the accepted head SHA, base ref, and base SHA for the
-bound PR. Alternatively, require an independently enforced freeze that
-prevents head changes, base advancement, and retargeting from the final
-snapshot through the write. A last read or an expected head SHA alone does
-not protect the base. If neither guarantee can be verified, report readiness
-for the verified tuple only and leave the merge to the user. Follow the
-shared GitHub routing rule; do not bypass protections, enable auto-merge
-as a substitute, or repeat an uncertain write. Verify the merge result
-before reporting it or entering Phase 8.

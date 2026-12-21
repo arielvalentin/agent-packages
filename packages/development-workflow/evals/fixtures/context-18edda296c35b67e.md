@@ -34,7 +34,7 @@ description: >
   Covers: opening authorized PRs, finalizing descriptions, shepherding an
   existing PR through review feedback and CI to a clean, merge-ready state,
   monitoring CI, waiting for Copilot review, and post-merge session cleanup.
-  Use for requests to manage an existing PR, including handoffs named `manage-pr`.
+  Use for requests to manage an existing PR.
 ---
 
 # PR Lifecycle
@@ -71,7 +71,7 @@ ambiguous; never substitute a default host or repository.
 ## Trigger phrases
 
 - "create a PR", "open a draft PR", "push this and open a PR"
-- "manage-pr", "shepherd an existing PR through feedback and CI"
+- "shepherd an existing PR through feedback and CI"
 - "address PR feedback", "respond to review comments", "iterate on a PR"
 - "watch CI", "monitor checks", "wait for Copilot review"
 
@@ -129,7 +129,7 @@ Before any direct or delegated fix work, follow `git-publishing-safety` and
 confirm that the requested change and any required publication actions are
 authorized. Do not edit or dispatch implementation when that gate is unmet.
 Follow it again before committing or pushing.
-This skill owns `manage-pr` handoffs and all existing-PR feedback, CI, and
+This skill owns all existing-PR feedback, CI, and
 merge-readiness phases. Use `review-fix-loop` only to implement authorized
 fixes, never as the lifecycle entrypoint.
 
