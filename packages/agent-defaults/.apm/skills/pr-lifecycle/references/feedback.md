@@ -15,6 +15,9 @@ and repository guidance. Verify automated feedback too. If unclear, ask a
 focused question. If you disagree, explain the evidence. In either case,
 leave the thread open.
 
+On a merged or closed PR, stop after the assessment and any permitted
+replies. Follow-up work requires a separate issue or pull request.
+
 ### Review priorities
 
 - Resolve every blocker before merging, regardless of severity. A rebuttal

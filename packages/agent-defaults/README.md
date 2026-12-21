@@ -45,7 +45,9 @@ separately installed copy.
 [`pr-feedback-review`](../../docs/deprecated/pr-feedback-review.md) is
 deprecated and no longer installed. Replace calls to it with `pr-lifecycle`.
 For a single comment or thread, use [Phase 6](.apm/skills/pr-lifecycle/references/feedback.md)
-without starting CI monitoring or merging the PR.
+without starting CI monitoring or merging the PR. On a merged or closed PR,
+you can still assess comments and send authorized replies. Follow-up work
+requires a separate issue or pull request.
 
 ## Policy ownership
 
