@@ -54,13 +54,13 @@ and unrelated edits. Get any required approval and verify the update.
 
 ## Existing PR entrypoint
 
-This skill owns all existing-PR feedback, CI, and merge-readiness phases.
-
 For feedback alone, go straight to [Phase 6](references/feedback.md).
 Handle only the requested comments and actions. An assessment is read-only.
 
-For other requests on merged or closed PRs, report the state and stop
-without cleanup. Start managing open PRs at Phase 4:
+On a merged or closed PR, report its state. Handle any requested feedback
+in Phase 6, then stop without cleanup.
+
+Start managing open PRs at Phase 4:
 
 - For a draft, follow the [draft decision flow](references/draft-review.md).
 - Use [CI and Copilot review](references/readiness.md) for Phases 4–5 and
