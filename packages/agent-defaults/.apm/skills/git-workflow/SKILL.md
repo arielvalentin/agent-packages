@@ -1,9 +1,9 @@
 ---
-name: git-publishing-safety
+name: git-workflow
 description: Use before committing, amending or rebasing locally, or pushing to a Git remote.
 ---
 
-# Git publishing safety
+# Git workflow
 
 ## Local commits
 

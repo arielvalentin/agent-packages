@@ -24,7 +24,8 @@ For user-wide defaults, follow the [native deployment instructions](../packages/
    from the same manifest so APM has one source for each file.
 2. Remove `personal-agents`. Its three profiles are retired, not bundled
    into `agent-defaults`.
-3. Update any package paths in your instructions. Remove
+3. Update any package paths in your instructions and replace references to
+   the `implementer` agent with `coder`. Remove
    [coordinator routing](../packages/agent-defaults/README.md#migration-from-coordinator)
    and check for [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills).
 4. Reinstall, run `apm audit` and refresh your client. Verify that the four

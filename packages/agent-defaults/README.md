@@ -5,12 +5,14 @@ This package installs no coordinator agent and requires no coordinator routing.
 
 ## Includes
 
-[Repository work](.apm/instructions/repository-work.instructions.md) covers
-repository conventions and how to back claims with evidence.
+[Coding](.apm/instructions/coding.instructions.md) covers
+repository conventions, evidence, which agent handles each task stage and
+user-facing writing.
 
 Agents:
 
-- [Implementer](.apm/agents/implementer.agent.md) works on assigned changes.
+- [Coder](.apm/agents/coder.agent.md) works on assigned changes. It replaces
+  the former `implementer` agent.
 - [System architect](.apm/agents/system-architect.agent.md) provides optional
   design advice. You don't need a design review to start an implementation.
 - [Performance reviewer](.apm/agents/perf-reviewer.agent.md) checks scaling
@@ -24,9 +26,9 @@ Skills:
 - `adversarial-review`
 - `consensus-panel`
 - `datadog-url-router`
-- `git-publishing-safety`
+- `git-workflow`
 - `pr-lifecycle`
-- `pr-review-protocol`
+- `pr-review`
 - `resolve-github-user`
 - `review-fix-loop`
 - `tech-research`
@@ -65,7 +67,7 @@ These skills own the shared rules:
 | Policy | Owner |
 | --- | --- |
 | User-facing communication, drafts, participants, posting approval, disclosure and attribution | `acting-on-behalf` |
-| Local commits, signing, history changes and push authorization | `git-publishing-safety` |
+| Local commits, signing, history changes and push authorization | `git-workflow` |
 | PR authorization, creation, titles, CI, feedback, thread resolution and merge | `pr-lifecycle` |
 | Review classification, dispatch, verdicts | `consensus-panel` |
 | Working through feedback until the assignment is complete or blocked | `review-fix-loop` |
@@ -131,7 +133,7 @@ top-level JSON object. `consensus-panel` extracts the unique payload before
 applying the same schema and finding checks; ambiguous or malformed payloads
 remain invalid.
 
-Delegated implementers leave commits, pushes and PRs to the caller unless
+A delegated `coder` leaves commits, pushes and PRs to the caller unless
 assigned those actions. Give reviewers the diff, scope and relevant context.
 They return the shared `consensus-panel` JSON verdict.
 
@@ -168,7 +170,7 @@ Global install includes the instruction in the APM-managed
 unconditional Copilot entrypoint. Merely installing skills or compiling a root
 file does not prove that the native entrypoint loaded.
 
-Verify the `Repository work` heading in the deployed native file, then use
+Verify the `Coding` heading in the deployed native file, then use
 `copilot instruction list --json` (or `/instructions` in
 an interactive session) to confirm the user-scope Home entrypoint is enabled.
 Start a new or resumed session after changing instructions.

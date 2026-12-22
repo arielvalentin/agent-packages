@@ -36,7 +36,7 @@ Confirm the host, port, repository and PR. Bare numbers refer only to the active
 repository. Ask if unclear. Don't repeat a write if its outcome is unknown.
 
 Use `acting-on-behalf` for participant checks, review requests and all PR writing.
-Use `git-publishing-safety` for task branches, commits and pushes.
+Use `git-workflow` for task branches, commits and pushes.
 
 ## Open or update a PR
 

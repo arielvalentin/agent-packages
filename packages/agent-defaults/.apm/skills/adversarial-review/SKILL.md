@@ -15,8 +15,9 @@ Standalone use defers to `consensus-panel` for the canonical review
 contract: scope classification, dispatch, JSON verdict schema, synthesis,
 reporting, and failure handling.
 
-Use `acting-on-behalf` when presenting results to the user.
-Dispatched reviewers return neutral JSON verdicts to the caller.
+Output is for the user or the calling agent, never for others. Dispatched
+reviewers return neutral JSON verdicts to the caller. Callers that share
+results with others, such as `pr-review`, own that communication.
 
 ## When to use
 
