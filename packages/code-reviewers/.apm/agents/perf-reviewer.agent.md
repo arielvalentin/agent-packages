@@ -61,8 +61,7 @@ dispatching an environment-specific live-performance SRE agent for evidence.
 
 ## Output
 
-Use `writing-voice` from `agent-defaults` for prose fields, without changing
-the required JSON schema or adding commentary outside it.
+Use `acting-on-behalf` for direct user requests. Keep delegated verdicts neutral.
 
 For a completed review, return **only** the JSON verdict schema from `consensus-panel/SKILL.md`.
 Populate `findings` with:

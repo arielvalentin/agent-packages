@@ -54,12 +54,15 @@ These skills own the shared rules:
 
 | Policy | Owner |
 | --- | --- |
-| Participants, posting approval, audience, disclosure, and attribution | `acting-on-behalf` |
+| User-facing communication, drafts, participants, posting approval, disclosure and attribution | `acting-on-behalf` |
 | Local commits, signing, history changes and push authorization | `git-publishing-safety` |
 | PR authorization, creation, titles, CI, feedback, thread resolution and merge | `pr-lifecycle` |
 | Review classification, dispatch, verdicts | `consensus-panel` |
 | Working through feedback until the assignment is complete or blocked | `review-fix-loop` |
-| Authoring and final reader check | `writing-voice` |
+| Voice and final reader check, used only by `acting-on-behalf` | `writing-voice` |
+
+`consensus-panel` returns neutral results or failures to the calling agent.
+The caller handles questions and presents the findings to the user.
 
 Replace links to individual phases with the single
 [PR lifecycle skill](.apm/skills/pr-lifecycle/SKILL.md).
@@ -97,7 +100,7 @@ dependencies:
 ```
 
 Replace the placeholder with a [published package tag](https://github.com/arielvalentin/agent-packages/releases)
-that includes `writing-voice`; `agent-defaults-v0.1.0` predates this skill.
+that routes user-facing writing through `acting-on-behalf`.
 Run `apm install --target copilot`. Invoke the appropriate agent directly and
 load skills when their triggers apply.
 The calling agent owns task scope, review handoffs, synthesis, and user gates.
@@ -170,31 +173,31 @@ tooling policy.
 the complete directory, including `references/`, into the consumer's
 `.agents/skills/writing-voice/`. Modes need no separate dependency or export entry.
 
-`writing-voice` is the canonical authoring policy for chat and drafted
-artifacts. It defaults to the user's voice while preserving relevant evidence,
-rationale, and uncertainty. It owns template-aware validation detail and the
-final reader check; posting permission and audience screening remain in
-the existing safeguard skills. The compact main skill is sufficient for routine
-writing. It infers three modes from the task and loads only the relevant guide:
+Skills and agents use `acting-on-behalf` for chat and drafts. Only
+`acting-on-behalf` loads `writing-voice`. Internal results stay neutral
+until the caller presents them to the user.
+
+`writing-voice` preserves evidence, rationale and uncertainty. It selects
+the relevant guide for the task:
 [proposal/discussion](.apm/skills/writing-voice/references/proposal-discussion.md)
 for options and decisions, [review](.apm/skills/writing-voice/references/review.md)
 for evidence-backed findings, or [defect reporting](.apm/skills/writing-voice/references/defect.md)
 for observed/expected behavior and diagnosis. Modes add no commands, forced
 headings, or authority to post; mixed tasks use only the applicable guidance.
-Load [artifact-authoring detail](.apm/skills/writing-voice/references/artifact-authoring.md)
-when authoring PR descriptions or handling template, validation, or policy/config
-detail. PR descriptions focus on value and supported before/after behavior in
+The [artifact-authoring guide](.apm/skills/writing-voice/references/artifact-authoring.md)
+covers PR descriptions, templates, validation and policy details.
+PR descriptions focus on value and supported before/after behavior in
 the user's voice, link issues without retelling them, and preserve complete
 repository templates. They omit routine passing validation noise, not failures,
 risks, required answers, material evidence, or new reviewer-performed steps.
 
-Load its [voice calibration](.apm/skills/writing-voice/references/voice-patterns.md)
-only when useful. It summarizes concrete explanations, focused questions,
+The [voice calibration guide](.apm/skills/writing-voice/references/voice-patterns.md)
+summarizes concrete explanations, focused questions,
 explicit tradeoffs, and the distinction between requirements and optional
 suggestions. Current preferences take precedence.
 
-Update `agent-defaults` alongside development/review agents that reference
-this skill.
+Upgrade `agent-defaults` alongside the development and review agents so
+they use the same communication rules.
 
 ## Migration from coordinator
 

@@ -26,7 +26,7 @@ there is no prior artifact.
 ## Required companion skills
 
 Install `agent-defaults` alongside this package for `pr-lifecycle`,
-`writing-voice`, and supporting safety/review skills:
+`acting-on-behalf`, and supporting safety/review skills:
 
 ```yaml
 dependencies:
@@ -36,7 +36,7 @@ dependencies:
 ```
 
 Replace both placeholders with compatible published package tags. Select an
-`agent-defaults` release containing `writing-voice`, not `agent-defaults-v0.1.0`;
+`agent-defaults` release that routes user-facing writing through `acting-on-behalf`;
 see [releases](https://github.com/arielvalentin/agent-packages/releases).
 
 Invoke the agents directly or delegate with the goal, acceptance criteria,

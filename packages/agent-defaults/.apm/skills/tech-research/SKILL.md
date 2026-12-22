@@ -118,7 +118,7 @@ unless the caller explicitly requests additional evidence.
 
 ## Final output
 
-Use `writing-voice` for the synthesis and any downstream writing handoff.
+Use `acting-on-behalf` for user-facing answers. Keep findings for the caller neutral.
 Include the following relevant content without forcing a heading for each:
 
 - Research question.

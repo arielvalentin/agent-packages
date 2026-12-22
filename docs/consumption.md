@@ -21,8 +21,8 @@ dependencies:
 ```
 
 Replace every placeholder with a compatible published package tag. The
-development and review agents require an `agent-defaults` release containing
-`writing-voice`, which is absent from `agent-defaults-v0.1.0`.
+development and review agents require an `agent-defaults` release that
+routes user-facing writing through `acting-on-behalf`.
 See [releases](https://github.com/arielvalentin/agent-packages/releases).
 
 ## Personal agent variants

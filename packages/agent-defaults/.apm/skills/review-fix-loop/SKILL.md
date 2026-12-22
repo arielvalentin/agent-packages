@@ -21,4 +21,5 @@ continue the original task.
 
 If a fix fails, use what you learned to try another approach. If you're
 stuck or cycling through the same problems, explain what remains, what
-you tried and what would unblock you.
+you tried and what would unblock you. Use `acting-on-behalf` when
+reporting to the user.

@@ -17,10 +17,9 @@ instead.
 
 ## Communication
 
-Use `writing-voice` from `agent-defaults` for chat and drafted artifacts,
-including PR bodies, commit messages, and issue comments. Preserve the requested
-output format and supporting evidence. Public posting still requires
-the shared interaction and attribution safeguards.
+Use `acting-on-behalf` for chat and drafts, including PR bodies, commit
+messages and issue comments. Keep internal results neutral. Preserve the
+requested format and supporting evidence.
 
 ## Code style
 

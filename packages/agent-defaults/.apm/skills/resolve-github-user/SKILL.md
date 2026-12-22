@@ -45,10 +45,10 @@ The calling skill formats the login; this result grants no posting permission.
 
 ## Error handling
 
-If the lookup fails or identity is unverified, use `writing-voice` to report
-why, return `unverified`, and stop the identity-dependent operation. Do not
-infer identity or relabel a user answer as authenticated.
+If the lookup fails or identity is unverified, return `unverified` and the
+reason to the caller. Stop the identity-dependent operation. Do not infer
+identity or relabel a user answer as authenticated.
 
 Only for non-authenticated name formatting, such as a user-requested mention,
-ask for the handle through the client's user-question flow when needed.
+have the caller ask for a missing handle through the client's user-question flow.
 Return that answer as `user-supplied`; never reuse it as authenticated identity.

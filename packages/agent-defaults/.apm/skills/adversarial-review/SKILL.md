@@ -15,8 +15,8 @@ Standalone use defers to `consensus-panel` for the canonical review
 contract: scope classification, dispatch, JSON verdict schema, synthesis,
 reporting, and failure handling.
 
-Use `writing-voice` for authored prose, including dispatched verdict fields.
-Preserve the required JSON schema and do not add commentary outside it.
+Use `acting-on-behalf` when presenting results to the user.
+Dispatched reviewers return neutral JSON verdicts to the caller.
 
 ## When to use
 

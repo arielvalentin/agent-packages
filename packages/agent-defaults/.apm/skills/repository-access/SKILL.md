@@ -38,7 +38,7 @@ authorized source.
 
 For repository findings, cite the inspected commit SHA or a GitHub URL. Do not
 present an inspected local snapshot as current remote state without checking it.
-Use `writing-voice` to report source limits and distinguish inspected facts
+Use `acting-on-behalf` for user-facing reports. Distinguish inspected facts
 from unknown remote state.
 
 For public or shared output, follow `acting-on-behalf`'s audience-specific

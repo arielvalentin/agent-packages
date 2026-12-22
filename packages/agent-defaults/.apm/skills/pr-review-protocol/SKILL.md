@@ -120,11 +120,11 @@ Do not claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review
 
-Use `acting-on-behalf` to check who the review addresses and obtain any
-required draft approval. Approval to post the review does not permit
-implementation, resolution, or merging.
-Use `writing-voice` for the permitted review or private summary. Compile
-steps 3-7 with the following relevant content, not forced section headings:
+Use `acting-on-behalf` for the review or private summary, including
+participant checks and any required draft approval. Approval to post
+does not permit implementation, resolution or merging.
+
+Include relevant findings from steps 3-7 without forcing section headings:
 
 1. Problem/outcome summary and whether the change achieves it.
 2. Findings ordered by severity: blocking, warning, informational.

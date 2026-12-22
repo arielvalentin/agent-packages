@@ -20,7 +20,7 @@ Run requested and required reviews. Style advice alone doesn't block a change.
 ## Required companion skills
 
 Install `agent-defaults` alongside this package for `consensus-panel`,
-`writing-voice`, and supporting safety/review skills:
+`acting-on-behalf`, and supporting safety/review skills:
 
 ```yaml
 dependencies:
@@ -30,7 +30,7 @@ dependencies:
 ```
 
 Replace both placeholders with compatible published package tags. Select an
-`agent-defaults` release containing `writing-voice`, not `agent-defaults-v0.1.0`;
+`agent-defaults` release that routes user-facing writing through `acting-on-behalf`;
 see [releases](https://github.com/arielvalentin/agent-packages/releases).
 
 Invoke reviewers directly with a diff, files, or code to review. When

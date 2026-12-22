@@ -3,12 +3,16 @@ name: consensus-panel
 description: >
   Dispatch a specialist review to two distinct suitable GPT model IDs in parallel,
   then add a distinct high-capability GPT model ID only as a conditional tiebreaker,
-  and synthesize a consensus verdict (simple/correct/pragmatic/beneficial). Use for
+  and return the consensus verdict to the caller. Use for
   every specialist review dispatch; never duplicate identical fact-finding
   research across models to manufacture consensus.
 ---
 
 # Consensus Panel
+
+Return results and failures to the calling agent in neutral language.
+The caller handles all user interaction, including questions and how to
+present the findings.
 
 When explaining a named trigger, state its defined threshold and validity
 phrase as one contiguous unit before adding context. Do not insert modifiers
@@ -108,7 +112,7 @@ Tell the reviewer it is already dispatched and must:
 - Review directly without selecting models or dispatching other reviewers.
 - Read all supplied inputs first. If any is missing or unreadable, name it
   and stop without a verdict. Do not substitute other content.
-- Return only the JSON verdict for a completed review.
+- Return only the JSON verdict for a completed review. Use neutral language.
 
 ## Step 2a — Single-reviewer fast path (fast-path exempt scopes)
 
@@ -272,16 +276,14 @@ escalation never depends on a severity the panelist failed to state.
    is total — it covers the fast path's single value, the non-escalated pair
    (trigger 5), a three-way `high`/`medium`/`low` split, and any partial set
    after failures.
-4. Surface a disagreement matrix whenever the panel diverges.
-5. Write the report to the requested path, otherwise use `04-review-consensus.md`
-   in a runtime-provided session directory outside the working tree. If neither
-   is available or the write fails, return the report inline and say why it
-   was not saved. Return a path only after a successful write.
+4. Return the report to the caller. Save a copy only if requested, using
+   the specified path or `04-review-consensus.md` in a runtime-provided
+   session directory outside the working tree. If you can't save it, tell
+   the caller why. Return a path only after a successful write.
 
 ## Report contents
 
-Use `writing-voice` for report prose and JSON prose fields without changing
-the required schema or omitting findings, evidence, or caveats.
+Preserve the verdict schema, findings, evidence and caveats.
 
 - Aggregate verdict block.
 - Review mode line: `panel: single-reviewer fast path` (with the exemption that
@@ -307,8 +309,8 @@ the required schema or omitting findings, evidence, or caveats.
   valid payload is fenced or embedded in prose.
 - Fast-path reviewer fails to return after the retry → dispatch one replacement
   reviewer at the same or higher tier. Do not silently open a panel.
-- Fewer than 2 valid initial responses → escalate under trigger 4, surface which
-  model(s) failed, and flag the result as reduced-confidence.
+- Fewer than 2 valid initial responses → escalate under trigger 4, record which
+  models failed in the report, and flag the result as reduced-confidence.
 - Fewer than 2 valid responses in total after escalation → proceed with whatever
   returned and flag as reduced-confidence.
 - Tiebreaker fails to return → proceed with the 2 initial responses under the

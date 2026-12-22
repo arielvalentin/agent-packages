@@ -9,6 +9,7 @@ description: Use before committing, amending or rebasing locally, or pushing to 
 
 Check the branch and working tree. Commit only changes for this task.
 
+Use `acting-on-behalf` to draft commit messages.
 Follow repository rules for commit messages and attribution. Default to
 Conventional Commits with a 72-character subject limit. Check subject format
 and length before committing and again for every new or rewritten commit

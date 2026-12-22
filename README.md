@@ -43,7 +43,7 @@ dependencies:
 
 Replace every tag placeholder with a compatible published package tag.
 The development and review agents require an `agent-defaults` release that
-includes `writing-voice`; `agent-defaults-v0.1.0` does not include it.
+routes user-facing writing through `acting-on-behalf`.
 See [releases](https://github.com/arielvalentin/agent-packages/releases).
 
 Then install:

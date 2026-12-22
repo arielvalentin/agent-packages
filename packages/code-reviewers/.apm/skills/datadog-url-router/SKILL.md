@@ -7,7 +7,7 @@ description: Route Datadog URLs and observability requests through Datadog MCP, 
 
 Use this skill for Datadog URLs, IDs, logs, metrics, traces, APM services,
 audit data, incidents, or other Datadog account-data requests. Use
-`writing-voice` for user-facing requests and explanations.
+`acting-on-behalf` for user-facing requests and explanations.
 
 ## Safety and failure handling
 

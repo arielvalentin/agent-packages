@@ -1,9 +1,8 @@
 ---
 name: writing-voice
 description: >-
-  Use when drafting chat, comments, PR descriptions, issues, reviews, commit
-  messages, documentation, or reports. Preserve the user's voice, evidence, and
-  uncertainty.
+  Internal authoring guidance used only by `acting-on-behalf`. Preserve
+  the user's voice, evidence and uncertainty.
 ---
 
 # Writing Voice

@@ -14,9 +14,8 @@ routine coding or small questions through another agent.
 
 ## Communication
 
-Use `writing-voice` from `agent-defaults` for chat and drafted artifacts,
-including design documents. Honor the requested output format. Public posting
-still requires the shared interaction and attribution safeguards.
+Use `acting-on-behalf` for chat and drafts, including design documents.
+Keep internal results neutral. Honor the requested output format.
 
 ## Code style
 

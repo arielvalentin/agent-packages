@@ -7,14 +7,14 @@ This document is the authoritative inventory of installable packages in this rep
 The package manifests do not declare companion-package relationships. Add each
 required package to the consuming repository's APM dependency list. Use an
 `agent-defaults` release that contains the shared skills required by its
-companions; `agent-defaults-v0.1.0` does not include `writing-voice`.
+companions, including `acting-on-behalf` for user-facing writing.
 If an older agent requires a [deprecated skill](../packages/agent-defaults/README.md#deprecated-skills),
 upgrade that agent before or alongside `agent-defaults`.
 
 | Package | Companion | Requirement and behavior |
 | --- | --- | --- |
-| `development-workflow` | `agent-defaults` | Required for `pr-lifecycle`, writing, and safety/review skills. |
-| `code-reviewers` | `agent-defaults` | Required for `consensus-panel`, writing, and safety/review skills. |
+| `development-workflow` | `agent-defaults` | Required for `pr-lifecycle`, `acting-on-behalf`, and safety/review skills. |
+| `code-reviewers` | `agent-defaults` | Required for `consensus-panel`, `acting-on-behalf`, and safety/review skills. |
 | `agent-defaults` | `code-reviewers` | Optional. `code-reviewers` supplies `datadog-url-router`; without it, the Datadog gate stops access and reports that the skill is unavailable. |
 
 ## personal-agents

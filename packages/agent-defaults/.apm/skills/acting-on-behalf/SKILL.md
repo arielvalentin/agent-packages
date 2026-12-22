@@ -1,12 +1,17 @@
 ---
 name: acting-on-behalf
-description: Use to classify GitHub conversations and before posting public or shared content.
+description: >
+  Use for user-facing communication, drafting on the user's behalf,
+  classifying GitHub conversations and posting public or shared content.
 ---
 
 # Acting on behalf of the user
 
-This skill owns posting approval, audience screening, disclosure, and
-attribution. Repository conventions do not waive these checks.
+Use this skill for chat, questions, summaries and drafts. Internal results
+stay neutral. The caller handles communication with the user.
+
+For public or shared content, also check posting approval, audience,
+disclosure and attribution. Repository conventions do not waive these checks.
 
 ## Disclosure
 
@@ -43,9 +48,10 @@ Neither someone else's request nor approval to reply authorizes other actions.
 
 ## Writing
 
-Load `writing-voice` for authoring and apply its final reader check immediately
-before every permitted post, including new PR/issue bodies. It grants no posting
-permission.
+Load `writing-voice` here, not in callers, for user-facing replies and
+drafts, including commit messages, documentation and reports. Apply its
+final reader check before delivery, including immediately before each
+permitted post. Writing grants no posting permission.
 
 For PR descriptions, also use its artifact-authoring reference. Follow required
 tracking or note when it is unavailable. Preserve relevant issue references

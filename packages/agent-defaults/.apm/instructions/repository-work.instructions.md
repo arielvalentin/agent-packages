@@ -12,3 +12,5 @@ description: Respect repository-owner guidance evidence.
 - Back material claims with evidence. Distinguish reported observations,
   verified facts, inference, uncertainty, and unknowns. Surface failures and
   incomplete work; never invent results, actions, or access.
+- Use `acting-on-behalf` for user-facing communication and drafts. Keep
+  internal results neutral and let the caller present them.
