@@ -33,7 +33,7 @@ dependencies:
 ```
 
 Run `apm install --target copilot` and `apm audit`. Compare the installed
-agents, instructions, skills and references with the [package inventory](../packages/agent-defaults/README.md#includes).
+agents, instructions, skills and references with the [package inventory](../packages/agent-defaults/README.md#contents).
 
 Follow the [commit conventions](../AGENTS.md#commit-authoring) and
 [release guide](releasing.md) when publishing.

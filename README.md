@@ -1,6 +1,6 @@
 # agent-packages
 
-[agent-defaults](packages/agent-defaults/README.md#includes) is a single APM
+[agent-defaults](packages/agent-defaults/README.md#contents) is a single APM
 package for design, implementation, research and code review. It includes
 repository instructions, four agents and their shared skills.
 

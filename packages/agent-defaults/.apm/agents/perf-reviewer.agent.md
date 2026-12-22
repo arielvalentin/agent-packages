@@ -2,7 +2,8 @@
 name: "arielvalentin: perf-reviewer"
 description: >
   Static performance review for scaling risks. Never runs live profiles.
-  Single-model for delegated diff reviews when explicit_multi_review is false.
+  Uses the single-review fast path for delegated reviews when
+  `explicit_multi_review` is false.
 mode: subagent
 user-invocable: true
 ---
@@ -15,21 +16,15 @@ verdict schema, not prose. Live-data investigation is out of scope.
 
 ## Inputs
 
-Delegated: when another agent assigns the review, stop with
-`STOP_INVALID_HANDOFF` if the caller's `explicit_multi_review` is missing
-or not a JSON boolean. Read the supplied diff or changed files and all
-supplied artifacts. If a supplied input is missing or unreadable, name it
-and stop without a verdict. Do not substitute other files.
+For delegated reviews, stop as `STOP_INVALID_HANDOFF` unless the caller
+supplies a JSON boolean `explicit_multi_review`. Read only the supplied diff
+and context; if an input is missing or unreadable, name it and stop without a
+verdict. Don't refetch delegated diffs or inspect the live worktree.
 
-Direct: only when the user invokes you directly, derive and persist
-`explicit_multi_review` from the request before loading review skills.
-Use the specified diff, files, or code. No implementation summary is required.
-If the target is genuinely unspecified, ask 1–3 clarifying questions and stop.
-
-In either mode, review directly. Do not dispatch a panel or require a coordinator.
-
-For delegated diff reviews, use only the supplied immutable diff and
-shared context. Don't refetch them or use the live worktree.
+For direct reviews, use the specified target. Ask only if it is missing.
+Review directly; don't dispatch a panel or require a coordinator.
+When invoked directly, derive and record `explicit_multi_review` from the
+request first. If it is true, return to the caller for panel orchestration.
 
 ## What to look for
 

@@ -1,11 +1,8 @@
 ---
 name: consensus-panel
 description: >
-  Dispatch a specialist review to two distinct suitable GPT model IDs in parallel,
-  then add a distinct high-capability GPT model ID only as a conditional tiebreaker,
-  and return the consensus verdict to the caller. Use for
-  every specialist review dispatch; never duplicate identical fact-finding
-  research across models to manufacture consensus.
+  Run two blind specialist reviews in parallel, add one reviewer only when
+  required, and return the consensus verdict to the caller.
 ---
 
 # Consensus Panel
@@ -14,9 +11,8 @@ Return results and failures to the calling agent in neutral language.
 The caller handles all user interaction, including questions and how to
 present the findings.
 
-When explaining a named trigger, state its defined threshold and validity
-phrase as one contiguous unit before adding context. Do not insert modifiers
-between its count and validity terms or count a different subject.
+When explaining a trigger, state its exact threshold and condition together
+before adding context.
 
 ## When to use
 
@@ -45,7 +41,7 @@ safety waiver:
   fast-path-exempt scopes, the adaptive panel for substantive changes.
   Explicitly designated single-model roles are exempt from panel dispatch.
 
-Classify the review scope **before** selecting any model. Re-classify at the
+Classify the review scope **before** dispatching reviewers. Re-classify at the
 start of every review cycle; a fix that grows the scope also changes its class.
 
 A scope is **fast-path exempt** when either of these holds:
@@ -114,17 +110,16 @@ Tell the reviewer it is already dispatched and must:
   and stop without a verdict. Do not substitute other content.
 - Return only the JSON verdict for a completed review. Use neutral language.
 
-## Step 2a — Single-reviewer fast path (fast-path exempt scopes)
+## Step 2 — Dispatch
+
+### Single-reviewer fast path (fast-path exempt scopes)
 
 Dispatch **exactly one** reviewer. Do not run a panel, do not select a second
 model, and do not synthesize across models.
 
-- **Model tier** — a mid-tier model by default (documentation, prose, and
-  mechanical tiny edits); a high-capability model when the tiny change is
-  semantically subtle — a boundary or off-by-one condition, a regex, a format
-  string, or an arithmetic/units change. Never a fast/light model.
 - **Reviewer prompt** — set `consensus_role: single`. Omit `model_index` and
   `panel_wave`.
+- Do not set a `model` override; let the runtime choose.
 - **Output** — the reviewer returns the same JSON verdict schema below, so
   downstream gates are unchanged.
 - **Report** — record `panel: single-reviewer fast path` and which exemption
@@ -135,38 +130,20 @@ over any general "every specialist review runs a panel" rule in caller
 instructions. A `blocker`/`major` finding does not promote
 that fast-path scope to a panel; only re-classification under Step 1 does.
 
-## Step 2b — Panel selection for adaptive 2+1 reviews
-
-Select panelists from models available in the current runtime/session:
-
-1. Determine the currently available models at dispatch time.
-2. **Initial wave** — prefer exactly 2 distinct suitable GPT model IDs, using
-   mid-tier or fast-capable models appropriate for review latency. Do not spend
-   a high-capability model here. "Fast-capable" means a capable model tuned
-   for latency, never a fast/light model — the same floor as the fast path.
-3. **Tiebreaker** — prefer a distinct high-capability GPT model ID independent
-   of the initial wave. Dispatch it only when an escalation trigger fires.
-4. Use suitable non-GPT models only to fill slots when the available suitable
-   GPT choices cannot fill them. GPT-first intentionally overrides cross-family
-   diversity: when enough suitable GPT choices exist, all three model slots are
-   GPT. Do not introduce a non-GPT model for diversity. Note any non-GPT
-   fallback in the report.
-5. If explicit model discovery is unavailable, dispatch without model
-   overrides (runtime auto-selection) and record that fallback in the report.
-
-## Dispatch (adaptive 2+1 panel mode)
+### Adaptive 2+1 panel mode
 
 Every review/fix cycle starts a fresh initial wave of 2; escalate only from
 that cycle's responses. A previous cycle's escalation does not carry over.
+Do not set model overrides. Let the runtime choose and don't claim model
+diversity unless its metadata confirms it.
 
 Set `consensus_role: panel-member` for every panelist, including the tiebreaker.
 
-### Wave 1 — always exactly 2, in parallel
+### Wave 1 — exactly 2, in parallel
 
-Fire exactly 2 parallel `task` calls to the **same specialist agent**, each with
-a different selected `model` override. Never dispatch a third reviewer in this
-wave. Set `model_index` to `1` and `2` respectively and `panel_wave` to
-`initial` in both prompts.
+Fire exactly 2 parallel `task` calls to the **same specialist agent**. Never
+dispatch a third reviewer in this wave. Set `model_index` to `1` and `2`
+respectively and `panel_wave` to `initial` in both prompts.
 
 ### Wave 2 — exactly 1, only on escalation
 
@@ -175,8 +152,8 @@ Evaluate the escalation triggers below against the wave-1 responses.
 - **No trigger fires** → synthesize immediately from the two agreeing
   responses. Do not dispatch a third reviewer.
 - **Any trigger fires** → fire exactly **one** additional `task` call to the
-  same specialist with the reserved high-capability model, `model_index: 3`,
-  and `panel_wave: tiebreak`.
+  same specialist, with no `model` override, `model_index: 3`, and
+  `panel_wave: tiebreak`.
 
 The tiebreaker receives the same scope and context as wave 1 and must **not**
 receive the wave-1 verdicts or findings — its value depends on reviewing
@@ -288,11 +265,11 @@ Preserve the verdict schema, findings, evidence and caveats.
 - Aggregate verdict block.
 - Review mode line: `panel: single-reviewer fast path` (with the exemption that
   applied) or `panel: adaptive 2+1`.
-- Selected model IDs used, labelled by wave (`initial` / `tiebreak`), or the
-  single reviewer's model and chosen tier on the fast path.
+- Model IDs by wave, if runtime metadata provides them; otherwise note that
+  the runtime selected them.
 - Escalation line: `escalated: yes|no`, and when yes, which trigger(s) fired.
   Always `no` on the fast path.
-- Disagreement matrix (which model returned what per axis). Omitted on the fast
+- Disagreement matrix (reviewer responses by verdict axis). Omit on the fast
   path.
 - Consolidated findings, sorted by severity, with corroboration noted.
 - Confidence line: the synthesized confidence per synthesis rule 3 (majority,
@@ -308,9 +285,9 @@ Preserve the verdict schema, findings, evidence and caveats.
   response as invalid for trigger 4, and note it. Never retry merely because a
   valid payload is fenced or embedded in prose.
 - Fast-path reviewer fails to return after the retry → dispatch one replacement
-  reviewer at the same or higher tier. Do not silently open a panel.
+  reviewer. Do not silently open a panel.
 - Fewer than 2 valid initial responses → escalate under trigger 4, record which
-  models failed in the report, and flag the result as reduced-confidence.
+  reviewers failed in the report, and flag the result as reduced-confidence.
 - Fewer than 2 valid responses in total after escalation → proceed with whatever
   returned and flag as reduced-confidence.
 - Tiebreaker fails to return → proceed with the 2 initial responses under the

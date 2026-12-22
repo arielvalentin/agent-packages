@@ -11,11 +11,26 @@ dependencies:
 ```
 
 Pin a [published tag](https://github.com/arielvalentin/agent-packages/releases)
-or an exact commit that contains the [agents and skills](../packages/agent-defaults/README.md#includes)
+or an exact commit that contains the [agents and skills](../packages/agent-defaults/README.md#contents)
 you need. Earlier tags retain their original contents.
 
 Run `apm install` or specify the target with `apm install --target copilot`.
-For user-wide defaults, follow the [native deployment instructions](../packages/agent-defaults/README.md#unconditional-copilot-deployment).
+For user-wide defaults, see [User-wide install](#user-wide-install).
+
+## User-wide install
+
+```bash
+apm install --global --target copilot
+apm compile --global
+```
+
+Global install deploys the native Copilot instructions; global compile builds
+the root agent file separately. Verify that the native instructions contain
+the `Coding` section and `copilot instruction list --json` reports the
+user-scope entrypoint as enabled. Modular instructions aren't guaranteed to
+load automatically in every client. Keep local overrides in separate native
+instruction files. If APM skips an existing unmanaged instruction file,
+reconcile its contents without overwriting authored guidance.
 
 ## Upgrading
 
@@ -24,9 +39,8 @@ For user-wide defaults, follow the [native deployment instructions](../packages/
    from the same manifest so APM has one source for each file.
 2. Remove `personal-agents`. Its three profiles are retired, not bundled
    into `agent-defaults`.
-3. Update any package paths in your instructions and replace references to
-   the `implementer` agent with `coder`. Remove
-   [coordinator routing](../packages/agent-defaults/README.md#migration-from-coordinator)
-   and check for [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills).
+3. Update package paths, replace references to `implementer` with `coder`, and
+   remove coordinator routing. Check the package's
+   [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills).
 4. Reinstall, run `apm audit` and refresh your client. Verify that the four
    agents are available and the retired profiles are gone.
