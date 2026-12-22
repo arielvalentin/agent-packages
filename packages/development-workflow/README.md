@@ -44,9 +44,11 @@ constraints, and any relevant artifacts in the task prompt. No coordinator
 agent is required. When called directly, scope questions and user gates
 return to the user.
 
-The implementer follows `pr-lifecycle` for PR creation timing, title validation,
-and templates instead of duplicating its policy. Repository-required title
-formats override the generic Conventional Commits default; safety gates remain
-in force. Implementation and required adversarial review/fix cycles stay local.
-Draft creation follows local acceptance and still needs publication permission;
-no PR number is required to begin or resume local work.
+The implementer uses `git-publishing-safety` for commits and pushes and
+`pr-lifecycle` for PR authorization, creation timing, titles, templates
+and merge. Implementation and required adversarial review/fix cycles stay
+local until accepted. No PR number is needed to begin or resume local work.
+The implementer uses `review-fix-loop` to address feedback and failed checks
+until the assigned work is verified or blocked.
+Delegated implementers leave commits, pushes and PRs to the caller unless
+assigned those actions.

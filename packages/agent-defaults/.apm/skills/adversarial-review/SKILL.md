@@ -80,11 +80,11 @@ the schema fields that `consensus-panel` defines.
 </context>
 ```
 
-## Integration with review-fix-loop
+## Follow-up
 
-When used as the `reviewer` in a `review-fix-loop`, the loop dispatches
-`implementer` to fix blocker/major findings and re-runs this skill on
-the updated result.
+Return findings to the caller, who coordinates fixes. On re-review,
+check each required finding against the updated work and cite the
+evidence in `notes`.
 
 ## Fallback
 

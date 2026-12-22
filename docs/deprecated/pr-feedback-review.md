@@ -1,7 +1,7 @@
 # PR feedback review (deprecated)
 
-`pr-feedback-review` is no longer distributed. Use the
-[PR lifecycle feedback reference](../../packages/agent-defaults/.apm/skills/pr-lifecycle/references/feedback.md)
+`pr-feedback-review` is no longer distributed. Use
+[PR lifecycle](../../packages/agent-defaults/.apm/skills/pr-lifecycle/SKILL.md#handle-feedback)
 instead. See the [migration guidance](../../packages/agent-defaults/README.md#deprecated-skills).
 
 The following instructions are a historical reference for older package

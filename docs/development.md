@@ -198,9 +198,13 @@ credentialed run is still required to confirm the SDK discovers the staged
 profiles. Case 496 treats the perf reviewer as unavailable because its profile
 is not staged; that holds only when the runner has no user-level copy of the
 profile.
-Draft review cases 477–481 stage only the canonical draft decision flow;
-case 482 keeps the full lifecycle context to exercise the Phase 4 `BLOCKED`
-routing rule.
+
+Cases 318–326, 460 and 483–496 still target the former review-fix loop,
+including its retry limits and specialist selection rules.
+
+Draft review cases 477–481 still reference the retired draft decision file.
+Case 482 uses a fixture built from the old phase references. These cases
+need migration to the [single PR lifecycle skill](../packages/agent-defaults/.apm/skills/pr-lifecycle/SKILL.md).
 Shell command execution is blocked by
 Vally's supported tool simulation; this
 keeps the Copilot credential out of agent-launched shell commands.

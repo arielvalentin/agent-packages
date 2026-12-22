@@ -37,15 +37,16 @@ snapshot and restart.
 
 Before any review work:
 
-1. Use `pr-lifecycle/references/readiness.md` for evidence queries and
-   governing-SHA rules, not its lifecycle early stops. Use the verified
-   test-merge SHA when governing; never mix revisions or trust PR rollups.
-2. Read all available policy and applicable check-result sources despite
-   other failures; record gaps. Derive required checks from successful policy
-   reads and evaluate each on the governing SHA. Any pending or failing
-   required result read for the governing SHA blocks all review, even if a
-   sibling source is unreadable; never downgrade that status to use the
-   private-review exception.
+1. Check the target branch's protections and rulesets. The verified test
+   merge governs CI. Use the PR head only after confirming the test merge
+   has no results. An unreadable result is a gap, not proof of absence.
+   Never mix revisions or rely on PR rollups.
+2. Read all available policy and check-result sources. Record any gaps.
+   Derive required checks from the policies you can verify. For each,
+   use the latest eligible result on the governing SHA from the required
+   source. A pending or failing required check blocks all review, even
+   when another source is unavailable. The private-review exception does
+   not apply.
 3. Otherwise, if policy, required checks, SHA, or results remain unverified,
    readiness is blocked. Only an explicit request permits a private, read-only
    review of the verified diff; label CI unverified, keep findings private,
@@ -79,11 +80,8 @@ diff or PR-context refetching:
 - Require evidence for every finding: official documentation, specifications,
   related issues or PRs, or repository conventions.
 
-Then make the specialist reviewer decision in `review-fix-loop`'s
-§ Specialist reviewer selection for the same immutable diff and shared
-context. Run each selected specialist review-only, with no fixer dispatch,
-and pass the caller's `explicit_multi_review` unchanged. Record each decision
-locally.
+Give any additional reviewers the same immutable diff and shared context.
+Ask for findings only. Don't make or delegate fixes.
 
 ## 4. Adversarial intent coverage
 
@@ -102,8 +100,8 @@ Assess beyond changed lines: **blast radius** (shared libraries, middleware,
 infrastructure, consumers); **performance** (hot paths, N+1, memory, scaling);
 **observability** (metrics, logs, traces, alerts, SLOs); **data/schema**
 (migrations, compatibility, integrity); **deployment** (flags, phased rollout,
-coordination). Escalate small changes affecting high-impact areas. Use any
-`perf-reviewer` result from §3; do not dispatch it again here.
+coordination). Escalate small changes affecting high-impact areas. Reuse
+any performance review from §3.
 
 ## 6. Documentation impact
 
@@ -116,8 +114,8 @@ add generic documentation feedback.
 
 Check reviewer/tool coverage for the diff's languages and frameworks. Disclose
 gaps that may hide language-specific idiom or safety issues and tell the user
-which limitations affect this review. Report a specialist selected in §3 that
-could not run as `unavailable`; never claim it ran. Suggest a known tool or reviewer.
+which limitations affect this review. Report any review that couldn't
+run. Suggest a known tool or reviewer.
 Do not claim comprehensive coverage without adequate tooling.
 
 ## 8. Post one review

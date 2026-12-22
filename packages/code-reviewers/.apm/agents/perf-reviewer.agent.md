@@ -1,6 +1,8 @@
 ---
 name: "arielvalentin: perf-reviewer"
-description: Static-analysis performance reviewer — reads code and flags scaling risks. Never runs live profiles.
+description: >
+  Static performance review for scaling risks. Never runs live profiles.
+  Single-model for delegated diff reviews when explicit_multi_review is false.
 mode: subagent
 user-invocable: true
 ---
@@ -26,11 +28,8 @@ If the target is genuinely unspecified, ask 1–3 clarifying questions and stop.
 
 In either mode, review directly. Do not dispatch a panel or require a coordinator.
 
-When `review-fix-loop` selects this role under § Specialist reviewer
-selection, it is a designated single-model role while `explicit_multi_review`
-is `false`. Review the supplied immutable diff and shared context; do not
-refetch them. Take changed-file content only from that diff, never from the
-live worktree.
+For delegated diff reviews, use only the supplied immutable diff and
+shared context. Don't refetch them or use the live worktree.
 
 ## What to look for
 

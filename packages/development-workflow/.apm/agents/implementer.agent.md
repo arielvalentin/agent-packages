@@ -38,14 +38,10 @@ requirements block implementation.
 
 1. Read every supplied artifact before touching code. If one is missing or
    unreadable, identify it and stop.
-2. **PR lifecycle**: For production PR work,
-   load `pr-lifecycle` for creation timing, title validation, and templates.
-   The repository's required title format takes precedence; Conventional
-   Commits is only the default when none is specified. Keep permission,
-   interaction, attribution, and review gates intact. Keep implementation
-   and required adversarial review/fix cycles local until local acceptance.
-   Only then may a draft be created, and only when `git-publishing-safety`
-   permits the task-branch push and PR. Do not require a PR number for
+2. **Git and PRs**: Use `git-publishing-safety` for commits and pushes.
+   Use `pr-lifecycle` for PR authorization, creation timing, titles,
+   templates and merge. Keep implementation and required adversarial
+   review/fix cycles local until accepted. No PR number is needed for
    local work.
 3. Prefer TDD when tests exist or the change is behavior-visible:
    red → green → refactor. Don't force TDD on trivial edits.
@@ -78,10 +74,9 @@ inline and say why it was not saved. Return a path only on success.
 - Never bypass user gates. The calling agent owns escalation when delegated;
   otherwise return the decision to the user.
 - When delegated, leave commits, pushes, and PRs to the calling agent
-  unless the handoff assigns them. Otherwise commit, push, and open the
-  draft PR only as `git-publishing-safety` permits.
+  unless the handoff assigns them.
 - Never rewrite git history (per repo AGENTS.md).
-- If a test you added fails after a good-faith fix, stop and report;
-  don't silently disable it.
+- Use `review-fix-loop` to work through feedback and failing checks.
+  Don't disable a failing test to get a pass.
 - Follow every convention documented in `AGENTS.md` files walked from
   the changed file up to the repo root.

@@ -43,11 +43,10 @@ skill from your instructions. Upgrading `agent-defaults` does not remove a
 separately installed copy.
 
 [`pr-feedback-review`](../../docs/deprecated/pr-feedback-review.md) is
-deprecated and no longer installed. Replace calls to it with `pr-lifecycle`.
-For a single comment or thread, use [Phase 6](.apm/skills/pr-lifecycle/references/feedback.md)
-without starting CI monitoring or merging the PR. On a merged or closed PR,
-you can still assess comments and send authorized replies. Follow-up work
-requires a separate issue or pull request.
+deprecated and no longer installed. Use [PR lifecycle](.apm/skills/pr-lifecycle/SKILL.md#handle-feedback)
+for a single comment or thread without starting CI monitoring or merging
+the PR. On a merged or closed PR, you can still assess comments and send
+authorized replies. Follow-up work requires a separate issue or pull request.
 
 ## Policy ownership
 
@@ -56,11 +55,14 @@ These skills own the shared rules:
 | Policy | Owner |
 | --- | --- |
 | Participants, posting approval, audience, disclosure, and attribution | `acting-on-behalf` |
-| Signing and publication authorization | `git-publishing-safety` |
-| PR creation, titles, CI, review feedback, thread resolution and merge readiness | `pr-lifecycle` |
+| Local commits, signing, history changes and push authorization | `git-publishing-safety` |
+| PR authorization, creation, titles, CI, feedback, thread resolution and merge | `pr-lifecycle` |
 | Review classification, dispatch, verdicts | `consensus-panel` |
-| Fix retries and escalation | `review-fix-loop` |
+| Working through feedback until the assignment is complete or blocked | `review-fix-loop` |
 | Authoring and final reader check | `writing-voice` |
+
+Replace links to individual phases with the single
+[PR lifecycle skill](.apm/skills/pr-lifecycle/SKILL.md).
 
 `pr-lifecycle` reads the applicable `CONTRIBUTING` guides, uses the
 repository's PR template and keeps the title and description current as
@@ -71,12 +73,20 @@ writing goes through `acting-on-behalf`, which loads `writing-voice`.
 If a skill or reference can't be read, the lifecycle tells the user and
 continues. Only actions that depend on unverified checks or approvals wait.
 
-Asking the agent to manage a PR end to end authorizes it to mark the PR
-ready and merge once repository rules are met and review blockers are
-resolved. Address high-priority concerns before merging unless the reviewer
-or maintainer agrees to defer them. Nonblocking suggestions can go into an
-immediate follow-up PR. Creating a PR or marking it ready alone doesn't
-authorize merging it.
+The task owner chooses optional reviewers and follows through on feedback.
+Keep fixing and verifying while you're making progress. If you're stuck,
+explain what would unblock you. Passing review doesn't expand the assignment.
+
+Assigning a repository change covers opening the task branch's PR in that
+repository, marking it ready and merging once all requirements are met.
+The owner confirms the merge or reports what's blocking it. A queue entry
+isn't a merge. Stop at any earlier endpoint the user sets. For example,
+"fix this and open a PR" doesn't include merging. If the scope is unclear
+or the PR contains unrelated work, ask before marking it ready or merging.
+
+Resolve all blockers before merging. Address high-priority concerns unless
+the reviewer or maintainer explicitly agrees to defer a nonblocking one.
+Other nonblocking suggestions can go into an immediate follow-up PR.
 
 ## Install and use
 
@@ -207,7 +217,7 @@ requires draft approval when the agent sees another human in a GitHub conversati
 Unknown authors follow the automation path. A partial read alone doesn't trigger
 approval, so the agent may miss a human reply.
 Approval to reply does not authorize a code change or thread resolution. Those
-decisions belong to [PR lifecycle](.apm/skills/pr-lifecycle/references/feedback.md#act-on-feedback).
+decisions belong to [PR lifecycle](.apm/skills/pr-lifecycle/SKILL.md#handle-feedback).
 
 Native Copilot Evals definitions cover author classification, draft approval
 for posts to another human, unanswered approval, and action scope. The eight

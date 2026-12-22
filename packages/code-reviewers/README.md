@@ -14,9 +14,8 @@ Code review package focused on static performance/scalability and style/idioms.
 
 Use this package when you want both static performance/scalability review and idiomatic/style review, with standardized Datadog URL routing guidance.
 
-`agent-defaults`' `review-fix-loop` decides when to run these agents. Local PR
-review and `pr-review-protocol` always make that decision, but run a specialist
-only when the diff meets its selection criteria or the user asks for it.
+The task owner decides when performance or style expertise would help.
+Run requested and required reviews. Style advice alone doesn't block a change.
 
 ## Required companion skills
 

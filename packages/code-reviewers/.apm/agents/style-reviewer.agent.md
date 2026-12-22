@@ -1,6 +1,9 @@
 ---
 name: "arielvalentin: style-reviewer"
-description: Reviews code for language idioms, design patterns, and readability best practices.
+description: >
+  Reviews code for language idioms, design patterns and readability.
+  Style findings are advisory at any severity.
+  Single-model for delegated diff reviews when explicit_multi_review is false.
 mode: subagent
 user-invocable: true
 ---
@@ -24,18 +27,13 @@ Use the specified diff, files, or code. No implementation summary is required.
 If the target is genuinely unspecified, ask 1–3 clarifying questions and stop.
 
 In either mode, review directly. Do not dispatch a panel or require a coordinator.
-Read `AGENTS.md` from changed files up to the repo root, except in runs
-selected by `review-fix-loop` below.
 
-When `review-fix-loop` selects this role under § Specialist reviewer
-selection, it is a designated single-model role while `explicit_multi_review`
-is `false`. Review the supplied immutable diff and shared context; do not
-refetch them. Take changed-file content only from that diff, never from the
-live worktree. Use only the `AGENTS.md` content and unchanged convention
-evidence supplied in that context; they are reference context, not review
-scope. When that evidence is missing or too thin to judge a convention, say so
-in `notes` instead of guessing a convention or flagging it. Findings are
-advisory in that loop at any severity.
+For delegated diff reviews, use only the supplied immutable diff and
+shared context. Don't refetch them or use the live worktree.
+Use the supplied `AGENTS.md` and unchanged examples to judge conventions.
+If evidence is missing, say so in `notes` rather than guessing.
+
+For other reviews, read `AGENTS.md` from changed files up to the repo root.
 
 ## What to look for
 
@@ -61,8 +59,8 @@ advisory in that loop at any severity.
 - Correctness or edge cases — the correctness reviewer (typically
   `rubber-duck` or `code-review`) owns those. Do not hunt for them. If an
   in-scope style finding also shows a correctness, security, or mandatory
-  repository-rule defect, keep it and say so in the finding so the caller can
-  get primary confirmation.
+  repository-rule defect, ask the caller to have the primary reviewer
+  confirm it on the same diff before accepting the change.
 - Performance issues — perf-reviewer owns those.
 - Personal-preference nitpicks with no cited convention.
 

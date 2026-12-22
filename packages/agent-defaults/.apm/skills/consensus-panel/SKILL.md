@@ -24,8 +24,9 @@ consensus.
 
 ## Step 1 — Classify the scope (always first)
 
-Only the calling agent selects and dispatches reviewers. No coordinator
-agent is required.
+Only the calling agent selects and dispatches reviewers. Run required
+and requested reviews. Choose others when their expertise would help.
+
 Before loading review skills, the caller records `true` only for an explicit
 request for consensus, panels, or multiple independent reviewers; otherwise
 `false`.
@@ -98,8 +99,9 @@ panel.
 Include the scope, goal, acceptance criteria, relevant context, unchanged
 `explicit_multi_review` boolean, `consensus_role`, and the JSON verdict schema
 below in every reviewer prompt, including retries, replacements, and
-tiebreakers. For PR reviews, use the intent and criteria from the PR body
-and any linked issues.
+tiebreakers. For PR reviews, share the same immutable diff and applicable
+repository guidance. For an existing PR, include the intent and criteria
+from its body and any linked issues.
 
 Tell the reviewer it is already dispatched and must:
 
@@ -126,7 +128,7 @@ model, and do not synthesize across models.
 
 When `explicit_multi_review` is `false`, this exemption **takes precedence**
 over any general "every specialist review runs a panel" rule in caller
-instructions or `review-fix-loop`. A `blocker`/`major` finding does not promote
+instructions. A `blocker`/`major` finding does not promote
 that fast-path scope to a panel; only re-classification under Step 1 does.
 
 ## Step 2b — Panel selection for adaptive 2+1 reviews
