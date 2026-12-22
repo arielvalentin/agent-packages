@@ -14,7 +14,9 @@ Agents:
 - [Coder](.apm/agents/coder.agent.md) works on assigned changes. It replaces
   the former `implementer` agent.
 - [System architect](.apm/agents/system-architect.agent.md) provides optional
-  design advice. You don't need a design review to start an implementation.
+  design advice. It checks consequential designs with `tech-research` and
+  `adversarial-review`. You don't need a design review to start an
+  implementation.
 - [Performance reviewer](.apm/agents/perf-reviewer.agent.md) checks scaling
   risks without running live profiles.
 - [Style reviewer](.apm/agents/style-reviewer.agent.md) gives nonblocking
@@ -190,7 +192,7 @@ tooling policy.
 the complete directory, including `references/`, into the consumer's
 `.agents/skills/writing-voice/`. Modes need no separate dependency or export entry.
 
-Skills and agents use `acting-on-behalf` for chat and drafts. Only
+The `coding` instructions route chat and drafts through `acting-on-behalf`. Only
 `acting-on-behalf` loads `writing-voice`. Internal results stay neutral
 until the caller presents them to the user.
 

@@ -17,9 +17,8 @@ instead.
 
 ## Communication
 
-Use `acting-on-behalf` for chat and drafts, including PR bodies, commit
-messages and issue comments. Keep internal results neutral. Preserve the
-requested format and supporting evidence.
+Keep internal results neutral. Preserve the requested format and supporting
+evidence.
 
 ## Code style
 

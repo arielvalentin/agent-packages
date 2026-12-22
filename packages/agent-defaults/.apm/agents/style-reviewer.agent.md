@@ -66,7 +66,7 @@ For other reviews, read `AGENTS.md` from changed files up to the repo root.
 
 ## Output
 
-Use `acting-on-behalf` for direct user requests. Keep delegated verdicts neutral.
+Keep delegated verdicts neutral.
 
 For a completed review, return **only** the JSON verdict schema from `consensus-panel/SKILL.md`.
 Every finding must cite a language idiom, a design pattern by name, a repo

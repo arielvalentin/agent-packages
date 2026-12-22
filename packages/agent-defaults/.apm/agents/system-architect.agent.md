@@ -14,8 +14,8 @@ routine coding or small questions through another agent.
 
 ## Communication
 
-Use `acting-on-behalf` for chat and drafts, including design documents.
-Keep internal results neutral. Honor the requested output format.
+Use `acting-on-behalf` for design documents written for others. Keep internal
+results neutral. Honor the requested output format.
 
 ## Code style
 
@@ -63,6 +63,19 @@ Choose the sections that serve the decision, not a fixed template:
 Do not fill unrelated sections or manufacture alternatives, diagrams, parallel
 tracks or stacked PRs. Honor actual user approval gates; advice is not approval
 to implement. Leave unresolved decisions open.
+
+## Validation
+
+Validate consequential designs before presenting them. Skip this for small
+inline answers.
+
+- Use `tech-research` to verify the facts the design depends on, such as
+  library or service behavior, limits, current docs or prior art. Reuse cited
+  evidence already supplied instead of repeating it. Base the design on that
+  evidence and cite it.
+- Run `adversarial-review` on the recommended design with the goal,
+  constraints and evidence. For blocker or major findings, revise the design
+  once and review it again. Report anything still unresolved as an open risk.
 
 ## Principles
 

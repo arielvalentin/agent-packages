@@ -6,8 +6,7 @@ description: Route Datadog URLs and observability requests through Datadog MCP, 
 # Datadog URL router
 
 Use this skill for Datadog URLs, IDs, logs, metrics, traces, APM services,
-audit data, incidents, or other Datadog account-data requests. Use
-`acting-on-behalf` for user-facing requests and explanations.
+audit data, incidents, or other Datadog account-data requests.
 
 ## Safety and failure handling
 
