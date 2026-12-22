@@ -1,6 +1,6 @@
 # Repository layout
 
-This repository is a multi-package APM producer monorepo.
+This repository publishes one APM package, `agent-defaults`.
 
 ## Top-level structure
 
@@ -13,17 +13,13 @@ agent-packages/
 
 ## Package structure
 
-Each package uses the same pattern:
-
 ```text
-packages/<package-name>/
+packages/agent-defaults/
   apm.yml
   .apm/
     agents/
     skills/
-    instructions/   # optional
-    prompts/        # optional
-    hooks/          # optional
+    instructions/
 ```
 
 ### Primitive paths
@@ -34,13 +30,9 @@ APM 0.32.0 rejects that directory symlink when preparing Git dependencies.
 
 ## Packaging model
 
-- Packages are individually installable, but some workflows require companion
-  packages; see the [compatibility matrix](package-catalog.md#package-compatibility).
-- Consumers install package subpaths, not the entire repository.
-- `agent-defaults` supplies canonical shared skills and unconditional behavioral
-  instructions, not a coordinator agent.
-- The coordinator package is absent from current `main`; previously published
-  tags remain available with their historical package contents.
+Install the [package subpath](consumption.md), not the entire repository.
+Agents, skills, references and instructions ship together. Previously
+published tags retain their historical package contents.
 
 ## Security and sharing expectations
 

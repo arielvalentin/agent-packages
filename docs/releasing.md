@@ -16,11 +16,9 @@ This repository is versioned by git tags. Consumers are expected to pin tags in 
 ## Tagging
 
 Release Please uses `release-please-config.json` and
-`.release-please-manifest.json` to version each actively released package.
+`.release-please-manifest.json` to version `packages/agent-defaults`.
 The `simple` release strategy updates `version.txt`, and the YAML extra-file
-updater keeps `apm.yml` synchronized. A new package starts at `0.0.0` locally
-and requests an initial `0.1.0` release; do not use a breaking `!` commit to
-bootstrap it.
+updater keeps `apm.yml` synchronized.
 
 Normally, `feat`, `fix`, `perf`, `revert`, and `refactor` commits request a
 package release. `refactor` is included because package content is agent
@@ -45,13 +43,10 @@ the package or configures it for ongoing releases.
 `agent-defaults` owns current shared-skill releases. The coordinator's
 historical package contents remain available only through its published refs.
 
-## Package-specific release notes
+## Release notes
 
-Because this is a monorepo, include package names in release notes:
-
-- changed packages
-- breaking/non-breaking notes
-- migration guidance if needed
+Describe compatibility changes and link to the [migration guide](consumption.md)
+when consumers need to change their dependencies.
 
 ## Compatibility policy
 

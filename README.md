@@ -1,96 +1,31 @@
 # agent-packages
 
-Reusable APM producer monorepo for custom agents and skills.
+[agent-defaults](packages/agent-defaults/README.md#includes) is a single APM
+package for design, implementation, research and code review. It includes
+repository instructions, four agents and their shared skills.
 
-This repository ships individually installable APM packages. Some workflow
-bundles require companions; see the
-[package compatibility matrix](docs/package-catalog.md#package-compatibility).
+## Install
 
-## What is in this repository
-
-| Package | Purpose | Includes |
-| --- | --- | --- |
-| `packages/agent-defaults` | Repository-first defaults for direct execution | [Repository instructions and shared skills](packages/agent-defaults/README.md#includes), no coordinator agent |
-| `packages/development-workflow` | Optional design advice + implementation | `system-architect`, `implementer` agents |
-| `packages/code-reviewers` | Performance + style reviewer workflow | `perf-reviewer`, `style-reviewer` agents + `datadog-url-router` skill |
-| `packages/personal-agents` | Curated Awesome Copilot variants without model presets | [Three agents](packages/personal-agents/README.md#includes), MIT-licensed |
-
-## Repository layout
-
-```text
-agent-packages/
-  packages/
-    <package-name>/
-      apm.yml
-      .apm/            # canonical APM primitive root
-```
-
-## Install and use
-
-Add one or more packages to a consumer project:
-
-The coordinator package's final published tag remains available, but current
-`main` no longer ships that package. Prefer direct agent execution and install
-`agent-defaults` for [shared skills](packages/agent-defaults/README.md#includes).
+Add one dependency to your `apm.yml`:
 
 ```yaml
 dependencies:
   apm:
     - arielvalentin/agent-packages/packages/agent-defaults#<agent-defaults-tag>
-    - arielvalentin/agent-packages/packages/development-workflow#<development-workflow-tag>
-    - arielvalentin/agent-packages/packages/code-reviewers#<code-reviewers-tag>
 ```
 
-Replace every tag placeholder with a compatible published package tag.
-The development and review agents require an `agent-defaults` release that
-routes user-facing writing through `acting-on-behalf`.
-See [releases](https://github.com/arielvalentin/agent-packages/releases).
-
-Then install:
-
-```bash
-apm install
-```
+Choose a [published tag](https://github.com/arielvalentin/agent-packages/releases)
+that includes the agents you need. Run `apm install --target copilot`.
+If you used separate packages, follow the [upgrade instructions](docs/consumption.md#upgrading).
 
 ## Documentation
 
-- `docs/package-catalog.md` - package-by-package inventory
-- `docs/repository-layout.md` - layout and design decisions
-- `docs/development.md` - local development workflow
-- `docs/consumption.md` - how consumers install subsets
-- `docs/releasing.md` - tagging and release workflow
-
-## Scope and policy notes
-
-- This repo contains only shareable assets.
-- Private/internal agents are intentionally excluded.
-- Transitive marketplace dependencies are not copied here unless explicitly added to a package manifest.
-
-## Running behavioral tests locally
-
-Behavioral suites use native [GitHub Copilot Evals](https://github.com/github/evals)
-definitions in `packages/*/evals/`. The pinned GitHub Actions evaluation
-workflows run them with Copilot credentials. Local `npm test` is offline and
-does not run models or consume Copilot usage.
-
-```bash
-# One-time setup
-script/setup
-
-# Run offline checks
-npm test                              # dependencies, native evals, graders, workflow contracts
-```
-
-Credentialed smoke evaluations run on pushes to `main` and eligible
-same-repository pull requests. For a full evaluation, dispatch the package
-workflow on `main` and select `full`. The workflows are owner-gated and do not
-run on fork pull requests.
-
-Dependencies are declared in `Brewfile`; `script/setup` is idempotent and safe
-to re-run.
+- [Agents, skills and usage](packages/agent-defaults/README.md)
+- [Installation and migration](docs/consumption.md)
+- [Repository layout](docs/repository-layout.md)
+- [Local development](docs/development.md)
+- [Releases](docs/releasing.md)
 
 ## License
 
-Apache-2.0. See `LICENSE`. The copied agents in
-[`packages/personal-agents`](packages/personal-agents/README.md) retain their
-upstream MIT license and copyright notice.
+[Apache-2.0](LICENSE)

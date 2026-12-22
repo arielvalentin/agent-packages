@@ -1,6 +1,6 @@
 name: agent-defaults
 version: 0.14.2
 description: >-
-  Repository-first instructions and shared skills for direct agent execution,
-  research, reviews, and safe public interactions.
+  Repository instructions, agents and skills for design, implementation,
+  research, reviews, Datadog routing and public interactions.
 license: Apache-2.0

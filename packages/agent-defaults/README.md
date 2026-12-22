@@ -1,6 +1,6 @@
 # agent-defaults
 
-Repository-first instructions and shared skills for direct agent execution.
+Repository instructions, development and review agents, and shared skills.
 This package installs no coordinator agent and requires no coordinator routing.
 
 ## Includes
@@ -8,16 +8,26 @@ This package installs no coordinator agent and requires no coordinator routing.
 [Repository work](.apm/instructions/repository-work.instructions.md) covers
 repository conventions and how to back claims with evidence.
 
+Agents:
+
+- [Implementer](.apm/agents/implementer.agent.md) works on assigned changes.
+- [System architect](.apm/agents/system-architect.agent.md) provides optional
+  design advice. You don't need a design review to start an implementation.
+- [Performance reviewer](.apm/agents/perf-reviewer.agent.md) checks scaling
+  risks without running live profiles.
+- [Style reviewer](.apm/agents/style-reviewer.agent.md) gives nonblocking
+  feedback on idioms, design patterns and readability.
+
 Skills:
 
 - `acting-on-behalf`
 - `adversarial-review`
 - `consensus-panel`
+- `datadog-url-router`
 - `git-publishing-safety`
 - `pr-lifecycle`
 - `pr-review-protocol`
 - `resolve-github-user`
-- `repository-access`
 - `review-fix-loop`
 - `tech-research`
 - `writing-voice`
@@ -25,8 +35,8 @@ Skills:
 ## Deprecated skills
 
 [`handoff-envelope`](../../docs/deprecated/handoff-envelope.md) is deprecated
-and no longer installed. Upgrade `development-workflow` and `code-reviewers`
-alongside `agent-defaults` if their agents still load it.
+and no longer installed. [Migrate older agents](../../docs/consumption.md#upgrading)
+that still load it.
 
 Pass the goal, acceptance criteria, constraints, and any relevant artifacts
 directly in the task prompt. Return results inline unless a file is needed.
@@ -100,7 +110,7 @@ dependencies:
 ```
 
 Replace the placeholder with a [published package tag](https://github.com/arielvalentin/agent-packages/releases)
-that routes user-facing writing through `acting-on-behalf`.
+that includes the agents and skills you need.
 Run `apm install --target copilot`. Invoke the appropriate agent directly and
 load skills when their triggers apply.
 The calling agent owns task scope, review handoffs, synthesis, and user gates.
@@ -121,12 +131,17 @@ top-level JSON object. `consensus-panel` extracts the unique payload before
 applying the same schema and finding checks; ambiguous or malformed payloads
 remain invalid.
 
-Install this package alone for its defaults and shared skills. Add
-`development-workflow` for its agents or `code-reviewers` for its reviewers
-and Datadog routing; both packages require the shared skills in this package.
-Without `code-reviewers`, the Datadog gate deliberately stops access because
-`datadog-url-router` is unavailable. See the [package compatibility
-matrix](../../docs/package-catalog.md#package-compatibility).
+Delegated implementers leave commits, pushes and PRs to the caller unless
+assigned those actions. Give reviewers the diff, scope and relevant context.
+They return the shared `consensus-panel` JSON verdict.
+
+## Datadog routing
+
+The [Datadog router](.apm/skills/datadog-url-router/SKILL.md) includes its
+[URL map](.apm/skills/datadog-url-router/references/url-map.md). Use Datadog
+MCP for account data. Only a persistent rate limit after one retry permits
+the router's `pup` fallback. The user handles any required login. The
+`dd-pup` and `dd-docs` helpers are separate from this package.
 
 ## Unconditional Copilot deployment
 
@@ -196,9 +211,6 @@ summarizes concrete explanations, focused questions,
 explicit tradeoffs, and the distinction between requirements and optional
 suggestions. Current preferences take precedence.
 
-Upgrade `agent-defaults` alongside the development and review agents so
-they use the same communication rules.
-
 ## Migration from coordinator
 
 Replace the coordinator dependency with `agent-defaults` and remove mandatory
@@ -221,15 +233,6 @@ Unknown authors follow the automation path. A partial read alone doesn't trigger
 approval, so the agent may miss a human reply.
 Approval to reply does not authorize a code change or thread resolution. Those
 decisions belong to [PR lifecycle](.apm/skills/pr-lifecycle/SKILL.md#handle-feedback).
-
-Native Copilot Evals definitions cover author classification, draft approval
-for posts to another human, unanswered approval, and action scope. The eight
-instruction-file cases are mapped by staging their source instructions as
-native custom instructions. Some staged instructions and combined fixtures
-still reference retired skills. Offline checks do not prove model behavior.
-The latest full model run had assertion failures, including writing-voice
-case 121. Native stimuli block shell execution unless a case simulates a
-specific read. Test scenarios never authorize a live public action.
 
 Review handoff validation does not replace public-interaction safeguards.
 Research remains source-bounded fact finding, not duplicated consensus work.

@@ -1,6 +1,0 @@
-name: code-reviewers
-version: 0.7.0
-description: >-
-  Performance and style review agents with Datadog routing. Install alongside
-  agent-defaults.
-license: Apache-2.0
