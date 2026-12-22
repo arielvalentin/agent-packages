@@ -15,7 +15,7 @@ gathering. Research is not a consensus exercise; the caller synthesizes results.
 Define the question, decision it supports, expected output, and constraints
 such as repository, version, date range, and approved sources. Ask only when
 the question or success condition is ambiguous. Don't expand the scope without
-the caller's approval.
+user approval. A caller may confirm only scope the user has already authorized.
 
 Group questions by backend: the underlying host or API, credentials, and
 rate-limit bucket, not the client used.
@@ -41,9 +41,10 @@ rate-limit bucket, not the client used.
   from inference.
 - State uncertainty, conflicting evidence, access failures, and source limits.
 - Bound each researcher's prompt to one backend and its questions. Prefer one
-  well-scoped request; don't repeat queries or hide stale sources. State when
-  freshness is not applicable. Don't make speculative searches without a
-  stated question.
+  well-scoped request; don't repeat queries or hide stale sources. Flag sources
+  superseded or older than the question requires, with the version or date
+  checked. State when freshness is not applicable. Don't make speculative
+  searches without a stated question.
 
 ## Synthesize and return
 

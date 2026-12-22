@@ -14,7 +14,8 @@ Agents:
 
 - [Coder](.apm/agents/coder.agent.md) implements assigned work.
 - [System architect](.apm/agents/system-architect.agent.md) advises on
-  consequential design and validates recommendations.
+  consequential design and validates recommendations with `tech-research` and
+  `adversarial-review`.
 - [Performance reviewer](.apm/agents/perf-reviewer.agent.md) reviews scaling
   risks through static analysis.
 - [Style reviewer](.apm/agents/style-reviewer.agent.md) gives nonblocking
@@ -60,22 +61,27 @@ routing. Each skill owns its own policy; the main owners are:
 | Policy | Owner |
 | --- | --- |
 | Communication, audience, disclosure, and attribution | [`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md) |
-| Commits, signing, history, and pushes | `git-workflow` |
+| Commits, signing, history, and pushes | [`git-workflow`](.apm/skills/git-workflow/SKILL.md) |
 | PR lifecycle, feedback, and merge | [`pr-lifecycle`](.apm/skills/pr-lifecycle/SKILL.md) |
-| Review dispatch and verdicts | `consensus-panel` |
-| Fixing review feedback through completion or blockage | `review-fix-loop` |
-| Writing voice, loaded by `acting-on-behalf` | `writing-voice` |
+| Review dispatch and verdicts | [`consensus-panel`](.apm/skills/consensus-panel/SKILL.md) |
+| Fixing review feedback through completion or blockage | [`review-fix-loop`](.apm/skills/review-fix-loop/SKILL.md) |
+| Writing voice, loaded by `acting-on-behalf` | [`writing-voice`](.apm/skills/writing-voice/SKILL.md) |
 
-Approval to post does not authorize code changes or thread resolution; those
-actions follow `pr-lifecycle`. Drafting and posting public replies follows
-`acting-on-behalf`. Assignment, readiness, merge authorization, and confirming
-that a merge completed are defined in `pr-lifecycle`.
+`consensus-panel` owns general review dispatch. The performance and style
+reviewers handle their specialist scopes directly unless multiple reviews are
+explicitly requested.
+
+An unanswered request is not permission. Public replies follow
+[`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md). Approval to post
+does not authorize code changes or thread resolution. Assignment, readiness,
+merge authorization, and confirmation of merge completion follow
+[`pr-lifecycle`](.apm/skills/pr-lifecycle/SKILL.md).
 
 ## Deprecated skills
 
 - `handoff-envelope`: pass goals, constraints, and artifacts in the native task
-  prompt and return results directly. Delegated reviews still require the
-  caller's `explicit_multi_review` JSON boolean; see `consensus-panel`.
+  prompt and return results directly. Delegated reviews require the caller's
+  `explicit_multi_review` JSON boolean. See `consensus-panel`.
 - `stage-pr`: [historical guidance](../../docs/deprecated/stage-pr.md) is no
   longer distributed. Remove calls to the skill from your instructions;
   upgrading does not remove a separately installed copy. Do not run

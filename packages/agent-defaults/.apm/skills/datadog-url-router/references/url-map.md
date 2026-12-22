@@ -1,10 +1,11 @@
 # Datadog URL map
 
 Apply the parent skill's hostname, configured-site, write, and fallback rules.
-Preserve the configured organization and site when rewriting routes. Entries
-are examples, not ready-to-run commands; replace placeholders with literal
-values and verify syntax. Clarify ambiguous bare IDs. Extract dashboard IDs
-without optional title slugs.
+Preserve the configured organization and site when rewriting routes. Pass
+URL-derived values as literal arguments; if safe argument passing is
+unavailable, don't run the command. Entries are examples, not ready-to-run
+commands; replace placeholders with literal values and verify syntax. Clarify
+ambiguous bare IDs. Extract dashboard IDs without optional title slugs.
 
 | Path or request | Datadog MCP | `pup` after eligible rate limit |
 | --- | --- | --- |
@@ -19,10 +20,13 @@ without optional title slugs.
 | Events | `search_datadog_events`; `aggregate_events` for aggregations | Verify a read-only command in `pup events` help |
 | Hosts | `search_datadog_hosts` | Verify a read-only command in `pup hosts` help |
 | RUM | `search_datadog_rum_events`; `aggregate_rum_events` for aggregations | Verify a read-only command in `pup rum` help |
-| `/synthetics/...` | A documented read-only SDK method | Verify a read-only command in `pup synthetics` help |
-| Other products | A documented read-only SDK method, if supported | No fallback for a missing MCP route |
+| `/synthetics/...` | `search_datadog_sdk`, then a documented read-only method with `execute_code` | Verify a read-only command in `pup synthetics` help |
+| Data Streams or another product without a confirmed MCP route | Search `search_datadog_sdk` for a documented read-only method; otherwise report the capability gap | No fallback for a missing route; use `pup` only after a rate-limited MCP request and verified read-only CLI command |
 | `docs.datadoghq.com/...` | `dd-docs` for public documentation | Not applicable |
 
 Preserve requested filters and time bounds where supported. Don't replace them
 with defaults or convert Unix seconds and milliseconds interchangeably. If a
-route can't preserve the request, report the limitation.
+route can't preserve the request, report the limitation. Never use
+`execute_code` for writes. Use `execute_code_write` only for a documented method
+and an explicit user request to change that specific object. A dedicated MCP
+write tool also requires explicit user authorization for that object.

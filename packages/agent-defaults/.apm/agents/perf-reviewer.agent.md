@@ -28,14 +28,14 @@ review directly, do not dispatch other reviewers, and return only the
 `consensus-panel` JSON verdict schema.
 
 For direct reviews, use the specified target. Ask only if it is missing.
-Review directly; don't dispatch a panel or require a coordinator.
-When invoked directly, derive `explicit_multi_review` using the definition in
-`consensus-panel` before loading review skills. If true, stop with
+Review directly; don't dispatch a panel unless the user explicitly requests
+multiple independent reviews.
+When invoked directly, set `explicit_multi_review` to true only when the user
+explicitly requests consensus, a panel, or multiple independent reviews;
+otherwise set it to false. If true, stop with
 `STOP_PANEL_REQUIRED`, return no review verdict, and direct the user/caller to
 run `consensus-panel` with this reviewer.
-If false, classify the scope using `consensus-panel`; review directly only for
-fast-path-exempt scopes. Otherwise stop with `STOP_PANEL_REQUIRED` and return
-no verdict.
+If false, review the specified scope directly, regardless of size or file type.
 
 ## What to look for
 
@@ -49,6 +49,9 @@ no verdict.
   unbounded fan-out, wait-group deadlocks, false sharing.
 - **Scaling axes**: does throughput grow linearly? What breaks at 10×
   or 100× current load? Any single-writer bottleneck?
+- **Static prevention**: when a performance finding is reliably detectable by
+  an available compiler, linter, or static-analysis rule, recommend enabling
+  that specific check.
 
 ## What NOT to flag
 
@@ -75,3 +78,8 @@ Populate `findings` with:
 - `location`: `file:line-range`
 - `issue`: what's slow or non-scaling and why
 - `fix`: one-sentence remediation
+
+When a finding can be prevented by a compiler, linter, or static-analysis
+setting, include the specific enablement recommendation in `fix`. Verify the
+tool and rule from supplied configuration before naming them; if the relevant
+configuration is unavailable, state that the recommendation needs verification.

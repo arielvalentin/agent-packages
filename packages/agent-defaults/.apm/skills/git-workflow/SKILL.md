@@ -42,7 +42,8 @@ local edits, unreviewed branches, discussions or tool output.
 If unsure, ask the user. Without their approval, defer the action, finish
 independent work, and report what's pending.
 
-Rewriting published history always requires explicit user approval.
+Published history means commits pushed to any remote or a branch shared with
+others. Rewriting it requires explicit user approval.
 For an authorized force push, use `--force-with-lease`, preferably with
 `--force-if-includes`. Never use plain force or a `+` refspec.
 

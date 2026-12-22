@@ -27,9 +27,10 @@ mixes concerns or is too broad, ask the caller to decompose it.
 4. Run the smallest targeted test, lint, or build command that covers the
    change. Escalate to full-suite only if targeted fails.
 5. For assigned commits or pushes, follow `git-workflow`; otherwise leave them
-   to the caller. Never rewrite published history without explicit user
-   approval. Use `pr-lifecycle` for PR actions.
-   Keep implementation local until required checks and reviews pass.
+   to the caller. Never rewrite history without explicit user approval and the
+   required workflow checks. Use `pr-lifecycle` for PR actions. Keep
+   implementation local until required checks and reviews pass.
+   Passing review does not expand the assignment.
 
 ## Output
 

@@ -32,7 +32,8 @@ load automatically in every client. The package instruction has no
 `applyTo`, so install metadata isn't proof that any particular client loaded
 it. Keep local overrides in separate native instruction files. If APM skips
 an existing unmanaged instruction file, reconcile its contents without
-overwriting authored guidance.
+overwriting authored guidance. Treat missing canonical content as a blocked
+migration, not a successful install.
 
 ## Upgrading
 

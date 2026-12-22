@@ -11,9 +11,10 @@ Return results and failures to the calling agent in neutral language.
 The caller handles all user interaction, including questions and how to
 present the findings.
 
-The fast path applies only to non-behavioral editorial changes or tiny changes
-of at most 10 changed lines across at most 2 files, subject to the
-disqualifiers below. When explaining any trigger, state its exact threshold and
+The default single-review fast path applies only to non-behavioral editorial
+changes or tiny changes of at most 10 changed lines across at most 2 files,
+subject to the disqualifiers below. Caller-designated single-review roles are a
+separate exception. When explaining any trigger, state its exact threshold and
 condition together before adding context.
 
 ## When to use
@@ -43,8 +44,11 @@ safety waiver:
   panel.
 - `false` permits the ordinary scope classification below: one reviewer for
   fast-path-exempt scopes, the adaptive panel for substantive changes.
-  Roles explicitly designated for single-review handling by their caller
-  policy are exempt from panel dispatch.
+  The `perf-reviewer` and `style-reviewer` agents are named single-review
+  specialists when selected for their own scopes. They review directly without
+  a panel when `explicit_multi_review` is false. They do not replace a required
+  correctness or security review. Other substantive scopes require the
+  adaptive panel.
 
 A direct invocation of a reviewer with `explicit_multi_review: true` must stop
 as `STOP_PANEL_REQUIRED` and direct the caller to dispatch this panel. It must
@@ -112,8 +116,10 @@ Include the scope, goal, acceptance criteria, relevant context and any
 caller-provided review stance, checklist, unchanged `explicit_multi_review`
 boolean, `consensus_role`, and the JSON verdict schema below in every reviewer
 prompt, including retries, replacements, and tiebreakers. For PR reviews, share
-the same immutable diff and applicable repository guidance. For an existing PR,
-include the intent and criteria from its body and any linked issues.
+the same immutable diff and applicable repository guidance. For an existing
+PR, include the intent and criteria from its body and any linked issues.
+For a single-review specialist handoff, identify the selected specialist and
+confirm the task is within its stated remit.
 
 Tell the reviewer it is already dispatched and must:
 
@@ -124,25 +130,30 @@ Tell the reviewer it is already dispatched and must:
 
 ## Step 2 — Dispatch
 
-### Single-reviewer fast path (fast-path exempt scopes)
+### Single-review dispatch
 
-Dispatch **exactly one** reviewer. Do not run a panel, do not select a second
-model, and do not synthesize across models.
+Dispatch **exactly one** reviewer for a fast-path-exempt scope or when the
+selected reviewer is the `perf-reviewer` or `style-reviewer` specialist and
+`explicit_multi_review` is false. Do not run a panel, select a second reviewer,
+or synthesize across reviewers.
 
 - **Reviewer prompt** — set `consensus_role: single`. Omit `model_index` and
   `panel_wave`.
 - Do not set a `model` override; let the runtime choose.
-- Eligibility rules, not model-tier overrides, limit this path to changes
-  that cannot materially alter behavior.
+- Fast-path eligibility is scope-based. The performance/style exception is
+  role-based and limited to the assigned specialist's remit. The runtime
+  selects the model, so neither single-review path has a guaranteed capability
+  tier. Specialist findings do not replace required correctness or security
+  review.
 - **Output** — the reviewer returns the same JSON verdict schema below, so
   downstream gates are unchanged.
-- **Report** — record `panel: single-reviewer fast path` and which exemption
-  applied in the shared report.
+- **Report** — record whether the single reviewer used the fast-path exemption
+  or was the selected performance/style specialist.
 
-When `explicit_multi_review` is `false`, this exemption **takes precedence**
-over any general "every specialist review runs a panel" rule in caller
-instructions. A `blocker`/`major` finding does not promote
-that fast-path scope to a panel; only re-classification under Step 1 does.
+When `explicit_multi_review` is `false`, this single-review dispatch takes
+precedence over any general "every specialist review runs a panel" rule in
+caller instructions. A `blocker`/`major` finding does not automatically add a
+reviewer; the caller may start a new panel review when needed.
 
 ### Adaptive 2+1 panel mode
 
@@ -179,9 +190,10 @@ independently. Never dispatch a fourth reviewer for a single panel.
 
 Escalation triggers apply to every scope dispatched through the adaptive 2+1
 panel, including a fast-path-exempt scope selected for a panel by
-`explicit_multi_review: true`. The single-reviewer fast path is complete after
-its one reviewer and has no tiebreaker. A `blocker` or `major` finding always
-triggers one tiebreaker in panel mode, regardless of file type or size.
+`explicit_multi_review: true`. Single-review scopes and selected performance/style specialists are complete
+after one reviewer and have no tiebreaker. A
+`blocker` or `major` finding always triggers one tiebreaker in panel mode,
+regardless of file type or size.
 
 Dispatch the tiebreaker when **any** of these hold:
 
@@ -254,7 +266,7 @@ escalation never depends on a severity the panelist failed to state.
 1. Merge `findings`; dedupe by `(location, issue)`. A finding reported by more
    than one panelist is corroborated and keeps the highest severity reported.
 2. Per verdict axis:
-   - **Fast path (1 response)** — the single reviewer's value is the verdict.
+   - **Single review (1 response)** — the reviewer's value is the verdict.
      There is nothing to merge or vote on.
    - **Not escalated (2 responses)** — both responses agree on every axis by
      definition of trigger 1, so the agreed value is the consensus value.
@@ -264,11 +276,10 @@ escalation never depends on a severity the panelist failed to state.
      that caused the escalation) the axis is `mixed`. Flag reduced confidence.
    - **Escalated with fewer than 2 valid responses** — use the valid responses
      that returned, `mixed` when no majority, and flag reduced confidence.
-3. Confidence, in every case: the majority value when one exists, otherwise the
-   **lowest** value among the valid responses (`high` > `medium` > `low`). This
-   is total — it covers the fast path's single value, the non-escalated pair
-   (trigger 5), a three-way `high`/`medium`/`low` split, and any partial set
-   after failures.
+3. Confidence: with one valid response, use its value. With two, use their
+   shared value or the lower value if they differ. With three, use the majority
+   value or, if all differ, the **lowest** value (`high` > `medium` > `low`).
+   This also covers partial responses after failures.
 4. Return the report to the caller. Save a copy only if requested, using
    the specified path or `04-review-consensus.md` in a runtime-provided
    session directory outside the working tree. If you can't save it, tell
@@ -279,17 +290,21 @@ escalation never depends on a severity the panelist failed to state.
 Preserve the verdict schema, findings, evidence and caveats.
 
 - Aggregate verdict block.
-- Review mode line: `panel: single-reviewer fast path` (with the exemption that
-  applied) or `panel: adaptive 2+1`.
+- Review mode line: `review: single-reviewer fast path` (with the exemption),
+  `review: single performance/style specialist`, or `panel: adaptive 2+1`.
 - Model IDs by wave, if runtime metadata provides them; otherwise note that
   the runtime selected them.
+- Model diversity: report `confirmed` only when runtime metadata shows distinct
+  model IDs; otherwise report `unverified` and do not claim cross-model
+  agreement. Consensus means agreement across independent review tasks, not
+  verified model diversity.
 - Escalation line: `escalated: yes|no`, and when yes, which trigger(s) fired.
-  Always `no` on the fast path.
-- Disagreement matrix (reviewer responses by verdict axis). Omit on the fast
-  path.
+  Always `no` for a single review.
+- Disagreement matrix (reviewer responses by verdict axis). Omit for a single
+  review.
 - Consolidated findings, sorted by severity, with corroboration noted.
-- Confidence line: the synthesized confidence per synthesis rule 3 (majority,
-  otherwise the lowest valid value).
+- Confidence line: the synthesized confidence per synthesis rule 3 (shared,
+  majority, lower, or lowest as applicable).
 
 ## Failure modes
 
@@ -300,7 +315,7 @@ Preserve the verdict schema, findings, evidence and caveats.
   to the retry. If still invalid, record that verdict as `mixed`, count the
   response as invalid for trigger 4, and note it. Never retry merely because a
   valid payload is fenced or embedded in prose.
-- Fast-path reviewer fails to return after the retry → dispatch one replacement
+- A single reviewer fails to return after the retry → dispatch one replacement
   reviewer. Do not silently open a panel.
 - Fewer than 2 valid initial responses → escalate under trigger 4, record which
   reviewers failed in the report, and flag the result as reduced-confidence.

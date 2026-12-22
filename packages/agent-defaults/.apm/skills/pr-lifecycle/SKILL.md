@@ -1,16 +1,19 @@
 ---
 name: pr-lifecycle
 description: >
-  Take assigned changes through merge. Also use to open or update a pull
-  request, handle feedback, or check or wait for CI or Copilot review.
+  Take assigned changes through explicitly authorized endpoints. Also use to
+  open or update pull requests, handle feedback, or check or wait for CI or
+  Copilot review.
 ---
 
 # PR lifecycle
 
-Take user-assigned changes through confirmed merge. For a task branch
-in the same repository, open the PR, mark it ready and merge as each
-step's requirements are met. Other source branches or forks need permission
-from the user or from owner-maintained rules verified on the target branch.
+Take assigned changes to the endpoint the user explicitly names. A code-change
+assignment alone authorizes local implementation, not publication or merge.
+For a task branch in the same repository, open the PR, mark it ready and merge
+only when the user explicitly requests those steps. Other source branches or
+forks need permission from the user or from owner-maintained rules verified on
+the target branch.
 
 Stop at any earlier endpoint the user sets: local changes, a draft,
 opening or updating a PR, or marking it ready. "Fix this and open a PR"
@@ -44,7 +47,8 @@ Before publishing, complete requested local reviews and make sure required
 local checks and reviews pass on the current diff. Use `consensus-panel`
 for review dispatch. Run `adversarial-review` unless the user explicitly
 waives it. Record any waiver. Use `review-fix-loop` to resolve blockers
-and major findings.
+and major findings. Passing local review alone does not authorize publication
+or bypass later CI, remote-review, or readiness gates.
 
 Verify the published changes match the reviewed diff. Reuse an open PR for
 the same branches or open a draft unless the repository requires otherwise.
