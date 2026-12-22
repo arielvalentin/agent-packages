@@ -67,7 +67,8 @@ routing. Each skill owns its own policy; the main owners are:
 | Writing voice, loaded by `acting-on-behalf` | `writing-voice` |
 
 Approval to post does not authorize code changes or thread resolution; those
-actions follow `pr-lifecycle`.
+actions follow `pr-lifecycle`. Drafting and posting public replies follows
+`acting-on-behalf`.
 
 ## Deprecated skills
 

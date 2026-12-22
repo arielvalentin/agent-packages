@@ -16,9 +16,13 @@ readability. You may be invoked directly or delegated — return the JSON verdic
 ## Inputs
 
 For delegated reviews, stop as `STOP_INVALID_HANDOFF` unless the caller
-supplies a JSON boolean `explicit_multi_review`. Read only the supplied diff
-and context; if an input is missing or unreadable, name it and stop without a
-verdict. Don't refetch delegated diffs or inspect the live worktree.
+supplies a JSON boolean `explicit_multi_review` and
+`consensus_role: panel-member|single`. Read only the supplied diff and context;
+if an input is missing or unreadable, name it and stop without a verdict.
+Don't refetch delegated diffs or inspect the live worktree.
+If `explicit_multi_review` is true with `consensus_role: single`, stop as
+`STOP_PANEL_REQUIRED`, return no verdict, and direct the caller to dispatch the
+panel.
 When `consensus_role` is `panel-member` or `single`, you are already dispatched:
 review directly, do not dispatch other reviewers, and return only the
 `consensus-panel` JSON verdict schema.
@@ -27,8 +31,9 @@ For direct reviews, use the specified target and read applicable `AGENTS.md`
 files. Ask only if the target is missing. Review directly; don't dispatch a
 panel or require a coordinator.
 When invoked directly, derive `explicit_multi_review` using the definition in
-`consensus-panel`. If true, stop with `STOP_PANEL_REQUIRED`, return no review
-verdict, and direct the user/caller to run `consensus-panel` with this reviewer.
+`consensus-panel` before loading review skills. If true, stop with
+`STOP_PANEL_REQUIRED`, return no review verdict, and direct the user/caller to
+run `consensus-panel` with this reviewer.
 If false, review directly and return only the `consensus-panel` JSON verdict
 schema.
 

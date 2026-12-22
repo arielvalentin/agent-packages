@@ -132,6 +132,8 @@ model, and do not synthesize across models.
 - **Reviewer prompt** — set `consensus_role: single`. Omit `model_index` and
   `panel_wave`.
 - Do not set a `model` override; let the runtime choose.
+- Eligibility rules, not model-tier overrides, limit this path to changes
+  that cannot materially alter behavior.
 - **Output** — the reviewer returns the same JSON verdict schema below, so
   downstream gates are unchanged.
 - **Report** — record `panel: single-reviewer fast path` and which exemption

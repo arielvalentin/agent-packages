@@ -28,6 +28,7 @@ mixes concerns or is too broad, ask the caller to decompose it.
    change. Escalate to full-suite only if targeted fails.
 5. Use `git-workflow` for commits, history changes, and pushes, and
    `pr-lifecycle` for PR actions.
+   Never rewrite published history without explicit user approval.
    Keep implementation local until required checks and reviews pass.
 
 ## Output

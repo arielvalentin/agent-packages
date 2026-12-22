@@ -24,13 +24,14 @@ rate-limit bucket, not the client used.
 | --- | --- | --- |
 | GitHub/repository | Code, issues, commits, prior art | Local search, GitHub MCP, `research` |
 | Official documentation | Supported behavior and current guidance | Product documentation tools |
-| Public web | Standards, upstream projects, comparisons | `research`, web search or fetch |
+| Public web | Standards, upstream projects, comparisons | `research` agent, web search or fetch |
 | Internal data | Production evidence or operational history | Source-specific tools |
 
 ## Gather evidence
 
 - Use one researcher per backend. Run independent backends in parallel;
-  query each backend sequentially.
+  query each backend sequentially. Don't repeat queries assigned to another
+  researcher.
 - Combine overlapping questions. Never duplicate same-source research for
   confidence or consensus, and don't use `consensus-panel` for fact-finding.
 - Prefer primary sources. Cite the source URL, repository path, or query ID and
