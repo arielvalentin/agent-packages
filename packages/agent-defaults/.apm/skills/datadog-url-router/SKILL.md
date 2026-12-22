@@ -47,10 +47,10 @@ means APM services unless the request names another Datadog product. If a
 product has no direct MCP route, call `search_datadog_sdk` to find a documented
 SDK method before using `execute_code`. The exception is an exact call already
 verified from a `search_datadog_sdk` result or official documentation in this
-conversation. Use only read-only SDK operations. If dedicated audit-trail
-tools appear in the available Datadog MCP tools, they may be used. If discovery
-confirms no supported capability, report the gap; do not try an unverified
-tool or endpoint.
+conversation. Use only read-only SDK operations. Never use `execute_code` for
+writes. If dedicated audit-trail tools appear in the available Datadog MCP
+tools, they may be used. If discovery confirms no supported capability, report
+the gap; do not try an unverified tool or endpoint.
 
 ## Rate-limit-only `pup` fallback
 

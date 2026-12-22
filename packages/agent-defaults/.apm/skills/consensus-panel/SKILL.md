@@ -1,8 +1,8 @@
 ---
 name: consensus-panel
 description: >
-  Run two blind specialist reviews in parallel, add one reviewer only when
-  required, and return the consensus verdict to the caller.
+  Coordinate specialist review dispatch and consensus. Use for specialist
+  review dispatch, not research fact-finding.
 ---
 
 # Consensus Panel
@@ -108,12 +108,12 @@ threshold is fast-path exempt.
 Everything else is a **substantive code change** and takes the adaptive 2+1
 panel.
 
-Include the scope, goal, acceptance criteria, relevant context, unchanged
-`explicit_multi_review` boolean, `consensus_role`, and the JSON verdict schema
-below in every reviewer prompt, including retries, replacements, and
-tiebreakers. For PR reviews, share the same immutable diff and applicable
-repository guidance. For an existing PR, include the intent and criteria
-from its body and any linked issues.
+Include the scope, goal, acceptance criteria, relevant context and any
+caller-provided review stance, checklist, unchanged `explicit_multi_review`
+boolean, `consensus_role`, and the JSON verdict schema below in every reviewer
+prompt, including retries, replacements, and tiebreakers. For PR reviews, share
+the same immutable diff and applicable repository guidance. For an existing PR,
+include the intent and criteria from its body and any linked issues.
 
 Tell the reviewer it is already dispatched and must:
 
@@ -149,7 +149,9 @@ that fast-path scope to a panel; only re-classification under Step 1 does.
 Every review/fix cycle starts a fresh initial wave of 2; escalate only from
 that cycle's responses. A previous cycle's escalation does not carry over.
 Do not set model overrides. Let the runtime choose and don't claim model
-diversity unless its metadata confirms it.
+diversity unless its metadata confirms it. Separate review tasks do not
+guarantee distinct model IDs or a capability tier; report diversity only when
+runtime metadata confirms it.
 
 Set `consensus_role: panel-member` for every panelist, including the tiebreaker.
 

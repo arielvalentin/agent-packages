@@ -33,8 +33,9 @@ When invoked directly, derive `explicit_multi_review` using the definition in
 `consensus-panel` before loading review skills. If true, stop with
 `STOP_PANEL_REQUIRED`, return no review verdict, and direct the user/caller to
 run `consensus-panel` with this reviewer.
-If false, review directly and return only the `consensus-panel` JSON verdict
-schema.
+If false, classify the scope using `consensus-panel`; review directly only for
+fast-path-exempt scopes. Otherwise stop with `STOP_PANEL_REQUIRED` and return
+no verdict.
 
 ## What to look for
 

@@ -59,16 +59,17 @@ routing. Each skill owns its own policy; the main owners are:
 
 | Policy | Owner |
 | --- | --- |
-| Communication, audience, disclosure, and attribution | `acting-on-behalf` |
+| Communication, audience, disclosure, and attribution | [`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md) |
 | Commits, signing, history, and pushes | `git-workflow` |
-| PR lifecycle and feedback | `pr-lifecycle` |
+| PR lifecycle, feedback, and merge | [`pr-lifecycle`](.apm/skills/pr-lifecycle/SKILL.md) |
 | Review dispatch and verdicts | `consensus-panel` |
 | Fixing review feedback through completion or blockage | `review-fix-loop` |
 | Writing voice, loaded by `acting-on-behalf` | `writing-voice` |
 
 Approval to post does not authorize code changes or thread resolution; those
 actions follow `pr-lifecycle`. Drafting and posting public replies follows
-`acting-on-behalf`.
+`acting-on-behalf`. Assignment, readiness, merge authorization, and confirming
+that a merge completed are defined in `pr-lifecycle`.
 
 ## Deprecated skills
 

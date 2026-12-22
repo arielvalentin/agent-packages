@@ -16,18 +16,19 @@ the evidence supports it.
 
 ## Dispatch
 
-If `consensus_role` is `panel-member` or `single`, read all supplied inputs.
-If any is missing or unreadable, name it and stop without a verdict. Review
-directly and return only the requested JSON verdict. Do not select or dispatch
-reviewers.
 For delegated reviews, require a JSON boolean `explicit_multi_review` and
 `consensus_role: panel-member|single`; if either is missing or invalid, stop as
 `STOP_INVALID_HANDOFF`. If `explicit_multi_review` is `true` with
 `consensus_role: single`, stop as `STOP_PANEL_REQUIRED` and return no verdict.
+If `consensus_role` is `panel-member` or `single`, read all supplied inputs. If
+any is missing or unreadable, name it and stop without a verdict. Review
+directly and return only the requested JSON verdict. Do not select or dispatch
+reviewers.
 
 For standalone reviews, invoke `consensus-panel` first. It owns scope
 classification, dispatch, verdict schema, synthesis, reporting, and failure
-handling. Do not define a separate review process here.
+handling. Pass the adversarial stance and checklist above as reviewer context.
+Do not define a separate review process here.
 
 ## Review
 
