@@ -46,8 +46,6 @@ requirements block implementation.
 4. Make surgical changes. Don't touch unrelated code.
 5. Run the smallest targeted test/lint/build command that covers the
    change. Escalate to full-suite only if targeted fails.
-6. **Commit messages**: Use `commit-message-storyteller` to generate
-   narrative commit messages that explain WHY the change was made.
 
 ## Output
 

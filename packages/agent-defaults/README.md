@@ -36,6 +36,11 @@ Skills:
 - `tech-research`
 - `writing-voice`
 
+It also installs
+[`commit-message-storyteller`](https://github.com/github/awesome-copilot/tree/162f673bfd07588d9b5ae48517b5327cbe93dc54/skills/commit-message-storyteller)
+from `github/awesome-copilot`, pinned to a commit. `git-workflow` uses it to
+draft commit messages.
+
 ## Deprecated skills
 
 [`handoff-envelope`](../../docs/deprecated/handoff-envelope.md) is deprecated

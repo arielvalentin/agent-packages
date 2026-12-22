@@ -9,11 +9,12 @@ description: Use before committing, amending or rebasing locally, or pushing to 
 
 Check the branch and working tree. Commit only changes for this task.
 
-Use `acting-on-behalf` to draft commit messages.
-Follow repository rules for commit messages and attribution. Default to
-Conventional Commits with a 72-character subject limit. Check subject format
-and length before committing and again for every new or rewritten commit
-before pushing.
+Draft commit messages with `commit-message-storyteller` and pass them
+through `acting-on-behalf`. If the storyteller isn't installed, draft them
+directly. Repository rules for commit messages and attribution override its
+format. Default to Conventional Commits with a 72-character subject limit.
+Check subject format and length before committing and again for every new
+or rewritten commit before pushing.
 
 Check that signing is enabled before creating or rewriting commits. Sign
 each commit and verify its cryptographic signature before pushing.

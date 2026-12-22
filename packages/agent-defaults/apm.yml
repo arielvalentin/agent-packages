@@ -4,3 +4,6 @@ description: >-
   Repository instructions, agents and skills for design, implementation,
   research, reviews, Datadog routing and public interactions.
 license: Apache-2.0
+dependencies:
+  apm:
+    - github/awesome-copilot/skills/commit-message-storyteller#162f673bfd07588d9b5ae48517b5327cbe93dc54

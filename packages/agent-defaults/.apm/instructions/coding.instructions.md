@@ -9,10 +9,12 @@ description: Follow repository guidance, report honestly, delegate task stages, 
   permission gates.
 - Don't claim results you didn't verify. Report failures and unknowns.
 - Delegate task stages to my agents:
-  - Design: `system-architect` for consequential decisions, not small changes.
-  - Implementation: `coder`.
-  - Review: `perf-reviewer` for scaling risks and `style-reviewer` for idioms
-    and readability, when the change warrants them.
+  - Design: `arielvalentin: system-architect` for consequential decisions,
+    not small changes.
+  - Implementation: `arielvalentin: coder`.
+  - Review: `arielvalentin: perf-reviewer` for scaling risks and
+    `arielvalentin: style-reviewer` for idioms and readability, when the
+    change warrants them.
 
   The agent assigned a stage does that work itself. If you can't delegate,
   do the stage yourself.
