@@ -11,12 +11,14 @@ Return results and failures to the calling agent in neutral language.
 The caller handles all user interaction, including questions and how to
 present the findings.
 
-When explaining a trigger, state its exact threshold and condition together
-before adding context.
+The fast path applies only to non-behavioral editorial changes or tiny changes
+of at most 10 changed lines across at most 2 files, subject to the
+disqualifiers below. When explaining any trigger, state its exact threshold and
+condition together before adding context.
 
 ## When to use
 
-Apply before specialist review dispatch, subject to Step 1's single-model
+Apply before specialist review dispatch, subject to Step 1's single-review
 exception.
 Do not use this skill for research fact-finding. Research uses one agent per
 source; identical queries must never be duplicated across models to manufacture
@@ -24,8 +26,9 @@ consensus.
 
 ## Step 1 — Classify the scope (always first)
 
-Only the calling agent selects and dispatches reviewers. Run required
-and requested reviews. Choose others when their expertise would help.
+For delegated reviews, the calling agent selects and dispatches reviewers.
+Run required and requested reviews. Choose others when their expertise would
+help. A reviewer invoked directly follows the direct-review rules below.
 
 Before loading review skills, the caller records `true` only for an explicit
 request for consensus, panels, or multiple independent reviewers; otherwise
@@ -36,10 +39,16 @@ boolean and preserve it unchanged. Missing or invalid values stop as
 safety waiver:
 
 - `true` requires the adaptive 2+1 panel for every scope. A `true` value
-  overrides any single-model designation and always selects the adaptive 2+1 panel.
+  overrides any single-review designation and always selects the adaptive 2+1
+  panel.
 - `false` permits the ordinary scope classification below: one reviewer for
   fast-path-exempt scopes, the adaptive panel for substantive changes.
-  Explicitly designated single-model roles are exempt from panel dispatch.
+  Roles explicitly designated for single-review handling by their caller
+  policy are exempt from panel dispatch.
+
+A direct invocation of a reviewer with `explicit_multi_review: true` must stop
+as `STOP_PANEL_REQUIRED` and direct the caller to dispatch this panel. It must
+not return a solo verdict.
 
 Classify the review scope **before** dispatching reviewers. Re-classify at the
 start of every review cycle; a fix that grows the scope also changes its class.
@@ -89,6 +98,9 @@ touches any of the following, however small the diff:
    when it changes one line, only changes Markdown, or meets the tiny-change
    limit. Only editorial changes that do not alter behavior remain eligible for
    the tiny-change exemption.
+8. A semantically subtle tiny change, such as a boundary condition, regex,
+   format string, or arithmetic or units change. This always takes the full
+   panel.
 
 This list is closed: a scope that touches none of these and meets the size
 threshold is fast-path exempt.
@@ -293,6 +305,12 @@ Preserve the verdict schema, findings, evidence and caveats.
 - Tiebreaker fails to return → proceed with the 2 initial responses under the
   "escalated with only 2 valid responses" rule above, and flag as
   reduced-confidence.
+- When `explicit_multi_review` is `true`, both initial responses and any
+  tiebreaker required by an escalation trigger are mandatory. If either
+  required wave cannot return valid responses after its retry, stop as
+  `STOP_PANEL_REQUIRED`; do not synthesize a verdict or report the gate as
+  passed. The partial-response rules above apply only when
+  `explicit_multi_review` is `false`.
 
 ## Backward compatibility
 

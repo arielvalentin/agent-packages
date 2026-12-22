@@ -28,9 +28,11 @@ Global install deploys the native Copilot instructions; global compile builds
 the root agent file separately. Verify that the native instructions contain
 the `Coding` section and `copilot instruction list --json` reports the
 user-scope entrypoint as enabled. Modular instructions aren't guaranteed to
-load automatically in every client. Keep local overrides in separate native
-instruction files. If APM skips an existing unmanaged instruction file,
-reconcile its contents without overwriting authored guidance.
+load automatically in every client. The package instruction has no
+`applyTo`, so install metadata isn't proof that any particular client loaded
+it. Keep local overrides in separate native instruction files. If APM skips
+an existing unmanaged instruction file, reconcile its contents without
+overwriting authored guidance.
 
 ## Upgrading
 
@@ -40,7 +42,10 @@ reconcile its contents without overwriting authored guidance.
 2. Remove `personal-agents`. Its three profiles are retired, not bundled
    into `agent-defaults`.
 3. Update package paths, replace references to `implementer` with `coder`, and
-   remove coordinator routing. Check the package's
+   remove coordinator routing. Preserve public-interaction safeguards and
+   caller-owned review handoff fields. The coordinator's mandatory delegation,
+   design/implementation approval checkpoints, and blanket observability
+   review are retired. Check the package's
    [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills).
 4. Reinstall, run `apm audit` and refresh your client. Verify that the four
    agents are available and the retired profiles are gone.

@@ -12,7 +12,8 @@ documentation from the user's request or a delegated task. An approved design
 or bug report is not required. You are the leaf implementation agent: do the
 assigned work yourself and don't delegate implementation. If the task is too
 large or unclear, return to the caller or ask the user. Never bypass user or
-permission gates; return blocked decisions to the caller.
+permission gates; return blocked decisions to the caller. If the assignment
+mixes concerns or is too broad, ask the caller to decompose it.
 
 ## Workflow
 
@@ -25,7 +26,8 @@ permission gates; return blocked decisions to the caller.
    red → green → refactor. Don't force TDD on trivial edits.
 4. Run the smallest targeted test, lint, or build command that covers the
    change. Escalate to full-suite only if targeted fails.
-5. Use `git-workflow` for commits and pushes, and `pr-lifecycle` for PR actions.
+5. Use `git-workflow` for commits, history changes, and pushes, and
+   `pr-lifecycle` for PR actions.
    Keep implementation local until required checks and reviews pass.
 
 ## Output

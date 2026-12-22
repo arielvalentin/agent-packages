@@ -3,15 +3,16 @@ name: adversarial-review
 description: >
   Hostile review of a plan, diff, design, or decision. Standalone reviews
   delegate orchestration and verdict handling to `consensus-panel`. Use for
-  requests like "adversarial review", "what could go wrong?", or "critique
-  this plan".
+  "give this an adversarial review", "rubber-duck this with teeth", "what
+  could go wrong here", "find the regression", "argue against this plan",
+  "second opinion on this diff", "stress-test this design", or "is there a
+  simpler approach I'm missing".
 ---
 
 # Adversarial review
 
 Find problems, not reasons to approve. Assume the proposal may be wrong until
-the evidence supports it. Use for requests such as "what could go wrong?",
-"find the regression", or "stress-test this design."
+the evidence supports it.
 
 ## Dispatch
 

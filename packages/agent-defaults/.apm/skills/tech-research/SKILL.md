@@ -36,14 +36,21 @@ rate-limit bucket, not the client used.
 - Prefer primary sources. Cite the source URL, repository path, or query ID and
   state the fact it supports. Include versions or retrieval dates for
   time-sensitive evidence.
+- Label claims based only on secondary sources and separate verified facts
+  from inference.
 - State uncertainty, conflicting evidence, access failures, and source limits.
+- Bound each researcher's prompt to one backend and its questions. Prefer one
+  well-scoped request; don't repeat queries or hide stale sources. State when
+  freshness is not applicable. Don't make speculative searches without a
+  stated question.
 
 ## Synthesize and return
 
-The caller deduplicates results, separates facts from inference, reconciles
-conflicts by authority and freshness, and recommends only when evidence supports
-it. Report the question, sources, findings, limitations, and any supported
-recommendation without forcing headings.
+The caller deduplicates results, reconciles conflicts by authority and
+freshness, and recommends only when evidence supports it. Identify unanswered
+questions without speculative extra searches. Report
+the question, sources, findings, limitations, and any supported recommendation
+without forcing headings.
 
 Return short answers inline. Return design input or research results to the
 caller. Save large or reusable findings at the requested path or in a

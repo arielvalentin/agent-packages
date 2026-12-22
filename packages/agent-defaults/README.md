@@ -66,15 +66,24 @@ routing. Each skill owns its own policy; the main owners are:
 | Fixing review feedback through completion or blockage | `review-fix-loop` |
 | Writing voice, loaded by `acting-on-behalf` | `writing-voice` |
 
+Approval to post does not authorize code changes or thread resolution; those
+actions follow `pr-lifecycle`.
+
 ## Deprecated skills
 
 - `handoff-envelope`: pass goals, constraints, and artifacts in the native task
-  prompt and return results directly. The old schema is documented as history.
-- `stage-pr`: preview automation is no longer bundled. Do not run
-  PR-controlled code on the host; report staging unavailable when no authorized
-  preview route exists.
+  prompt and return results directly. Delegated reviews still require the
+  caller's `explicit_multi_review` JSON boolean; see `consensus-panel`.
+- `stage-pr`: [historical guidance](../../docs/deprecated/stage-pr.md) is no
+  longer distributed. Remove calls to the skill from your instructions;
+  upgrading does not remove a separately installed copy. Do not run
+  PR-controlled code on the host; report staging unavailable without an
+  authorized preview route.
 - `pr-feedback-review`: use
-  [`pr-lifecycle`'s feedback handling](.apm/skills/pr-lifecycle/SKILL.md#handle-feedback).
+  [`pr-lifecycle`'s feedback handling](.apm/skills/pr-lifecycle/SKILL.md#handle-feedback)
+  for feedback without CI monitoring or merging. On a closed or merged PR,
+  limit work to requested assessments and authorized replies; put follow-up
+  work in a separate issue or PR.
 
 See the [consumption guide](../../docs/consumption.md) when upgrading older
 packages. The coordinator package is retired; its historical tags remain

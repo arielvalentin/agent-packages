@@ -1,12 +1,14 @@
 # Datadog URL map
 
-Use the parent skill's MCP-first and rate-limit-only fallback rules. Match
-Datadog hosts, preserve the configured organization and site, and clarify an
-ambiguous bare ID. Extract dashboard IDs without optional title slugs.
+Apply the parent skill's hostname, configured-site, write, and fallback rules.
+Preserve the configured organization and site when rewriting routes. Entries
+are examples, not ready-to-run commands; replace placeholders with literal
+values and verify syntax. Clarify ambiguous bare IDs. Extract dashboard IDs
+without optional title slugs.
 
 | Path or request | Datadog MCP | `pup` after eligible rate limit |
 | --- | --- | --- |
-| `/notebook/<id>` | `get_datadog_notebook`; `search_datadog_notebooks` to find IDs | `pup notebooks get <id>` |
+| `/notebook/<id>` | `get_datadog_notebook_v2`; `search_datadog_notebooks` to find IDs | `pup notebooks get <id>` |
 | `/dashboard/<id>/<optional-title>` | `get_datadog_dashboard`; `search_datadog_dashboards` to find IDs | `pup dashboards get <id>` |
 | `/monitors/<id>` or `/monitors/manage` | `search_datadog_monitors` | `pup monitors get <id>` or `pup monitors list` |
 | `/logs?query=...` | `search_datadog_logs`; `analyze_datadog_logs` for aggregations | `pup logs search --query <query> --from <start> --to <end>` |
