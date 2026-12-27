@@ -87,6 +87,19 @@ merge authorization, and confirmation of merge completion follow
 
 ## Deprecated skills
 
+Renamed or merged:
+
+- `git-publishing-safety` is now [`git-workflow`](.apm/skills/git-workflow/SKILL.md).
+- `human-interaction-safeguard` is now part of
+  [`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md#interacting-with-people).
+- `pr-review-protocol` is now [`pr-review`](.apm/skills/pr-review/SKILL.md).
+- The `repository-work` and `skill-gates` instructions are now the
+  [`Coding`](.apm/instructions/coding.instructions.md) instruction.
+
+Retired:
+
+- `repository-access`: follow each repository's own guidance. Keep private
+  access notes in your own instructions, not in this package.
 - `handoff-envelope`: pass goals, constraints, and artifacts in the native task
   prompt and return results directly. Delegated reviews require the caller's
   `explicit_multi_review` JSON boolean. See `consensus-panel`.

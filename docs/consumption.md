@@ -46,7 +46,9 @@ migration, not a successful install.
    remove coordinator routing. Preserve public-interaction safeguards and
    caller-owned review handoff fields. The coordinator's mandatory delegation,
    design/implementation approval checkpoints, and blanket observability
-   review are retired. Check the package's
-   [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills).
+   review are retired. Replace renamed or retired skills and instructions
+   using the package's
+   [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills)
+   list.
 4. Reinstall, run `apm audit` and refresh your client. Verify that the four
    agents are available and the retired profiles are gone.
