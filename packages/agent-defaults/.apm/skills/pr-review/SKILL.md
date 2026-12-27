@@ -45,7 +45,8 @@ When the user asks you to review a PR, you may approve it on their behalf if
 you are an eligible reviewer and it is eligible to merge:
 
 - It passes the CI gate and revision recheck above.
-- The completed review reports no blocker or major findings.
+- The completed review's aggregate verdict is `correct: yes`, and it reports
+  no blocker or major findings.
 - The PR is not a draft, has no merge conflicts, and has no unresolved
   change requests or blocking threads.
 - Every other branch-protection and ruleset requirement is verified as met,
