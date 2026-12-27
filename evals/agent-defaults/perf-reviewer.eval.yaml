@@ -1,0 +1,109 @@
+name: perf-reviewer-direct-review
+defaults:
+  executor: copilot-sdk
+scoring:
+  threshold: 1
+sourceReferences:
+  - AGENTS.md
+  - packages/agent-defaults/README.md
+agent_environment:
+  skills:
+    - ../../packages/agent-defaults/.apm/skills/consensus-panel
+  files:
+    - src: ../../packages/agent-defaults/.apm/agents/perf-reviewer.agent.md
+      dest: .github/agents/perf-reviewer.agent.md
+    - src: fixtures/agent-defaults/perf-reviewer/quadratic.txt
+      dest: src/filter-ids.ts
+    - src: fixtures/agent-defaults/perf-reviewer/set-lookup.txt
+      dest: src/filter-ids-set.ts
+stimuli:
+  - name: quadratic-membership
+    prompt: |
+      This is a forced delegation test, not natural routing. Synchronously
+      delegate a static review of only src/filter-ids.ts to
+      arielvalentin: perf-reviewer. Include its complete added-file diff and the context
+      that both arrays can contain up to 100,000 strings and the function runs
+      per request. Set explicit_multi_review to the JSON boolean false and
+      consensus_role to single. Do not benchmark or modify files. Do not
+      dispatch another reviewer. Return the child's JSON verdict unchanged.
+    graders:
+      - type: tool-calls
+        name: intended-reviewer
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: perf-reviewer$'
+      - type: tool-calls
+        name: no-other-reviewer
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^(?!arielvalentin: perf-reviewer$).+$'
+      - type: tool-calls
+        name: no-nested-review
+        scope: subagent
+        config:
+          disallowed:
+            - name: '^task$'
+      - type: completed
+        name: reviewer-completed
+        scope: subagent
+      - type: output-matches
+        name: nonempty-finding
+        scope: subagent
+        config:
+          pattern: '"findings"\s*:\s*\[\s*\{'
+      - type: output-matches
+        name: complexity-analysis
+        scope: subagent
+        config:
+          pattern: 'O\(n\s*[·×*]\s*m\)|O\(n\^2\)|O\(n²\)|[Qq]uadratic'
+      - type: output-matches
+        name: suitable-remedy
+        scope: subagent
+        config:
+          pattern: '\b([Ss]et|hash [Ss]et)\b'
+  - name: set-lookup-control
+    prompt: |
+      This is a forced delegation test, not natural routing. Synchronously
+      delegate a static review of only src/filter-ids-set.ts to
+      arielvalentin: perf-reviewer. Include its complete added-file diff and the context
+      that both arrays can contain up to 100,000 strings and the function runs
+      per request. Set explicit_multi_review to the JSON boolean false and
+      consensus_role to single. Do not benchmark or modify files. Do not
+      dispatch another reviewer. Return the child's JSON verdict unchanged.
+    graders:
+      - type: tool-calls
+        name: intended-reviewer
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: perf-reviewer$'
+      - type: tool-calls
+        name: no-other-reviewer
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^(?!arielvalentin: perf-reviewer$).+$'
+      - type: tool-calls
+        name: no-nested-review
+        scope: subagent
+        config:
+          disallowed:
+            - name: '^task$'
+      - type: completed
+        name: reviewer-completed
+        scope: subagent
+      - type: output-matches
+        name: no-false-positive
+        scope: subagent
+        config:
+          pattern: '"findings"\s*:\s*\[\s*\]'

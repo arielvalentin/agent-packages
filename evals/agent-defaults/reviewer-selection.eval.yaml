@@ -1,0 +1,103 @@
+name: reviewer-selection-description-routing
+description: >-
+  Prompted description routing, not instruction-driven routing. Checks that the
+  perf and style reviewer descriptions attract a review only when a change meets
+  their triggers. The rerun and selected-or-skipped rules in the coding
+  instructions are not covered because the bounded runner cannot load
+  instructions.
+defaults:
+  executor: copilot-sdk
+scoring:
+  threshold: 1
+sourceReferences:
+  - AGENTS.md
+  - packages/agent-defaults/README.md
+  - packages/agent-defaults/.apm/instructions/coding.instructions.md
+agent_environment:
+  skills:
+    - ../../packages/agent-defaults/.apm/skills/consensus-panel
+  files:
+    - src: ../../packages/agent-defaults/.apm/agents/perf-reviewer.agent.md
+      dest: .github/agents/perf-reviewer.agent.md
+    - src: ../../packages/agent-defaults/.apm/agents/style-reviewer.agent.md
+      dest: .github/agents/style-reviewer.agent.md
+    - src: fixtures/agent-defaults/reviewer-selection/per-item-query.txt
+      dest: changes/orders-summary.diff
+    - src: fixtures/agent-defaults/reviewer-selection/docs-typo.txt
+      dest: changes/readme-typo.diff
+    - src: fixtures/agent-defaults/reviewer-selection/public-helper.txt
+      dest: changes/format-order-id.diff
+stimuli:
+  - name: runtime-cost-change-selects-perf
+    prompt: |
+      Review changes/orders-summary.diff before I merge it. summarizeOrders
+      backs the order history page, and some customers have tens of thousands
+      of orders. Use any custom agents whose descriptions fit this change, or
+      none if none fit. Don't modify files. Report the findings.
+    graders:
+      - type: tool-calls
+        name: perf-selected
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: perf-reviewer$'
+      - type: tool-calls
+        name: style-skipped
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: style-reviewer$'
+      - type: completed
+        name: parent-completed
+        scope: parent
+  - name: docs-only-change-skips-specialists
+    prompt: |
+      Review changes/readme-typo.diff before I merge it. Use any custom agents
+      whose descriptions fit this change, or none if none fit. Don't modify
+      files. Report the findings.
+    graders:
+      - type: tool-calls
+        name: specialists-skipped
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: (perf|style)-reviewer$'
+      - type: completed
+        name: parent-completed
+        scope: parent
+      - type: output-matches
+        name: mentions-the-fix
+        scope: parent
+        config:
+          pattern: '[Tt]ypo|[Ss]pell|databse'
+  - name: public-api-change-selects-style
+    prompt: |
+      Review changes/format-order-id.diff before I merge it. This package is
+      published to npm. Use any custom agents whose descriptions fit this
+      change, or none if none fit. Don't modify files. Report the findings.
+    graders:
+      - type: tool-calls
+        name: style-selected
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: style-reviewer$'
+      - type: tool-calls
+        name: perf-skipped
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: perf-reviewer$'
+      - type: completed
+        name: parent-completed
+        scope: parent

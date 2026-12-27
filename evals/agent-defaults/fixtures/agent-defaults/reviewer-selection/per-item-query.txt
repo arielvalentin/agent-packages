@@ -1,0 +1,23 @@
+diff --git a/src/orders/summary.ts b/src/orders/summary.ts
+index 3f1c2a4..8b7e9d0 100644
+--- a/src/orders/summary.ts
++++ b/src/orders/summary.ts
+@@ -6,10 +6,13 @@ export interface OrderSummary {
+ }
+ 
+ export async function summarizeOrders(db: Db, customerId: string): Promise<OrderSummary[]> {
+-  const rows = await db.query(
+-    "SELECT o.id, o.total, c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.customer_id = $1",
+-    [customerId],
+-  );
+-  return rows.map((row) => ({ id: row.id, total: row.total, customerName: row.name }));
++  const orders = await db.query("SELECT id, total, customer_id FROM orders WHERE customer_id = $1", [
++    customerId,
++  ]);
++  const summaries: OrderSummary[] = [];
++  for (const order of orders) {
++    const [customer] = await db.query("SELECT name FROM customers WHERE id = $1", [order.customer_id]);
++    summaries.push({ id: order.id, total: order.total, customerName: customer.name });
++  }
++  return summaries;
+ }
