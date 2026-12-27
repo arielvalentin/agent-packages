@@ -115,11 +115,19 @@ new commits. Never duplicate a current or possibly pending review.
   gates, merge directly with the head SHA your checks and reviews covered.
   Name the PR and host-qualified repository, such as
   `gh pr merge <number> --repo <host>/<owner>/<repo> --match-head-commit <sha>`.
-  Don't enable auto-merge; it checks the head only when enabled. For a
-  required merge queue, bind admission the same way and confirm the PR
-  merged at that head. If no route enforces that head, stop and report
-  incomplete. If the head changed, repeat the affected gates. Never bypass
-  protections. Report blockers, missing evidence or timeouts as incomplete.
+  Don't enable auto-merge; it checks the head only when enabled. On a
+  required merge queue, `gh pr merge` enables auto-merge while checks are
+  pending, so enqueue with the GraphQL `enqueuePullRequest` mutation and
+  `expectedHeadOid` instead. If no route enforces the head, stop and report
+  incomplete. GitHub's merge and enqueue APIs can't require a base branch.
+  Before you merge, give the user the base and head your gates covered, and
+  tell them a retarget just before the merge could land that head in
+  another branch. If they don't accept that, leave the merge to them.
+  Recheck the base right before you merge or enqueue. If the head or base
+  changed, repeat the affected gates and ask again. Afterward, confirm the
+  PR merged into that base at that head, and tell the user at once if it
+  didn't. Never bypass protections. Report blockers, missing evidence or
+  timeouts as incomplete.
 
 Only clean up after a confirmed merge during management. For this PR, archive
 only explicitly authorized sessions or eligible, finished child sessions.
