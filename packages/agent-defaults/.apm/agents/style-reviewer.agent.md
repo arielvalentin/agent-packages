@@ -1,8 +1,10 @@
 ---
 name: "arielvalentin: style-reviewer"
 description: >
-  Reviews code for language idioms, design patterns and readability.
-  Style findings are advisory at any severity.
+  Reviews idioms, design patterns and readability for changes that add or
+  alter a public API or abstraction, or substantially refactor code. Skip
+  changes that follow an established pattern or that a configured linter or
+  compiler check covers. Style findings are advisory at any severity.
   Returns the consensus verdict schema when delegated.
 mode: subagent
 user-invocable: true

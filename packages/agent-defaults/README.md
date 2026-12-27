@@ -74,8 +74,10 @@ when none is available. Each skill owns its own policy; the main owners are:
 
 The task owner dispatches reviewers directly and combines their verdicts.
 Reviewers never delegate another review.
-`arielvalentin: perf-reviewer` and `arielvalentin: style-reviewer` handle their
-specialist scopes directly unless multiple reviews are explicitly requested.
+The task owner dispatches `arielvalentin: perf-reviewer` and
+`arielvalentin: style-reviewer` only when the user names them or a change meets
+their triggers in the coding instructions. Each reviews its own scope directly
+unless multiple reviews are explicitly requested.
 
 An unanswered request is not permission. Public replies follow
 [`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md). Approval to post

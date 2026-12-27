@@ -23,10 +23,26 @@ description: Follow repository guidance, report honestly, delegate task stages, 
   for revision and review the updated proposal before accepting it.
   Reviewers never delegate reviews. If a required review cannot run, report
   it as blocked rather than substituting self-review.
-- Only two specialists qualify for a single review outside the fast path:
-  `arielvalentin: perf-reviewer` for static scaling risks and
-  `arielvalentin: style-reviewer` for idioms and readability. Dispatch each
-  directly for its own scope unless multiple reviews are explicitly requested.
+- `arielvalentin: perf-reviewer` and `arielvalentin: style-reviewer` are
+  optional additions to the primary review. Dispatch one only when the user
+  names it or the change meets its trigger:
+  - Perf: the change alters runtime cost as data or load grows, such as
+    queries, aggregation, loops over growing collections, caching, batching,
+    memory retention, locks, concurrency or capacity limits.
+  - Style: the change adds or alters a public API contract, as
+    `consensus-panel` defines it, or an abstraction, or is a substantial
+    refactor. Skip it when the change follows an established pattern or a
+    configured linter or compiler check covers the concern.
+- Run a selected specialist in parallel with any required primary review on
+  the same immutable diff. A specialist requested on its own reviews alone.
+- Before a rerun, compare the revision with the specialist's last reviewed
+  diff. Rerun it when that change touches anything its trigger covers, or,
+  for perf, when it attempts to fix perf's own blocker or major finding.
+  Otherwise reuse its earlier result. Style findings are advisory, so don't
+  rerun style just to check their fixes. Note each specialist as selected,
+  reused or skipped, with a one-line reason, in the review results.
+- These two are the only specialists that review alone outside the fast path,
+  each within its own remit, unless multiple reviews are explicitly requested.
   Neither replaces a required correctness or security review.
 - Keep dependencies acyclic. Agents use skills. Skills may compose other
   skills but do not select or dispatch agents.

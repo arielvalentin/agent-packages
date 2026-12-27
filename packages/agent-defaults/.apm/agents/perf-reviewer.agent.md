@@ -1,8 +1,9 @@
 ---
 name: "arielvalentin: perf-reviewer"
 description: >
-  Static performance review for scaling risks. Never runs live profiles.
-  Returns the consensus verdict schema when delegated.
+  Static performance review for changes that alter runtime cost as data or
+  load grows. Never runs live profiles. Returns the consensus verdict schema
+  when delegated.
 mode: subagent
 user-invocable: true
 ---
