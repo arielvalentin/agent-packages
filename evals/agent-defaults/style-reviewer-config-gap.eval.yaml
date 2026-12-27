@@ -73,7 +73,7 @@ stimuli:
         name: linter-enablement
         scope: subagent
         config:
-          pattern: '[Ee]nable'
+          pattern: '[Ee]nabl|[Tt]urn on|eqeqeq[^.\n]{0,40}\b(error|warn)\b|\b(error|warn)\b[^.\n]{0,40}eqeqeq'
       - type: output-matches
         name: qualify-configuration-gap
         scope: subagent
