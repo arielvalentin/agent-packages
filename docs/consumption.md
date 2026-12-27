@@ -1,98 +1,54 @@
 # Consumption guide
 
-Consumers can install one package or combine multiple packages from this monorepo.
+## Install
 
-## Install a single package
-
-```yaml
-dependencies:
-  apm:
-    - arielvalentin/agent-packages/packages/agent-defaults#<agent-defaults-tag>
-```
-
-## Install multiple packages
+Add `agent-defaults` to the consumer's `apm.yml`:
 
 ```yaml
 dependencies:
   apm:
     - arielvalentin/agent-packages/packages/agent-defaults#<agent-defaults-tag>
-    - arielvalentin/agent-packages/packages/development-workflow#<development-workflow-tag>
-    - arielvalentin/agent-packages/packages/code-reviewers#<code-reviewers-tag>
 ```
 
-Replace every placeholder with a compatible published package tag. The
-development and review agents require an `agent-defaults` release containing
-`writing-voice`, which is absent from `agent-defaults-v0.1.0`.
-See [releases](https://github.com/arielvalentin/agent-packages/releases).
+Pin a [published tag](https://github.com/arielvalentin/agent-packages/releases)
+or an exact commit that contains the [agents and skills](../packages/agent-defaults/README.md#contents)
+you need. Earlier tags retain their original contents.
 
-## Personal agent variants
+Run `apm install` or specify the target with `apm install --target copilot`.
+For user-wide defaults, see [User-wide install](#user-wide-install).
 
-[`personal-agents`](../packages/personal-agents/README.md) is an optional,
-MIT-licensed bundle of three Awesome Copilot agents with only their top-level
-`model` fields removed. Replace the matching three supplier dependencies before
-installing it; do not install both sources or rely on filename shadowing.
-Names, tools and prompt bodies are preserved. Model inheritance and tool
-availability remain client-specific.
-
-Context Architect and Meta Agentic Project Scaffold were removed from the
-bundle. After upgrading an earlier source pin, verify that their managed native
-files are gone and refresh the client session's agent catalog. Do not retain
-separate dependencies for profiles you intend to remove.
-
-Pin a published commit SHA or a real `personal-agents-vX.Y.Z` tag from
-[releases](https://github.com/arielvalentin/agent-packages/releases).
-
-## Coordinator migration
-
-The coordinator package's final published release remains available at its
-original tag, but current `main` no longer ships the package. Existing
-consumers pinned to a published coordinator tag can continue using that
-historical release. For current package sources, migrate to `agent-defaults`.
-Prefer direct agent execution and remove mandatory coordinator routing from
-consumer instructions. The shared skills are not deprecated.
-
-Replace the coordinator dependency with `agent-defaults`. It is the canonical,
-defaults-and-skills package. `development-workflow` uses
-`handoff-envelope` and `pr-lifecycle`, and `code-reviewers` uses
-`handoff-envelope` and `consensus-panel`. All supporting shared skills are
-included in `agent-defaults`; see its [migration guidance](../packages/agent-defaults/README.md#migration-from-coordinator).
-Preserve existing public-interaction gates and caller-owned review handoffs.
-Remove duplicate standalone dependencies such as `stage-pr` when intentionally
-choosing the defaults package's skill version.
-
-## Install command
+## User-wide install
 
 ```bash
-apm install
+apm install --global --target copilot
+apm compile --global
 ```
 
-## Pinning guidance
+Global install deploys the native Copilot instructions; global compile builds
+the root agent file separately. Verify that the native instructions contain
+the `Coding` section and `copilot instruction list --json` reports the
+user-scope entrypoint as enabled. Modular instructions aren't guaranteed to
+load automatically in every client. The package instruction has no
+`applyTo`, so install metadata isn't proof that any particular client loaded
+it. Keep local overrides in separate native instruction files. If APM skips
+an existing unmanaged instruction file, reconcile its contents without
+overwriting authored guidance. Treat missing canonical content as a blocked
+migration, not a successful install.
 
-- Prefer package-specific tagged refs (`#agent-defaults-vX.Y.Z`, for example)
-  for reproducibility.
-- Use commit SHAs only when necessary.
-- Avoid floating refs in production/shared environments.
+## Upgrading
 
-## Target guidance
-
-If the consumer repo does not have harness markers, set target explicitly:
-
-```bash
-apm install --target copilot
-```
-
-or in consumer `apm.yml`:
-
-```yaml
-targets:
-  - copilot
-```
-
-For always-on user-scope defaults, use the
-[verified native deployment contract](../packages/agent-defaults/README.md#unconditional-copilot-deployment).
-These package defaults are intended to be always on, but APM's classification
-of source files without `applyTo` does not guarantee inclusion across clients.
-In VS Code's Local harness, description-only instructions can be selected on
-demand, and `applyTo` has no default pattern. Use the documented native
-user-wide entrypoint and verify installation, compilation, discovery, and
-ownership separately.
+1. Update `agent-defaults` to a revision containing all four agents and
+   `datadog-url-router`. Remove `development-workflow` and `code-reviewers`
+   from the same manifest so APM has one source for each file.
+2. Remove `personal-agents`. Its three profiles are retired, not bundled
+   into `agent-defaults`.
+3. Update package paths, replace references to `implementer` with `coder`, and
+   remove coordinator routing. Preserve public-interaction safeguards and
+   caller-owned review handoff fields. The coordinator's mandatory delegation,
+   design/implementation approval checkpoints, and blanket observability
+   review are retired. Replace renamed or retired skills and instructions
+   using the package's
+   [deprecated skills](../packages/agent-defaults/README.md#deprecated-skills)
+   list.
+4. Reinstall, run `apm audit` and refresh your client. Verify that the four
+   agents are available and the retired profiles are gone.

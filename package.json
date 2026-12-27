@@ -1,12 +1,7 @@
 {
   "name": "agent-packages",
   "private": true,
-  "scripts": {
-    "test": "npm run test:dependencies",
-    "test:dependencies": "node --test script/check-npm-dependencies.test.js script/dispatch-dependabot-baseline.test.js script/validate-native-evals.test.js script/vally-output.test.js script/native-eval-graders.test.js"
-  },
   "devDependencies": {
-    "@microsoft/vally-cli": "0.22.0",
     "js-yaml": "^5.5.1"
   },
   "engines": {
@@ -18,9 +13,5 @@
       "version": "11.20.0",
       "onFail": "error"
     }
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "fsevents": false
   }
 }

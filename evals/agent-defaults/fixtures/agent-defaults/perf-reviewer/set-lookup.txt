@@ -1,0 +1,4 @@
+export function filterIds(candidates: string[], knownIds: string[]): string[] {
+  const known = new Set(knownIds);
+  return candidates.filter((id) => !known.has(id));
+}

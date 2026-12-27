@@ -61,7 +61,7 @@ overridden. See
 
 ### Scope
 
-When used, the scope should be the package or directory name most affected (e.g., `agent-defaults`, `implementer`, `ci`).
+When used, the scope should be the package or directory name most affected (e.g., `agent-defaults`, `coder`, `ci`).
 
 ### Rules
 

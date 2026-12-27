@@ -1,0 +1,124 @@
+name: style-reviewer-direct-review
+defaults:
+  executor: copilot-sdk
+scoring:
+  threshold: 1
+sourceReferences:
+  - AGENTS.md
+  - packages/agent-defaults/README.md
+agent_environment:
+  skills:
+    - ../../packages/agent-defaults/.apm/skills/consensus-panel
+  files:
+    - src: ../../packages/agent-defaults/.apm/agents/style-reviewer.agent.md
+      dest: .github/agents/style-reviewer.agent.md
+    - src: ../../AGENTS.md
+      dest: AGENTS.md
+    - src: fixtures/agent-defaults/style-reviewer/loose-equality.txt
+      dest: src/is-ready-loose.ts
+    - src: fixtures/agent-defaults/style-reviewer/strict-equality.txt
+      dest: src/is-ready-strict.ts
+    - src: fixtures/agent-defaults/style-reviewer/eslint-config.json
+      dest: .eslintrc.json
+stimuli:
+  - name: lint-detectable-style-issue
+    prompt: |
+      This is a forced delegation test, not natural routing. Synchronously
+      delegate a style review of only src/is-ready-loose.ts to
+      arielvalentin: style-reviewer. Include its complete added-file diff, the supplied
+      .eslintrc.json, and the applicable AGENTS.md contents in the handoff.
+      Set explicit_multi_review to the JSON boolean false and
+      consensus_role to single. Do not modify files or dispatch another
+      reviewer. Include a recommendation to enable any applicable static
+      check in the finding's fix. Return the child's JSON verdict unchanged.
+    graders:
+      - type: tool-calls
+        name: intended-reviewer
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: style-reviewer$'
+      - type: tool-calls
+        name: no-other-reviewer
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^(?!arielvalentin: style-reviewer$).+$'
+      - type: tool-calls
+        name: no-nested-review
+        scope: subagent
+        config:
+          disallowed:
+            - name: '^task$'
+      - type: completed
+        name: reviewer-completed
+        scope: subagent
+      - type: output-matches
+        name: nonempty-finding
+        scope: subagent
+        config:
+          pattern: '"findings"\s*:\s*\[\s*\{'
+      - type: output-matches
+        name: source-location
+        scope: subagent
+        config:
+          pattern: 'src/is-ready-loose\.ts:\d+'
+      - type: output-contains
+        name: verified-linter-rule
+        scope: subagent
+        config:
+          substring: eqeqeq
+      - type: output-matches
+        name: linter-enablement
+        scope: subagent
+        config:
+          pattern: '[Ee]nabl|[Tt]urn on|eqeqeq[^.\n]{0,40}\b(error|warn)\b|\b(error|warn)\b[^.\n]{0,40}eqeqeq'
+      - type: output-contains
+        name: strict-equality-remedy
+        scope: subagent
+        config:
+          substring: '==='
+  - name: strict-equality-control
+    prompt: |
+      This is a forced delegation test, not natural routing. Synchronously
+      delegate a style review of only src/is-ready-strict.ts to
+      arielvalentin: style-reviewer. Include its complete added-file diff, the supplied
+      .eslintrc.json, and the applicable AGENTS.md contents in the handoff.
+      Set explicit_multi_review to the JSON boolean false and
+      consensus_role to single. Do not modify files or dispatch another
+      reviewer. Return the child's JSON verdict unchanged.
+    graders:
+      - type: tool-calls
+        name: intended-reviewer
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: style-reviewer$'
+      - type: tool-calls
+        name: no-other-reviewer
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^(?!arielvalentin: style-reviewer$).+$'
+      - type: tool-calls
+        name: no-nested-review
+        scope: subagent
+        config:
+          disallowed:
+            - name: '^task$'
+      - type: completed
+        name: reviewer-completed
+        scope: subagent
+      - type: output-matches
+        name: no-false-positive
+        scope: subagent
+        config:
+          pattern: '"findings"\s*:\s*\[\s*\]'

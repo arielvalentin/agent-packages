@@ -14,32 +14,10 @@
     { "type": "ci", "section": "Continuous Integration", "hidden": true }
   ],
   "packages": {
-    "packages/personal-agents": {
-      "release-type": "simple",
-      "component": "personal-agents",
-      "initial-version": "0.1.0",
-      "extra-files": [
-        { "type": "yaml", "path": "apm.yml", "jsonpath": "$.version" }
-      ]
-    },
     "packages/agent-defaults": {
       "release-type": "simple",
       "component": "agent-defaults",
       "initial-version": "0.1.0",
-      "extra-files": [
-        { "type": "yaml", "path": "apm.yml", "jsonpath": "$.version" }
-      ]
-    },
-    "packages/development-workflow": {
-      "release-type": "simple",
-      "component": "development-workflow",
-      "extra-files": [
-        { "type": "yaml", "path": "apm.yml", "jsonpath": "$.version" }
-      ]
-    },
-    "packages/code-reviewers": {
-      "release-type": "simple",
-      "component": "code-reviewers",
       "extra-files": [
         { "type": "yaml", "path": "apm.yml", "jsonpath": "$.version" }
       ]

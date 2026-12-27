@@ -28,9 +28,6 @@ jobs:
           node-version: ">=22.22.0 <23"
           package-manager-cache: false
 
-      - name: Test PR title validator
-        run: node --test script/validate-pr-title.test.js
-
       - name: Validate PR title
         if: github.event_name == 'pull_request'
         env:
@@ -49,13 +46,8 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Check dependency override compatibility
-        run: npm run test:dependencies
-
       - name: Strict frontmatter validation
-        run: |
-          node --test script/validate-frontmatter.test.js
-          node script/validate-frontmatter.js
+        run: node script/validate-frontmatter.js
 
       - name: Install APM v0.35.0
         env:
@@ -89,20 +81,6 @@ jobs:
         run: |
           chmod +x script/check-cross-references.sh
           ./script/check-cross-references.sh
-
-      - name: Consensus panel contract checks
-        run: |
-          chmod +x script/check-consensus-contract.sh
-          ./script/check-consensus-contract.sh
-
-      - name: Agent defaults and release compatibility checks
-        run: bash script/check-agent-defaults.sh
-
-      - name: Personal agent provenance and model inheritance checks
-        run: bash script/check-personal-agents.sh
-
-      - name: Documentation claim checks
-        run: python3 script/check-doc-claims.py
 
   release-please-config:
     name: Validate release-please config

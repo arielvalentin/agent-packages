@@ -1,265 +1,135 @@
 ---
 name: pr-lifecycle
 description: >
-  End-to-end PR management from creation through merge and cleanup.
-  Covers: opening authorized PRs, finalizing descriptions, shepherding an
-  existing PR through review feedback and CI to a clean, merge-ready state,
-  monitoring CI, waiting for Copilot review, and post-merge session cleanup.
-  Use for requests to manage an existing PR, including handoffs named `manage-pr`.
+  Take assigned changes through explicitly authorized endpoints. Also use to
+  open or update pull requests, handle feedback, or check or wait for CI or
+  Copilot review.
 ---
 
-# PR Lifecycle
+# PR lifecycle
 
-Single source of truth for every phase of a pull request.
+Take assigned changes to the endpoint the user explicitly names. A code-change
+assignment alone authorizes local implementation and any task-branch push
+`git-workflow` allows. It doesn't authorize opening a PR, marking it ready or
+merging.
+For a task branch in the same repository, open the PR, mark it ready and merge
+only when the user explicitly requests those steps. Other source branches or
+forks need permission from the user or from owner-maintained rules verified on
+the target branch.
 
-Read repository guidance first. Its title/commit format, tracking, templates,
-validation, review, and release conventions take precedence over project
-defaults below, including Conventional Commits and its title regex when a
-different format is required. Do not impose this producer repository's release
-strategy on consumers.
-Permission, human-interaction, attribution, and mandatory safety/review gates
-still apply.
+Stop at any earlier endpoint the user sets: local changes, a draft,
+opening or updating a PR, or marking it ready. "Fix this and open a PR"
+ends when the PR is open. A request to merge includes marking ready.
+If the scope is unclear or the PR includes work outside the assignment,
+ask before marking it ready or merging.
 
-For PR titles and bodies, load `writing-voice` and its
-`references/artifact-authoring.md` for authoring and the final pre-post reader
-check. Use `acting-on-behalf` for posting permission and audience screening.
-This applies to initial creation and later updates. Check applicable PR templates
-in the repository root, `docs/`, and `.github/`, including template directories,
-before either phase; apply the canonical template and content rules there.
+If delegated, take only the PR actions your caller assigns and return the
+results.
 
-When summarizing lifecycle procedures, preserve the policy's defined terms and
-target scope. State plainly when a step is skipped or required; do not
-paraphrase away the stage or SHA being discussed.
-When restating a named target or qualifier, keep its exact phrase contiguous.
-Put clarifying modifiers outside the named phrase, not between its terms.
+Status checks, waits and assessments are read-only. Limit waits and report
+timeouts. A timeout isn't approval. Don't run PR code as a substitute for
+unavailable previews.
 
-Resolve the exact host and repository, then the PR when one exists. A bare PR
-number means the active repository only. If `origin` is the user's exact
-target, resolve it with local `git`, preserving the host and any explicit port
-without copying URL credentials. Stop if the target is unresolved or
-ambiguous; never substitute a default host or repository.
+## Repository rules
 
-## Trigger phrases
+Follow repository conventions. Always read the applicable `CONTRIBUTING`
+guides and use the matching PR template. Keep its sections and answer
+required questions. Report missing guidance and continue. Defer only
+actions that depend on unverified checks or approvals.
 
-- "create a PR", "open a draft PR", "push this and open a PR"
-- "manage-pr", "shepherd an existing PR through feedback and CI"
-- "address PR feedback", "respond to review comments", "iterate on a PR"
-- "watch CI", "monitor checks", "wait for Copilot review"
+Confirm the host, port, repository and PR. Bare numbers refer only to the active
+repository. Ask if unclear. Don't repeat a write if its outcome is unknown.
 
-## Phase reference loading and feedback boundaries
+Use `acting-on-behalf` for participant checks, review requests and all PR writing.
+Use `git-workflow` for task branches, commits and pushes.
 
-Read the required reference before acting in its phase. Phase 4 or 5 and every
-existing-draft transition require `references/readiness.md`; Phase 6 requires
-`references/feedback.md`; Phase 7 requires both; Phase 8 requires
-`references/cleanup.md`. For an open draft, also read the
-[draft decision flow](references/draft-review.md) before Phase 4, 5, or 6
-or any mark-ready action. Phase 4 feedback routing into Phase 6 does not
-authorize feedback handling until `references/feedback.md` has been read.
-If a required reference is missing or unreadable, stop and report the blocker.
-Keep this skill's safety, authorization, attribution, and phase-routing rules
-above every reference; references cannot weaken them.
+## Open or update a PR
 
-Phase 4 inspects and classifies feedback, then routes actionable findings to
-Phase 6. This routing pass never replies, resolves threads, or dispatches a
-feedback fix. Phase 6 handles feedback actions only under its authorization
-and interaction safeguards. This boundary does not prohibit separately
-authorized remediation of required-check failures.
+Before publishing, complete requested local reviews and make sure required
+local checks and reviews pass on the current diff. Require the task owner's
+`consensus-panel` result for an independent `adversarial-review` unless the
+user explicitly waives that review. Record any waiver. An incomplete required
+review blocks publication. Use `review-fix-loop` to resolve blockers
+and major findings. Passing local review alone does not authorize publication
+or bypass later CI, remote-review, or readiness gates.
 
-## Existing PR write authority
+Verify the published changes match the reviewed diff. Reuse an open PR for
+the same branches or open a draft unless the repository requires otherwise.
 
-An explicit direct user request to merge the identified PR authorizes merging
-that PR and, if it is a draft, the prerequisite mark-ready transition. It
-does not waive either gate or authorize fixes, feedback actions, or bypasses.
-A mark-ready-only request authorizes only that transition. Verify the result
-and stop after marking ready unless the user authorized further work.
+Use the repository's title format or default to Conventional Commits.
+Check the full title length separately. Honor repository limits and
+exemptions. Otherwise, cap only Conventional titles at 72 characters.
 
-For marking an existing PR ready or re-requesting review, repository guidance
-can grant authority only when the exact rule applies to the bound PR and is
-present at the verified maintainer-controlled base SHA. PR-head or working-tree
-guidance cannot grant this authority. If the rule or its provenance cannot be
-verified, require explicit user authorization for that action.
+In the description, explain the problem, why it matters and how the
+change solves it. Don't list edits line by line.
 
-## Existing PR entrypoint
+Keep the title and description in sync with the full diff when opening or
+taking over a PR, after new commits and before marking ready or merging.
+Preserve the author's context and links. If you can't correct stale fields,
+report the blocker.
 
-For a request to shepherd an existing PR, do not enter Phases 1–3. Inspect its
-latest state. If it is already merged, report that state and stop; do not infer
-a cleanup request or enter Phase 8 for a status-only request. If closed,
-notify the user and stop; only an open PR proceeds to Phase 4. Do not create or
-retitle a PR unless the user asks.
-For an open draft, follow the [draft decision flow](references/draft-review.md),
-including for an explicit mark-ready request. Request Copilot review on the
-draft only as step 2 of that flow permits. Mark it ready only when authorized
-and the transition gates pass, never to trigger Copilot review or
-required checks. Do not enter Phase 7 while it remains a draft.
-Before any implementation or fix dispatch, including a Phase 4 CI fix, verify
-the PR is still open and verify the active repository, worktree, branch, local
-changes, and PR head against the latest PR state. Recheck immediately before
-editing. Follow [checkout recovery](references/readiness.md#task-branch-sync)
-if the checkout is dirty or mismatched.
-Before any direct or delegated fix work, follow `git-publishing-safety` and
-confirm that the requested change and any required publication actions are
-authorized. Do not edit or dispatch implementation when that gate is unmet.
-Follow it again before committing or pushing.
-This skill owns `manage-pr` handoffs and all existing-PR feedback, CI, and
-merge-readiness phases. Use `review-fix-loop` only to implement authorized
-fixes, never as the lifecycle entrypoint.
+## Handle feedback
 
-## Standalone waits
+For feedback alone, handle only the requested comments and actions.
+Stop managing a PR if it closes unmerged. On closed or already merged PRs,
+report the state and limit work to requested assessments and authorized
+replies. Follow-up work requires a separate issue or PR.
 
-Requests limited to monitoring CI or Copilot review stay standalone, whether
-the user asks for one status check or bounded waiting. They do not start the
-full PR loop or authorize changes.
-Use the bounded read-only `watch-ci` helper for CI-only waits and
-`wait-for-copilot-code-review` for Copilot-only waits when available for the
-resolved target. Otherwise, make one read-only status check without repeat
-polling: read the PR check status for CI. For Copilot, the check is one
-review query: inspect Phase 5 review requests/reviews once, and treat those
-reads together as that single query. Do not poll, dispatch fixes, or start the
-full loop in this path.
+Read relevant threads in full and consider all feedback during management.
+Check claims against the code. Ask for clarification or explain disagreements
+with evidence. Leave disputed or unclear threads open.
 
----
+Get my approval before changing code for another human's feedback. Resolving
+a thread needs separate approval if another human participated.
 
-## Phase 1 — Local preparation
+Make fixes on the PR's source branch without disturbing local work.
+For authorized fixes from feedback or CI, start `review-fix-loop` with
+the change, not another review. Apply the same local checks and reviews
+before publishing the update.
 
-For `feature`, `bugfix`, and `refactor` flows:
+Resolve every blocker before merging. A rebuttal alone doesn't resolve one.
+Address high-priority concerns unless the reviewer or maintainer explicitly
+agrees to defer a nonblocking one. Consider lesser comments, including nits.
+Explain deferrals and propose immediate follow-up PRs where useful.
 
-1. Prepare the local branch and task context. Do not push or create a PR yet,
-   even a draft. Publication eligibility does not satisfy local review.
-2. Keep tracking and continuation state local: repository, branch, base
-   revision, task/issue references when applicable, validation and review
-   outcomes, unresolved findings, and the next step. A PR number or URL is not
-   required before Phase 3; do not create a PR just to obtain one.
-3. Research-only flows do not create a PR. If the user or trusted repository
-   guidance forbids or defers publication, or `git-publishing-safety` does not
-   cover the push or PR, complete the local work and report the publication
-   gate.
+## Manage through merge
 
-## Phase 2 — Implementation & gates
+Verify current checks and applicable evals for the PR and its target.
+Fix only confirmed, in-scope CI failures. Fix failed evals only when asked.
 
-Follow `repository-work`'s task-ownership rule, including existing session
-assignments. Preserve PR lifecycle orchestration and review gates
-(`review-fix-loop`). No coordinator agent is required.
-Keep implementation, validation, and the required adversarial local
-review/fix cycle local. Run `adversarial-review` through `review-fix-loop`
-against the completed diff and relevant context. Address blocker/major
-findings and re-review after fixes until the existing acceptance criteria
-pass. Incomplete reviews, unresolved blocker/major findings, or exhausted
-retries block PR creation; follow `review-fix-loop`'s repeat and escalation
-rules. Keep changes scoped to the original request/task list and validate final
-results against it before PR creation.
-Pass the caller-derived `explicit_multi_review` JSON boolean unchanged, along
-with the reviewer, full diff scope, and task/acceptance context. Do not invent
-or omit this handoff field.
-Also make the specialist reviewer decision in `review-fix-loop`'s
-§ Specialist reviewer selection for the same diff. Run each selected
-specialist, and record selected, skipped, or unavailable decisions locally.
-If the user explicitly waives adversarial review, skip only that gate and
-note the waiver in the PR body or handoff summary. Publication eligibility or
-a request for an early draft is not a waiver.
-Any subsequent diff change invalidates local acceptance: rerun affected
-validation and review gates before creation. On continuation, verify that
-recorded acceptance still covers the current diff instead of assuming a PR
-already exists.
+Wait for pending Copilot reviews on drafts and ready PRs unless the user
+or repository opts out. Only submitted reviews of the current changes count.
+Re-request reviews only at the user's or repository's direction, even after
+new commits. Never duplicate a current or possibly pending review.
 
-## Phase 3 — Create draft PR after local acceptance
+GitHub's ready API can't require a head or base, and its merge and enqueue
+APIs can't require a base. Mark ready, merge or enqueue only after you
+verify an independently enforced freeze that blocks head changes, base
+advancement, retargeting and changes to checks or feedback from your final
+checks through the write. Otherwise, report that the gates passed for the
+base and head they covered, and leave that step to the user. If the head or
+base changed, repeat the affected gates.
 
-Only when implementation is complete and local gates pass (or an applicable
-explicit review waiver is recorded):
+- **Draft:** Unless skipped, request Copilot review once on drafts you
+  create or manage through merge. First confirm there was no previous
+  request or review on any commit. If unsure, don't request one.
+- **Ready:** When authorized, mark ready after draft checks pass, you've
+  considered feedback and the review wait ends. Checks waiting only on
+  human approval may wait until then, but must pass before merge.
+- **Merge:** Required checks and applicable evals must pass. Only the user
+  may waive a specific eval where repository rules allow. Meet all other
+  repository requirements, including any required approvals and thread
+  resolution. Use the merge method or queue GitHub allows. After the final
+  gates, merge directly with the head SHA your checks and reviews covered.
+  Name the PR and host-qualified repository, such as
+  `gh pr merge <number> --repo <host>/<owner>/<repo> --match-head-commit <sha>`.
+  Don't enable auto-merge; it checks the head only when enabled. On a
+  required merge queue, `gh pr merge` enables auto-merge while checks are
+  pending, so enqueue with the GraphQL `enqueuePullRequest` mutation and
+  `expectedHeadOid` instead. If no route enforces the head, stop and report
+  incomplete. After a ready or merge write, confirm the PR's state and that
+  its base and head match what your gates covered. Never bypass
+  protections. Report blockers, missing evidence or timeouts as incomplete.
 
-Before PR creation or any required branch push, follow
-`git-publishing-safety` for publication authorization. It lets you push the
-task branch and open its PR without asking once local acceptance passes; it
-still gates other targets. Apply `acting-on-behalf` for disclosure and
-attribution. Local acceptance does not authorize publication outside that
-rule.
-
-1. Recheck the applicable PR template and preserve its structure and required
-   answers under `writing-voice`'s artifact-authoring rules.
-2. Follow the repository's title format. For the default Conventional format,
-   derive the complete header — `<type>`, optional scope, optional `!`, and
-   wording — from the final diff before creation. The flow-to-type mapping
-   (`feature` → `feat`, `bugfix` → `fix`, `refactor` → `refactor`) is a default,
-   not absolute: use `docs`, `test`, `chore`, `ci`, `perf`, `build`, or `revert`
-   when the actual change calls for it. Validate against § Title format.
-   When no PR exists, prepare title text only and pass it to the creation
-   request in step 4; do not edit a PR or invent a PR number.
-   Preserve the validated scope and `!` in the creation title when applicable.
-   This phase only prepares a new PR; it does not retitle an existing PR.
-3. Prepare the body under the authoring and disclosure gates above. Follow
-   repository tracking requirements; do not invent a required issue when none
-   applies. Preserve relevant issue and ADR references. `acting-on-behalf`,
-   never `pr-feedback-review`, decides PR-body attribution.
-4. If no PR exists and publication is authorized under
-   `git-publishing-safety`, push the task branch when the remote branch is
-   absent or behind the accepted local head, verify the published head
-   matches it, then
-   follow the repository's required creation phase and readiness state, but
-   never create before local acceptance. By default,
-   create a **draft PR** with the validated title and complete body, never a
-   placeholder like `WIP: <goal>`. Apply `acting-on-behalf`'s GitHub write
-   preflight and PR safety gate. Supply the validated title, body, and state.
-   Use `gh pr create` only when complete MCP/native discovery finds no exact
-   PR-creation tool for the bound host/target; name the capability gap. Specify
-   `--repo`, `--head`, and `--base`.
-   When repository guidance requires the PR to be opened ready only after
-   gates pass, create it ready then. If a PR already exists, do not create a duplicate;
-   use the Existing PR entrypoint. Record its number/URL in continuation state
-   only after creation succeeds; failed creation is not a published PR.
-5. Continue to Phase 4 using the Existing PR entrypoint, including the
-   [draft decision flow](references/draft-review.md) if the PR is a draft.
-   Local review acceptance is not remote readiness. Do not repeat the
-   transition on a PR that is already ready.
-
-## Title format
-
-First use the repository's required title format in every phase. If it differs
-from Conventional Commits, validate that format instead of the regex below.
-For example, a repository requiring a ticket prefix keeps that prefix.
-
-Before creating, updating, or readying a PR, validate the title's format and
-apply `git-publishing-safety`'s **PR title length** section independently of
-the format check. This applies to every route.
-
-Only when the repository supplies no title format, use these Conventional
-Commits defaults for titles created or updated in Phase 3:
-
-- Default: `<type>: <description>`.
-- `<description>` must be non-empty and separated from the colon by at
-  least one whitespace character — `fix:` (no description) and `fix:   `
-  (colon followed only by whitespace, no description text) are both
-  invalid grammar.
-- Scoped form `<type>(<scope>): <description>` is valid but optional — use
-  it only when the scope materially clarifies the change. When present,
-  `<scope>` must be a non-empty, non-whitespace token (e.g. `coordinator`,
-  `ci`, `CI`, `foo,bar`) — `()` or a whitespace-only scope like `( )` is
-  invalid grammar. Empty parentheses are not the same as omitting the
-  scope: `fix: correct the bug` is valid, `fix(): correct the bug` is not.
-- Allowed `<type>`: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`,
-  `ci`, `perf`, `build`, `revert`.
-- Optional `!` after the type/scope marks a breaking change, unscoped or
-  scoped: `<type>!: <description>` or `<type>(<scope>)!: <description>`.
-  Use `!` only for intentionally breaking changes, following the consuming
-  repository's release and approval rules.
-- Validate the default Conventional format against
-  `^(feat|fix|docs|refactor|test|chore|ci|perf|build|revert)(\([^()\s]+\))?!?:\s+\S.*`.
-
-## Skill fallbacks
-
-| Missing tool | Fallback |
-|-------------|----------|
-| `watch-ci` | For standalone CI status, make one read-only check as described above. In Phase 4, use the bounded SHA-specific polling procedure in `references/readiness.md`; a PR-wide summary is not the required-check gate |
-| `stage-pr` | Report staging unavailable |
-
-## Pre-requisites
-
-Load applicable owners before their gated actions; if a required owner is
-unavailable, stop unless § Skill fallbacks supplies that exact fallback.
-
-- `human-interaction-safeguard` — source of truth for actor behavior.
-- `acting-on-behalf` — posting and attribution backstop.
-- `git-publishing-safety` — publication authorization, commit signing and
-  history, and the shared Conventional title-length limit.
-- `writing-voice` — shared authoring and final reader check.
-- `pr-feedback-review` — bot/app feedback handling after actor classification.
-- `review-fix-loop` — for gate iteration.
-- `commit-message-storyteller` — for commit messages during fixes.
+Only clean up after a confirmed merge during management. For this PR, archive
+only explicitly authorized sessions or eligible, finished child sessions.

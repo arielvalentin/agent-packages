@@ -1,22 +1,22 @@
-# Review mode
+# Review
 
-Shared core applies; no drafting/posting/resolution authority or history dependency.
-`human-interaction-safeguard` decides who needs my approval before a post.
-This mode grants no authorization.
+- Be curious, not judgmental. Point to the code and ask what happens in the
+  scenario that concerns you. Leave room for context you may have missed.
+- If a change seems unrelated, ask how it fits the issue or PR before assuming
+  it's out of scope.
+- For confirmed blockers, explain the evidence, impact, and required change.
+- When suggesting a refactor, point to the related code and explain why the
+  change helps. Favor patterns familiar to the language, framework, and repository.
+  Suggest a follow-up PR when the refactor isn't needed for this fix.
 
-- Findings first: evidence/location and behavioral or maintenance consequence.
-  Distinguish demonstrated defects from risks, hypotheses, and design questions;
-  no invented findings.
-- Preserve severity/scope: required changes, open questions, optional nonblocking
-  suggestions. Politeness must not obscure blockers.
-- No unrelated refactor as a condition of a bounded fix. Follow the requested
-  review schema/template, not mode-specific headings.
+## Examples
 
-## Synthetic example
+> If the caller cancels while we're waiting to retry, what stops us from
+> retrying indefinitely?
 
-Private fixture, not a thread reply: retry continues after cancellation,
-unbounded; cancellation must be honored; extracting a helper is optional.
+> It looks like we're duplicating the backoff logic in `retryUpload` here.
+> Would you consider extracting a shared `RetryPolicy` in a follow-up PR?
+> That way we wouldn't have to fix the same bug in both places.
 
-> The unbounded retry continues after cancellation. It must honor cancellation
-> so callers can stop the work. A shared helper could reduce duplication, but
-> that refactor need not block this fix.
+> I'm not quite sure how changing the default timeout fits in here. I don't
+> see it mentioned in the issue or the PR. Am I missing something obvious?

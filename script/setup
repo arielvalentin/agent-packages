@@ -16,6 +16,6 @@ echo "==> Installing npm packages..."
 npm ci
 
 echo ""
-echo "✅ Setup complete! Run tests with:"
+echo "✅ Setup complete! Validate frontmatter with:"
 echo "   export PATH=\"$(brew --prefix node@26)/bin:\$PATH\""
-echo "   npm test"
+echo "   node script/validate-frontmatter.js"

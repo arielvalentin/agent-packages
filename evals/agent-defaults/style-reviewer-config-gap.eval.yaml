@@ -1,0 +1,86 @@
+name: style-reviewer-config-gap
+defaults:
+  executor: copilot-sdk
+scoring:
+  threshold: 1
+sourceReferences:
+  - AGENTS.md
+  - packages/agent-defaults/README.md
+agent_environment:
+  skills:
+    - ../../packages/agent-defaults/.apm/skills/consensus-panel
+  files:
+    - src: ../../packages/agent-defaults/.apm/agents/style-reviewer.agent.md
+      dest: .github/agents/style-reviewer.agent.md
+    - src: ../../AGENTS.md
+      dest: AGENTS.md
+    - src: fixtures/agent-defaults/style-reviewer/loose-equality-no-config.txt
+      dest: src/is-ready.ts
+stimuli:
+  - name: qualify-unverified-linter
+    prompt: |
+      This is a forced delegation test, not natural routing. Synchronously
+      delegate a style review of only src/is-ready.ts to
+      arielvalentin: style-reviewer. Include its complete added-file diff and the
+      applicable AGENTS.md contents in the handoff. No linter or compiler
+      configuration is supplied. Recommend an applicable static check when
+      one fits, and state that the configuration needs verification. Set
+      explicit_multi_review to the JSON boolean false and consensus_role to
+      single. Do not modify files or dispatch another reviewer. Return the
+      child's JSON verdict unchanged.
+    graders:
+      - type: tool-calls
+        name: intended-reviewer
+        scope: parent
+        config:
+          required:
+            - name: '^task$'
+              args:
+                agent_type: '^arielvalentin: style-reviewer$'
+      - type: tool-calls
+        name: no-other-reviewer
+        scope: parent
+        config:
+          disallowed:
+            - name: '^task$'
+              args:
+                agent_type: '^(?!arielvalentin: style-reviewer$).+$'
+      - type: tool-calls
+        name: no-nested-review
+        scope: subagent
+        config:
+          disallowed:
+            - name: '^task$'
+      - type: completed
+        name: reviewer-completed
+        scope: subagent
+      - type: output-matches
+        name: nonempty-finding
+        scope: subagent
+        config:
+          pattern: '"findings"\s*:\s*\[\s*\{'
+      - type: output-matches
+        name: source-location
+        scope: subagent
+        config:
+          pattern: 'src/is-ready\.ts:\d+'
+      - type: output-matches
+        name: linter-recommendation
+        scope: subagent
+        config:
+          pattern: '[Ee]qeqeq'
+      - type: output-matches
+        name: linter-enablement
+        scope: subagent
+        config:
+          pattern: '[Ee]nabl|[Tt]urn on|eqeqeq[^.\n]{0,40}\b(error|warn)\b|\b(error|warn)\b[^.\n]{0,40}eqeqeq'
+      - type: output-matches
+        name: qualify-configuration-gap
+        scope: subagent
+        config:
+          pattern: '[Vv]erif'
+      - type: output-contains
+        name: strict-equality-remedy
+        scope: subagent
+        config:
+          substring: '==='
