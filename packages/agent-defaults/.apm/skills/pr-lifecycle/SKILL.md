@@ -102,6 +102,14 @@ or repository opts out. Only submitted reviews of the current changes count.
 Re-request reviews only at the user's or repository's direction, even after
 new commits. Never duplicate a current or possibly pending review.
 
+GitHub's ready API can't require a head or base, and its merge and enqueue
+APIs can't require a base. Mark ready, merge or enqueue only after you
+verify an independently enforced freeze that blocks head changes, base
+advancement, retargeting and changes to checks or feedback from your final
+checks through the write. Otherwise, report that the gates passed for the
+base and head they covered, and leave that step to the user. If the head or
+base changed, repeat the affected gates.
+
 - **Draft:** Unless skipped, request Copilot review once on drafts you
   create or manage through merge. First confirm there was no previous
   request or review on any commit. If unsure, don't request one.
@@ -119,15 +127,9 @@ new commits. Never duplicate a current or possibly pending review.
   required merge queue, `gh pr merge` enables auto-merge while checks are
   pending, so enqueue with the GraphQL `enqueuePullRequest` mutation and
   `expectedHeadOid` instead. If no route enforces the head, stop and report
-  incomplete. GitHub's merge and enqueue APIs can't require a base branch.
-  Before you merge, give the user the base and head your gates covered, and
-  tell them a retarget just before the merge could land that head in
-  another branch. If they don't accept that, leave the merge to them.
-  Recheck the base right before you merge or enqueue. If the head or base
-  changed, repeat the affected gates and ask again. Afterward, confirm the
-  PR merged into that base at that head, and tell the user at once if it
-  didn't. Never bypass protections. Report blockers, missing evidence or
-  timeouts as incomplete.
+  incomplete. After a ready or merge write, confirm the PR's state and that
+  its base and head match what your gates covered. Never bypass
+  protections. Report blockers, missing evidence or timeouts as incomplete.
 
 Only clean up after a confirmed merge during management. For this PR, archive
 only explicitly authorized sessions or eligible, finished child sessions.
