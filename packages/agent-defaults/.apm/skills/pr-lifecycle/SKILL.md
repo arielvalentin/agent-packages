@@ -112,13 +112,14 @@ new commits. Never duplicate a current or possibly pending review.
   may waive a specific eval where repository rules allow. Meet all other
   repository requirements, including any required approvals and thread
   resolution. Use the merge method or queue GitHub allows. After the final
-  gates, merge directly with the head SHA your checks and reviews covered,
-  such as `gh pr merge --match-head-commit <sha>`. Don't enable auto-merge;
-  it checks the head only when enabled. For a required merge queue, bind
-  admission the same way and confirm the PR merged at that head. If no
-  route enforces that head, stop and report incomplete. If the head
-  changed, repeat the affected gates. Never bypass protections. Report
-  blockers, missing evidence or timeouts as incomplete.
+  gates, merge directly with the head SHA your checks and reviews covered.
+  Name the PR and host-qualified repository, such as
+  `gh pr merge <number> --repo <host>/<owner>/<repo> --match-head-commit <sha>`.
+  Don't enable auto-merge; it checks the head only when enabled. For a
+  required merge queue, bind admission the same way and confirm the PR
+  merged at that head. If no route enforces that head, stop and report
+  incomplete. If the head changed, repeat the affected gates. Never bypass
+  protections. Report blockers, missing evidence or timeouts as incomplete.
 
 Only clean up after a confirmed merge during management. For this PR, archive
 only explicitly authorized sessions or eligible, finished child sessions.
