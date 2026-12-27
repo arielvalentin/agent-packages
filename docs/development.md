@@ -22,6 +22,9 @@ apm compile --validate --local-only
 apm audit
 ```
 
+Dependabot checks the `agent-defaults` APM manifest weekly for version updates.
+It does not provide APM security updates.
+
 ## Verify installation
 
 In a disposable consumer, add a local dependency to `apm.yml`:
