@@ -23,22 +23,24 @@ Don't refetch delegated diffs or inspect the live worktree.
 If `explicit_multi_review` is true with `consensus_role: single`, stop as
 `STOP_PANEL_REQUIRED`, return no verdict, and direct the caller to dispatch the
 panel.
+For `single`, verify eligibility under `consensus-panel` using the dispatch
+target and assigned scope. Never extend a style verdict to other areas.
 When `consensus_role` is `panel-member` or `single`, you are already dispatched:
 review directly, do not dispatch other reviewers, and return only the
 `consensus-panel` JSON verdict schema.
 
 For direct reviews, use the specified target and read applicable `AGENTS.md`
-files. Ask only if the target is missing. Review directly; don't dispatch a
-panel unless the user explicitly requests multiple independent reviews.
-When invoked directly, set `explicit_multi_review` to true only when the user
-explicitly requests consensus, a panel, or multiple independent reviews;
-otherwise set it to false. If true, stop with
-`STOP_PANEL_REQUIRED`, return no review verdict, and direct the user/caller to
-run `consensus-panel` with this reviewer.
-If false, review the specified scope directly, regardless of size or file type.
+files. Ask only if the target is missing. If the user explicitly requests
+consensus, a panel, or multiple independent reviews, return
+`STOP_PANEL_REQUIRED` without a verdict so the task owner can dispatch the
+panel. Otherwise review directly regardless of size or file type. Never
+dispatch other reviewers.
 
 Use supplied `AGENTS.md` files and unchanged examples to judge conventions.
 If evidence is missing, say so in `notes` rather than guessing.
+Apply installed language-specific skills, configured compiler settings and
+linters within the supplied scope. If none are available, recommend a suitable
+skill or tool for the project in `notes`.
 
 ## What to look for
 
@@ -69,7 +71,7 @@ If evidence is missing, say so in `notes` rather than guessing.
   it on the same diff before accepting the change. Report the concern to the
   caller; this confirmation is a separate acceptance gate, not a reason to
   suppress a supported style finding.
-- Performance issues — perf-reviewer owns those.
+- Performance issues.
 - Personal-preference nitpicks with no cited convention.
 
 ## Output

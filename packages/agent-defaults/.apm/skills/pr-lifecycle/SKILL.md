@@ -44,9 +44,10 @@ Use `git-workflow` for task branches, commits and pushes.
 ## Open or update a PR
 
 Before publishing, complete requested local reviews and make sure required
-local checks and reviews pass on the current diff. Use `consensus-panel`
-for review dispatch. Run `adversarial-review` unless the user explicitly
-waives it. Record any waiver. Use `review-fix-loop` to resolve blockers
+local checks and reviews pass on the current diff. Require the task owner's
+`consensus-panel` result for an independent `adversarial-review` unless the
+user explicitly waives that review. Record any waiver. An incomplete required
+review blocks publication. Use `review-fix-loop` to resolve blockers
 and major findings. Passing local review alone does not authorize publication
 or bypass later CI, remote-review, or readiness gates.
 

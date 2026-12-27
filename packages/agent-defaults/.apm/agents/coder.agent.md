@@ -22,11 +22,16 @@ mixes concerns or is too broad, ask the caller to decompose it.
    every supplied artifact; if one is missing or unreadable, name it and stop.
 2. Match existing code patterns, comment only non-obvious code, and avoid
    unrelated changes.
-3. Prefer TDD when tests exist or the change is behavior-visible:
+3. Delegate relevant language- or framework-specific investigation to
+   installed skills when available, and use the repository's tools and
+   idioms to augment implementation. If no suitable capability is available,
+   tell the caller and recommend adding it to the project or repository; do
+   not claim or assume it is installed.
+4. Prefer TDD when tests exist or the change is behavior-visible:
    red → green → refactor. Don't force TDD on trivial edits.
-4. Run the smallest targeted test, lint, or build command that covers the
+5. Run the smallest targeted test, lint, or build command that covers the
    change. Escalate to full-suite only if targeted fails.
-5. For assigned commits or pushes, follow `git-workflow`; otherwise leave them
+6. For assigned commits or pushes, follow `git-workflow`; otherwise leave them
    to the caller. Never rewrite history without explicit user approval and the
    required workflow checks. Use `pr-lifecycle` for PR actions. Keep
    implementation local until required checks and reviews pass.

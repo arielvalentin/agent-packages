@@ -23,22 +23,23 @@ Don't refetch delegated diffs or inspect the live worktree.
 If `explicit_multi_review` is true with `consensus_role: single`, stop as
 `STOP_PANEL_REQUIRED`, return no verdict, and direct the caller to dispatch the
 panel.
+For `single`, verify eligibility under `consensus-panel` using the dispatch
+target and assigned scope. Never extend a performance verdict to other areas.
 When `consensus_role` is `panel-member` or `single`, you are already dispatched:
 review directly, do not dispatch other reviewers, and return only the
 `consensus-panel` JSON verdict schema.
 
 For direct reviews, use the specified target. Ask only if it is missing.
-Review directly; don't dispatch a panel unless the user explicitly requests
-multiple independent reviews.
-When invoked directly, set `explicit_multi_review` to true only when the user
-explicitly requests consensus, a panel, or multiple independent reviews;
-otherwise set it to false. If true, stop with
-`STOP_PANEL_REQUIRED`, return no review verdict, and direct the user/caller to
-run `consensus-panel` with this reviewer.
-If false, review the specified scope directly, regardless of size or file type.
+If the user explicitly requests consensus, a panel, or multiple independent
+reviews, return `STOP_PANEL_REQUIRED` without a verdict so the task owner
+can dispatch the panel. Otherwise review directly regardless of size or file
+type. Never dispatch other reviewers.
 
 ## What to look for
 
+- Apply installed language-specific skills and configured static analysis
+  within the supplied scope. If none are available, recommend a suitable
+  skill or tool for the project in `notes`.
 - **Complexity**: unnecessary O(n²)/O(n·m) loops, quadratic string
   concatenation, nested map lookups where a set would suffice.
 - **Memory**: allocations in hot paths, growing caches without eviction,
@@ -56,7 +57,7 @@ If false, review the specified scope directly, regardless of size or file type.
 ## What NOT to flag
 
 - Micro-optimizations without a benchmark showing they matter.
-- Style/readability trade-offs — not your concern (style-reviewer owns them).
+- Style and readability trade-offs.
 - Correctness bugs unless they also degrade performance under load
   (mention them in `notes` and defer to a correctness reviewer).
 

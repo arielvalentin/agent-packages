@@ -1,7 +1,6 @@
 # agent-defaults
 
-Shared repository guidance, development and review agents, and skills. The
-package does not include a coordinator.
+Shared repository guidance, development and review agents, and skills.
 
 ## Contents
 
@@ -12,14 +11,15 @@ Instruction:
 
 Agents:
 
-- [Coder](.apm/agents/coder.agent.md) implements assigned work.
-- [System architect](.apm/agents/system-architect.agent.md) advises on
-  consequential design and validates recommendations with `tech-research` and
-  `adversarial-review`.
-- [Performance reviewer](.apm/agents/perf-reviewer.agent.md) reviews scaling
-  risks through static analysis.
-- [Style reviewer](.apm/agents/style-reviewer.agent.md) gives nonblocking
-  feedback on idioms, patterns, and readability.
+- [`arielvalentin: coder`](.apm/agents/coder.agent.md) implements assigned
+  work.
+- [`arielvalentin: system-architect`](.apm/agents/system-architect.agent.md)
+  advises on consequential design and validates recommendations with
+  `tech-research` and independent `adversarial-review`.
+- [`arielvalentin: perf-reviewer`](.apm/agents/perf-reviewer.agent.md) reviews
+  scaling risks through static analysis.
+- [`arielvalentin: style-reviewer`](.apm/agents/style-reviewer.agent.md) gives
+  nonblocking feedback on idioms, patterns, and readability.
 
 Skills:
 
@@ -56,20 +56,26 @@ upgrade steps.
 
 Invoke agents directly and load skills when their triggers apply. The
 [coding instructions](.apm/instructions/coding.instructions.md) describe task
-routing. Each skill owns its own policy; the main owners are:
+routing and the acyclic agent-skill dependency rule. Agents coordinate work;
+skills provide focused capabilities and may compose other skills, but they
+do not dispatch agents. Use installed language-specific skills and
+repository tooling to augment agents; recommend adding a suitable capability
+when none is available. Each skill owns its own policy; the main owners are:
 
 | Policy | Owner |
 | --- | --- |
 | Communication, audience, disclosure, and attribution | [`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md) |
 | Commits, signing, history, and pushes | [`git-workflow`](.apm/skills/git-workflow/SKILL.md) |
 | PR lifecycle, feedback, and merge | [`pr-lifecycle`](.apm/skills/pr-lifecycle/SKILL.md) |
-| Review dispatch and verdicts | [`consensus-panel`](.apm/skills/consensus-panel/SKILL.md) |
+| Reviewer selection, dispatch, and follow-through | [Task owner](.apm/instructions/coding.instructions.md) |
+| Review scope and verdict contract | [`consensus-panel`](.apm/skills/consensus-panel/SKILL.md) |
 | Fixing review feedback through completion or blockage | [`review-fix-loop`](.apm/skills/review-fix-loop/SKILL.md) |
 | Writing voice, loaded by `acting-on-behalf` | [`writing-voice`](.apm/skills/writing-voice/SKILL.md) |
 
-`consensus-panel` owns general review dispatch. The performance and style
-reviewers handle their specialist scopes directly unless multiple reviews are
-explicitly requested.
+The task owner dispatches reviewers directly and combines their verdicts.
+Reviewers never delegate another review.
+`arielvalentin: perf-reviewer` and `arielvalentin: style-reviewer` handle their
+specialist scopes directly unless multiple reviews are explicitly requested.
 
 An unanswered request is not permission. Public replies follow
 [`acting-on-behalf`](.apm/skills/acting-on-behalf/SKILL.md). Approval to post
@@ -94,5 +100,5 @@ merge authorization, and confirmation of merge completion follow
   work in a separate issue or PR.
 
 See the [consumption guide](../../docs/consumption.md) when upgrading older
-packages. The coordinator package is retired; its historical tags remain
+packages. The legacy coordinator package is retired; its historical tags remain
 available.

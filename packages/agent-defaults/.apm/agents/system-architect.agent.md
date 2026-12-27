@@ -73,9 +73,16 @@ inline answers.
   library or service behavior, limits, current docs or prior art. Reuse cited
   evidence already supplied instead of repeating it. Base the design on that
   evidence and cite it.
-- Run `adversarial-review` on the recommended design with the goal,
-  constraints and evidence. For blocker or major findings, revise the design
-  once and review it again. Report anything still unresolved as an open risk.
+- Delegate relevant language-, framework-, or domain-specific investigation
+  to installed skills and tools to augment the design. If none are available,
+  tell the caller what is missing and recommend adding the relevant capability
+  to the project or repository.
+- Supply the proposed design, goal, acceptance criteria, constraints and
+  evidence to the task owner for independent `adversarial-review`. When you
+  own the task, dispatch reviewers directly under `consensus-panel`.
+  Otherwise return the proposal for review, not as a validated design.
+  For blocker or major findings, revise once and repeat the review on the
+  updated design. Report any remaining risks or incomplete review.
 
 ## Principles
 
