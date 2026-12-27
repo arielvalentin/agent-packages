@@ -22,16 +22,16 @@ rate-limit bucket, not the client used.
 
 | Backend | Typical questions | Sources |
 | --- | --- | --- |
-| GitHub/repository | Code, issues, commits, prior art | Local search, GitHub MCP, `research` |
+| GitHub/repository | Code, issues, commits, prior art | Local search, GitHub MCP |
 | Official documentation | Supported behavior and current guidance | Product documentation tools |
-| Public web | Standards, upstream projects, comparisons | `research` agent, web search or fetch |
+| Public web | Standards, upstream projects, comparisons | Web search or fetch |
 | Internal data | Production evidence or operational history | Source-specific tools |
 
 ## Gather evidence
 
-- Use one researcher per backend. Run independent backends in parallel;
-  query each backend sequentially. Don't repeat queries assigned to another
-  researcher.
+- Research the backends and questions the caller assigned. If the caller
+  splits backends across researchers, don't repeat another researcher's
+  queries. Query each backend sequentially.
 - Combine overlapping questions. Never duplicate same-source research for
   confidence or consensus, and don't use `consensus-panel` for fact-finding.
 - Prefer primary sources. Cite the source URL, repository path, or query ID and
@@ -40,7 +40,7 @@ rate-limit bucket, not the client used.
 - Label claims based only on secondary sources and separate verified facts
   from inference.
 - State uncertainty, conflicting evidence, access failures, and source limits.
-- Bound each researcher's prompt to one backend and its questions. Prefer one
+- Keep each query bounded to one backend and its questions. Prefer one
   well-scoped request; don't repeat queries or hide stale sources. Flag sources
   superseded or older than the question requires, with the version or date
   checked. State when freshness is not applicable. Don't make speculative
@@ -60,6 +60,6 @@ runtime-provided session directory outside the working tree. Return a path only
 after a successful write; otherwise return the findings inline and explain why
 they were not saved.
 
-Don't dispatch specialists to act on findings or open an early PR for
-research-only work. If the caller delegates follow-up work, pass these findings
-and don't repeat covered queries unless additional evidence is requested.
+Don't act on findings or open an early PR for research-only work. If the
+caller delegates follow-up work, pass these findings and don't repeat covered
+queries unless additional evidence is requested.

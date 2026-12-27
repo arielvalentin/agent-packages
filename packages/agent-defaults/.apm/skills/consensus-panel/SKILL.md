@@ -1,9 +1,9 @@
 ---
 name: consensus-panel
-description: Defines the review verdict contract, scope classification, and deterministic consensus rules. It does not select or dispatch reviewers.
+description: Defines the review verdict contract, scope classification, and deterministic consensus rules. The task owner, not this skill, selects and dispatches reviewers.
 ---
 
-# Review consensus protocol
+# Consensus panel
 
 The task owner applies this protocol to select reviewers, dispatch them
 directly, validate responses and combine findings. This skill defines the
