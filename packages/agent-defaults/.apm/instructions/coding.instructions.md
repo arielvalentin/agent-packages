@@ -23,6 +23,10 @@ description: Follow repository guidance, report honestly, delegate task stages, 
   for revision and review the updated proposal before accepting it.
   Reviewers never delegate reviews. If a required review cannot run, report
   it as blocked rather than substituting self-review.
+- Changes touching authentication, authorization, access control,
+  cryptography, secrets, untrusted input, dependencies, CI, or publication
+  and disclosure safeguards also require an independent `security-review`.
+  Run it first for explicit vulnerability reviews.
 - `arielvalentin: perf-reviewer` and `arielvalentin: style-reviewer` are
   optional additions to the primary review. Dispatch one only when the user
   names it or the change meets its trigger:

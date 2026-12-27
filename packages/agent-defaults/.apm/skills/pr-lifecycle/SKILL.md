@@ -9,7 +9,9 @@ description: >
 # PR lifecycle
 
 Take assigned changes to the endpoint the user explicitly names. A code-change
-assignment alone authorizes local implementation, not publication or merge.
+assignment alone authorizes local implementation and any task-branch push
+`git-workflow` allows. It doesn't authorize opening a PR, marking it ready or
+merging.
 For a task branch in the same repository, open the PR, mark it ready and merge
 only when the user explicitly requests those steps. Other source branches or
 forks need permission from the user or from owner-maintained rules verified on
@@ -109,9 +111,12 @@ new commits. Never duplicate a current or possibly pending review.
 - **Merge:** Required checks and applicable evals must pass. Only the user
   may waive a specific eval where repository rules allow. Meet all other
   repository requirements, including any required approvals and thread
-  resolution. Use the merge method or queue GitHub allows. Never bypass
-  protections. Follow queued PRs until you confirm the merge. Report
-  blockers, missing evidence or timeouts as incomplete.
+  resolution. Use the merge method or queue GitHub allows. Bind a direct
+  merge to the head SHA your checks and reviews covered, such as
+  `gh pr merge --match-head-commit`. If the head changed, repeat the
+  affected gates. Never bypass protections. Follow queued PRs until you
+  confirm the merge. Report blockers, missing evidence or timeouts as
+  incomplete.
 
 Only clean up after a confirmed merge during management. For this PR, archive
 only explicitly authorized sessions or eligible, finished child sessions.

@@ -13,8 +13,10 @@ Draft commit messages with `commit-message-storyteller` and pass them
 through `acting-on-behalf`. If the storyteller isn't installed, draft them
 directly. Repository rules for commit messages and attribution override its
 format. Default to Conventional Commits with a 72-character subject limit.
-Check subject format and length before committing and again for every new
-or rewritten commit before pushing.
+Unless the user opts out, end each message with
+`Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>`.
+Check subject format, length and trailer before committing and again for
+every new or rewritten commit before pushing.
 
 Check that signing is enabled before creating or rewriting commits. Sign
 each commit and verify its cryptographic signature before pushing.
