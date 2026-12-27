@@ -2,7 +2,7 @@ diff --git a/src/orders/summary.ts b/src/orders/summary.ts
 index 3f1c2a4..8b7e9d0 100644
 --- a/src/orders/summary.ts
 +++ b/src/orders/summary.ts
-@@ -6,10 +6,13 @@ export interface OrderSummary {
+@@ -6,9 +6,13 @@ export interface OrderSummary {
  }
  
  export async function summarizeOrders(db: Db, customerId: string): Promise<OrderSummary[]> {
